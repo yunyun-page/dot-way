@@ -6,14 +6,16 @@ interface Props {
 
 export function SeoFaqSection({ dict }: Props) {
   const indices = [1, 2, 3, 4];
+  const triggers = [
+    { num: '01', text: dict.footer.trigger1 },
+    { num: '02', text: dict.footer.trigger2 },
+    { num: '03', text: dict.footer.trigger3 },
+  ];
   return (
     <section aria-label={dict.faq.title}>
-      <div className="section-head">
-        <h2>{dict.faq.title}</h2>
-      </div>
-
       <div className="closing-grid">
-        <div>
+        <div className="closing-col">
+          <h2 className="closing-title">{dict.faq.title}</h2>
           {indices.map((n) => (
             <details key={n} className="faq">
               <summary>{dict.faq[`q${n}` as 'q1']}</summary>
@@ -22,12 +24,17 @@ export function SeoFaqSection({ dict }: Props) {
           ))}
         </div>
 
-        <aside className="flips-card" aria-label={dict.footer.triggersTitle}>
-          <h3>{dict.footer.triggersTitle}</h3>
-          <div className="flip-row"><span className="flip-up">▲</span>{dict.footer.trigger1}</div>
-          <div className="flip-row"><span className="flip-down">▼</span>{dict.footer.trigger2}</div>
-          <div className="flip-row"><span className="flip-up">▲</span>{dict.footer.trigger3}</div>
-        </aside>
+        <div className="closing-col">
+          <h3 className="closing-title" aria-label={dict.footer.triggersTitle}>{dict.footer.triggersTitle}</h3>
+          <aside className="flips-card">
+            {triggers.map((trigger) => (
+              <div key={trigger.num} className="flip-row">
+                <span className="flip-num num" aria-hidden="true">{trigger.num}</span>
+                {trigger.text}
+              </div>
+            ))}
+          </aside>
+        </div>
       </div>
 
       <p className="footer-note">

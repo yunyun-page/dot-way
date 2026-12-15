@@ -46,6 +46,13 @@ export function formatUsd(value: number, locale: Locale): string {
   }).format(value);
 }
 
+export function formatIndexValue(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === 'ko' ? 'ko-KR' : 'en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
 export function formatPct(value: number, digits = 2): string {
   return `${value.toFixed(digits)}%`;
 }

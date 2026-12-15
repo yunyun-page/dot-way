@@ -23,7 +23,7 @@ interface Props {
 export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }: Props) {
   const [expanded, setExpanded] = useState(false);
   const badgeClass = verdict.tone === 'favorable' ? 'verdict-badge favorable' : 'verdict-badge caution';
-  const hedgeColor = verdict.tone === 'favorable' ? 'var(--gain)' : 'var(--loss)';
+  const hedgeColor = 'var(--gold)';
   return (
     <>
       <section className="hero-band" aria-label="Verdict">
@@ -42,7 +42,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
         >
           <span className="chip">{dict.hero.tickerLabel}</span>{' '}
           <strong>{brief.headline}</strong>{' '}
-          <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand}</span>
+          <span className="neu">{expanded ? `${dict.hero.collapse} ▴` : `${dict.hero.expand} ▾`}</span>
           {expanded ? (
             <div className="ticker-detail">
               <div>{brief.marketMove}</div>
@@ -68,9 +68,9 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
               role="img"
               aria-label={`${dict.summary.cash} ${summary.cash}%, ${dict.summary.equities} ${summary.equities}%, ${dict.summary.hedgesBonds} ${summary.hedgesBonds}%`}
             >
-              <div className="seg-cash num" style={{ width: `${summary.cash}%` }}>{summary.cash >= 30 ? `${dict.summary.cash} ${summary.cash}%` : `${summary.cash}%`}</div>
-              <div className="seg-eq num" style={{ width: `${summary.equities}%` }}>{summary.equities >= 30 ? `${dict.summary.equities} ${summary.equities}%` : `${summary.equities}%`}</div>
-              <div className="seg-hedge num" style={{ width: `${summary.hedgesBonds}%`, background: hedgeColor }}>{summary.hedgesBonds >= 30 ? `${dict.summary.hedgesBonds} ${summary.hedgesBonds}%` : `${summary.hedgesBonds}%`}</div>
+              <div className="seg-cash num" style={{ width: `${summary.cash}%` }}>{summary.cash}%</div>
+              <div className="seg-eq num" style={{ width: `${summary.equities}%` }}>{summary.equities}%</div>
+              <div className="seg-hedge num" style={{ width: `${summary.hedgesBonds}%`, background: hedgeColor }}>{summary.hedgesBonds}%</div>
             </div>
             <div className="ledger-breakdown">
               <div className="ledger-stat">

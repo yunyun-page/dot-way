@@ -15,6 +15,7 @@
     "linkCopied": "Scenario link copied",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "themeToggle": "Toggle dark mode",
     "copyFailed": "Copy failed — select and copy manually"
   },
   "freshness": {
@@ -26,8 +27,8 @@
     "title": "FOMC Done. Bonds or Stocks With Your USD Today?",
     "subtitle": "The Fed's Dot Plot just voted. See exactly where your new USD should go — and whether to sell the bonds you already own.",
     "tickerLabel": "6h Market Brief",
-    "expand": "Tap to expand",
-    "collapse": "Tap to collapse"
+    "expand": "Show more",
+    "collapse": "Show less"
   },
   "verdicts": {
     "replace_6040_high": {
@@ -63,6 +64,7 @@
     "dotPlot": "Fed Dot Plot (Auto)",
     "customSliders": "Custom Sliders",
     "sliders": "Sliders",
+    "details": "Details",
     "resetOfficial": "Reset to Official Dot Plot",
     "close": "Close",
     "summaryOfficial": "Official Dec 2026 Dot Plot",

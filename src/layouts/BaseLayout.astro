@@ -59,7 +59,7 @@ const ogDescription = Astro.props.description ?? dict.seo.ogDescription;
   <body>
     <slot />
     {hubCorner && (
-      <a class="dw-hub-corner" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel}>
+      <a class="dw-hub-corner" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} title={dict.nav.hubLabel}>
         <img src={YUNYUN_HUB_LOGO_LIGHT} width="28" height="28" alt="" />
       </a>
     )}

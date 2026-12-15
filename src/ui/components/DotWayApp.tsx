@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatPct, formatSignedPct, formatSignedPp, formatUsd, getDictionary, t } from '../../i18n/index';
+import { formatIndexValue, formatPct, formatSignedPct, formatSignedPp, formatUsd, getDictionary, t } from '../../i18n/index';
 import type { Locale } from '../../i18n/types';
 import { YUNYUN_HUB_LOGO_DARK, YUNYUN_HUB_LOGO_LIGHT, YUNYUN_HUB_URL } from '../../config/siteConfig';
 import { buildAllocationViewModel, effectiveRates } from '../../services/allocationService';
@@ -228,7 +228,7 @@ export function DotWayApp(props: DotWayAppProps) {
     <div className="dw-wrap">
       <header className="dw-header">
         <span className="dw-brand-dual">
-          <a className="dw-hub-link" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} draggable={false}>
+          <a className="dw-hub-link" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} title={dict.nav.hubLabel} draggable={false}>
             <img
               className="dw-hub-logo"
               src={state.theme === 'dark' ? YUNYUN_HUB_LOGO_DARK : YUNYUN_HUB_LOGO_LIGHT}
@@ -262,8 +262,23 @@ export function DotWayApp(props: DotWayAppProps) {
         <LocaleSwitcher locale={props.locale} currentPath={props.currentPath} />
         <button type="button" className="btn hide-mobile" onClick={handleShare}>{dict.nav.shareScenario}</button>
         <button type="button" className="btn primary hide-mobile" onClick={handleCopyPlan}>{dict.nav.copyUsdPlan}</button>
-        <button type="button" className="btn" onClick={() => dispatch({ type: 'TOGGLE_THEME' })}>
-          {state.theme === 'light' ? dict.nav.themeDark : dict.nav.themeLight}
+        <button
+          type="button"
+          className="btn theme-toggle-btn"
+          onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
+          aria-label={dict.nav.themeToggle}
+          title={dict.nav.themeToggle}
+        >
+          {state.theme === 'light' ? (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          )}
         </button>
       </header>
 
@@ -288,7 +303,7 @@ export function DotWayApp(props: DotWayAppProps) {
           dot2027: formatPct(props.snapshot.dotPlot.y2027, 3),
           yields1020: `${formatPct(props.snapshot.treasuryYields.y10)} / ${formatPct(props.snapshot.treasuryYields.y20)}`,
           pceGdp: `${formatPct(props.snapshot.macro.pce2026, 1)} / ${formatPct(props.snapshot.macro.gdp2026, 1)}`,
-          sp500: props.snapshot.marketIndices.sp500.toFixed(1),
+          sp500: formatIndexValue(props.snapshot.marketIndices.sp500, props.locale),
           vix: props.snapshot.marketIndices.vix.toFixed(1),
           vixCaution: props.snapshot.marketIndices.vix >= 20,
         }}

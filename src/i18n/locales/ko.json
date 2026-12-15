@@ -15,6 +15,7 @@
     "linkCopied": "공유 링크가 복사됐습니다",
     "themeLight": "라이트",
     "themeDark": "다크",
+    "themeToggle": "다크 모드 전환",
     "copyFailed": "복사에 실패했습니다 — 직접 선택해 복사하세요"
   },
   "freshness": {
@@ -26,8 +27,8 @@
     "title": "FOMC 끝. 지금 내 달러, 채권 살까 주식 살까?",
     "subtitle": "연준 점도표가 방금 투표했습니다. 새로 넣는 달러가 어디로 가야 하는지, 이미 물린 채권은 팔아야 하는지 바로 확인하세요.",
     "tickerLabel": "6시간 AI 시황",
-    "expand": "탭해서 펼치기",
-    "collapse": "탭해서 접기"
+    "expand": "자세히 보기",
+    "collapse": "접기"
   },
   "verdicts": {
     "replace_6040_high": {
@@ -63,6 +64,7 @@
     "dotPlot": "연준 점도표 (자동)",
     "customSliders": "직접 슬라이더",
     "sliders": "슬라이더",
+    "details": "세부 조정",
     "resetOfficial": "공식 점도표로 리셋",
     "close": "닫기",
     "summaryOfficial": "2026년 12월 공식 점도표",
