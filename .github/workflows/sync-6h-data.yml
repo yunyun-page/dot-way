@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-dotway-data
+  group: sync-dot-way-data
   cancel-in-progress: false
 
 jobs:
@@ -36,8 +36,8 @@ jobs:
       - name: Commit updated snapshots
         id: commit
         run: |
-          git config user.name "dotway-bot"
-          git config user.email "dotway-bot@users.noreply.github.com"
+          git config user.name "dot-way-bot"
+          git config user.email "dot-way-bot@users.noreply.github.com"
           git add src/config/macroSnapshots/latest.json src/config/macroSnapshots/latestBrief.json
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -70,4 +70,4 @@ jobs:
             echo "::warning::Cloudflare secrets missing — data committed, redeploy skipped. Run deploy workflow after registering secrets (docs/DEPLOYMENT.md)"
             exit 0
           fi
-          npx wrangler pages deploy dist --project-name=dotway
+          npx wrangler pages deploy dist --project-name=dot-way

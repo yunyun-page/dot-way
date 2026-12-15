@@ -1,18 +1,19 @@
 # DotWay 배포 현황 및 등록 체크리스트
 
-> **2026-12-10 기준 적용 완료:** GitHub repo `qqeew1234/dotway` 생성·push,
-> Cloudflare Pages 프로젝트 `dotway` 생성, 커스텀 도메인 `dotway.yunyun.page` active,
+> **2026-12-15 기준 적용 완료:** GitHub repo `yunyun-page/dot-way` 생성·push,
+> Cloudflare Pages 프로젝트 `dot-way` 생성, 커스텀 도메인 `dotway.yunyun.page` active,
 > DNS CNAME(Proxied) 등록, GitHub Actions 배포 1회 성공 확인.
+> (기존 Pages 프로젝트 `dotway`는 롤백용으로 보존 중 — 삭제는 별도 승인 후)
 > `CLOUDFLARE_API_TOKEN`(토큰명 `dotway-github-actions`, Pages Read/Write 스코프)·
 > `CLOUDFLARE_ACCOUNT_ID` Secret 등록 완료.
 > **남은 항목은 아래 2개 키(FRED/Gemini)뿐**입니다. 키는 GitHub Actions
 > Secrets에만 넣고, 프론트 빌드 env(`PUBLIC_*` 등)에는 절대 주입하지 않습니다.
 
-## 1. GitHub 저장소 — ✅ 생성 완료 (qqeew1234/dotway, public, 기본 브랜치 main)
+## 1. GitHub 저장소 — ✅ 생성 완료 (yunyun-page/dot-way, public, 기본 브랜치 main)
 
 ```bash
 # 이미 완료됨. 재생성/이전 시에만 사용:
-gh repo create dotway --source=. --push
+gh repo create dot-way --source=. --push
 ```
 
 - 기본 브랜치: `main` (워크플로가 `main` 기준)
@@ -31,8 +32,8 @@ gh repo create dotway --source=. --push
 남은 등록 명령 (값은 본인 키로 교체):
 
 ```bash
-gh secret set FRED_API_KEY        --repo qqeew1234/dotway
-gh secret set GEMINI_API_KEY      --repo qqeew1234/dotway
+gh secret set FRED_API_KEY        --repo yunyun-page/dot-way
+gh secret set GEMINI_API_KEY      --repo yunyun-page/dot-way
 ```
 
 - (선택) Repository variable `CF_KV_NAMESPACE_ID`: KV 미러를 켤 때만 설정.
@@ -40,9 +41,9 @@ gh secret set GEMINI_API_KEY      --repo qqeew1234/dotway
 
 ## 3. Cloudflare Pages + 도메인 — ✅ 적용 완료
 
-1. ✅ Pages 프로젝트 `dotway` (`dotway.pages.dev`) 생성
+1. ✅ Pages 프로젝트 `dot-way` (`dot-way.pages.dev`) 생성
 2. ✅ Custom Domain `dotway.yunyun.page` active (검증·인증서 발급 완료)
-   - API로 도메인을 붙이면 DNS가 자동 생성되지 않아, CNAME `dotway.yunyun.page → dotway.pages.dev` (Proxied)를 수동 등록해 활성화했습니다.
+   - API로 도메인을 붙이면 DNS가 자동 생성되지 않아, CNAME `dotway.yunyun.page → dot-way.pages.dev` (Proxied)를 수동 등록해 활성화했습니다.
 3. ✅ Zone `yunyun.page` SSL/TLS: `Full (Strict)`로 변경 완료
 
 ## 4. 첫 실행 확인 순서

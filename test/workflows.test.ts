@@ -17,12 +17,12 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(text.indexOf('npm run test')).toBeLessThan(text.indexOf('npm run build'));
   });
 
-  it('deploy.yml tests before wrangler deploy and targets the dotway project', () => {
+  it('deploy.yml tests before wrangler deploy and targets the dot-way project', () => {
     const raw = readFileSync('.github/workflows/deploy.yml', 'utf8');
     const wf = loadWorkflow('.github/workflows/deploy.yml');
     expect(wf.on?.push?.branches).toContain('main');
     const stepText = wf.jobs.deploy.steps.map((s: any) => `${s.name ?? ''} ${s.run ?? ''} ${s.with?.command ?? ''}`).join('\n');
-    expect(stepText.indexOf('npm run test')).toBeLessThan(stepText.indexOf('pages deploy dist --project-name=dotway'));
+    expect(stepText.indexOf('npm run test')).toBeLessThan(stepText.indexOf('pages deploy dist --project-name=dot-way'));
     expect(raw).toContain('secrets.CLOUDFLARE_API_TOKEN');
     expect(raw).toContain('secrets.CLOUDFLARE_ACCOUNT_ID');
   });
@@ -34,7 +34,7 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(schedules?.map((s) => s.cron)).toContain('0 */6 * * *');
     expect(raw).toContain('npm run sync');
     expect(raw).toContain('git push');
-    expect(raw).toContain('wrangler pages deploy dist --project-name=dotway');
+    expect(raw).toContain('wrangler pages deploy dist --project-name=dot-way');
     expect(raw).toContain('secrets.FRED_API_KEY');
     expect(raw).toContain('secrets.GEMINI_API_KEY');
     expect(raw).not.toContain('OPENROUTER_API_KEY');
@@ -64,7 +64,7 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     for (const path of ['.github/workflows/deploy.yml', '.github/workflows/sync-6h-data.yml']) {
       const raw = readFileSync(path, 'utf8');
       expect(raw).toContain('npm run check:dist');
-      expect(raw.indexOf('npm run check:dist')).toBeLessThan(raw.indexOf('--project-name=dotway'));
+      expect(raw.indexOf('npm run check:dist')).toBeLessThan(raw.indexOf('--project-name=dot-way'));
     }
   });
 
