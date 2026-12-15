@@ -1,18 +1,18 @@
 {
-  "briefId": "2026-12-14T03:22:10Z",
-  "updatedAt": "2026-12-14T03:22:10.542Z",
+  "briefId": "2026-12-15T00:43:10Z",
+  "updatedAt": "2026-12-15T00:43:10.643Z",
   "locales": {
     "en": {
-      "headline": "2027 Dot Plot Lifts to 4.6% From 4.1%; VIX at 26.23",
-      "marketMove": "As of 2026-12-14, the S&P 500 is at 7,066.17 with VIX at 26.23, while 2Y, 10Y, and 20Y Treasury yields stand at 4.78%, 4.93%, and 5.35%.",
-      "verdictImpact": "The dot plot shifted higher across every horizon, led by 2026 rising from 3.625% to 4.1% and 2027 from 4.1% to 4.6% above the 4.00%-4.25% fed funds range.",
-      "watchToday": "Monitor VIX at 26.23 and Treasury yields between 4.78% and 5.35% alongside 2026 PCE at 3.7%, core PCE at 3.3%, and GDP at 2.9%."
+      "headline": "Higher 2026-2029 Dot Plot Meets 4.88% 10Y Yield and VIX 23.25",
+      "marketMove": "S&P 500 is at 7,066.17 with VIX at 23.25, while Treasury yields stand at 4.74% (2Y), 4.88% (10Y), and 5.3% (20Y).",
+      "verdictImpact": "Fed funds sit at 4%-4.25% (4.125% mid) as the dot plot rose to 4.1% for 2026 (from 3.625%) and 4.6% for 2027 (from 4.1%).",
+      "watchToday": "Monitor 2026 PCE at 3.7% (3.3% core) and 2.9% GDP alongside the 3.4% longer-run dot plot rate as of 2026-12-15."
     },
     "ko": {
-      "headline": "2027년 점도표 4.6%로 상향, VIX 26.23 기록",
-      "marketMove": "2026-12-14 기준 S&P 500은 7,066.17, VIX는 26.23이며 국채 금리는 2년 4.78%, 10년 4.93%, 20년 5.35%입니다.",
-      "verdictImpact": "점도표가 2026년 4.1%(이전 3.625%), 2027년 4.6%(이전 4.1%), 장기 3.4%(이전 3.2%)로 전 구간 상향되며 기준금리 4.00%~4.25% 대비 높은 경로를 보입니다.",
-      "watchToday": "2026년 PCE 3.7%, 근원 PCE 3.3%, GDP 2.9% 전망 속에서 26.23의 VIX와 4.78%~5.35% 구간의 국채 금리 흐름을 주시하세요."
+      "headline": "상향된 점도표 속 미 10년물 4.88%·VIX 23.25",
+      "marketMove": "2026-12-15 기준 S&P 500은 7,066.17, VIX는 23.25이며 국채 금리는 2년물 4.74%, 10년물 4.88%, 20년물 5.3%입니다.",
+      "verdictImpact": "연준 기준금리는 4%~4.25%(중간값 4.125%)이며 점도표는 2026년 4.1%(기존 3.625%), 2027년 4.6%(기존 4.1%)로 상향되었습니다.",
+      "watchToday": "2026년 PCE 3.7%(근원 3.3%)와 GDP 2.9%, 2027년 PCE 2.4%(근원 2.7%) 및 장기 점도표 3.4% 수준을 주시하세요."
     }
   },
   "modelUsed": "gemini:hydrogen"
