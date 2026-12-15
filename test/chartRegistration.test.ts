@@ -21,11 +21,13 @@ describe('MacroCharts explicit Chart.js registration covers every used feature',
     expect(src).toContain('scales:'); // y axis → LinearScale
     expect(src).toContain('labels:'); // category x axis (Chart.js default for labels) → CategoryScale
     expect(src).toContain('label:'); // dataset labels render via default Legend plugin
+    expect(src).toContain('fill: true'); // area wash under the official path → Filler
     // No options.plugins override: Legend/Tooltip stay at Chart.js defaults (enabled) → both required.
     expect(registeredNames()).toEqual([
       'BarController',
       'BarElement',
       'CategoryScale',
+      'Filler',
       'Legend',
       'LineController',
       'LineElement',
@@ -36,12 +38,11 @@ describe('MacroCharts explicit Chart.js registration covers every used feature',
   });
 
   it('uses no feature that would require an additional registered plugin/element', () => {
-    // fill:true would need Filler; decimation needs Decimation; a plugins.title
-    // config would need Title. None are configured (titles are HTML <h2>).
-    expect(src).not.toMatch(/\bfill\s*:/);
+    // decimation needs Decimation; a plugins.title config would need Title.
+    // None are configured (titles are HTML <h2>); Filler is registered for fill:true.
     expect(src).not.toContain('decimation');
     expect(src).not.toMatch(/plugins\s*:\s*\{/);
-    expect(src).not.toMatch(/\bFiller\b|\bDecimation\b/);
+    expect(src).not.toMatch(/\bDecimation\b/);
   });
 
   it('named-imports the registered pieces from chart.js (not chart.js/auto)', () => {

@@ -95,12 +95,12 @@
     "colVs6040": "60/40 대비",
     "total": "합계",
     "categories": {
-      "shortCash": { "name": "미국 초단기국채 · MMF", "tickers": "SGOV · BIL · USFR" },
-      "valueEquity": { "name": "미국 가치 · 배당주", "tickers": "SCHD · VTV · XLF · XLP" },
-      "inflationHedge": { "name": "금 · 원자재 · TIPS", "tickers": "GLD · TIP · SCHP · DBC" },
-      "growthEquity": { "name": "미국 성장 · 기술주", "tickers": "QQQ · VUG · VOO" },
-      "floatingBond": { "name": "변동금리 · 단기 회사채", "tickers": "FLOT · VCSH" },
-      "longBonds": { "name": "미국 중장기 국채 · 종합채권", "tickers": "TLT · IEF · AGG" }
+      "shortCash": { "name": "미국 초단기국채 · MMF", "shortName": "초단기국채", "tickers": "SGOV · BIL · USFR" },
+      "valueEquity": { "name": "미국 가치 · 배당주", "shortName": "가치·배당", "tickers": "SCHD · VTV · XLF · XLP" },
+      "inflationHedge": { "name": "금 · 원자재 · TIPS", "shortName": "금·원자재", "tickers": "GLD · TIP · SCHP · DBC" },
+      "growthEquity": { "name": "미국 성장 · 기술주", "shortName": "성장·기술", "tickers": "QQQ · VUG · VOO" },
+      "floatingBond": { "name": "변동금리 · 단기 회사채", "shortName": "단기회사채", "tickers": "FLOT · VCSH" },
+      "longBonds": { "name": "미국 중장기 국채 · 종합채권", "shortName": "중장기국채", "tickers": "TLT · IEF · AGG" }
     }
   },
   "bond": {
@@ -114,6 +114,7 @@
     "destSgov": "단기국채 (SGOV)",
     "switchTo": "전환처",
     "recommended": "추천 매각",
+    "recommendedBadge": "추천",
     "customPartial": "직접 부분 매각",
     "fullSale": "100% 전액 매각",
     "keepBond": "보유 유지",

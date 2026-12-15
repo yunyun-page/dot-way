@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { TranslationDictionary } from '../../i18n/types';
 
 export interface BondScenarioRow {
@@ -11,6 +12,7 @@ export interface BondScenarioRow {
   netClass: 'pos' | 'neg' | 'neu';
   lockedFormatted: string;
   stressFormatted: string;
+  stressClass: 'pos' | 'neg' | 'neu';
   recommended: boolean;
 }
 
@@ -36,46 +38,60 @@ export function BondComparePanel(props: Props) {
   return (
     <section className="card" aria-label={dict.bond.title}>
       <h2>{dict.bond.title}</h2>
-      <p style={{ color: 'var(--muted)', marginTop: 0 }}>{dict.bond.subtitle}</p>
+      <p className="section-sub">{dict.bond.subtitle}</p>
 
-      <div className="controls-row" role="group" aria-label={dict.bond.selectBond}>
-        {['TLT', 'IEF', 'AGG'].map((ticker) => (
-          <button
-            key={ticker}
-            type="button"
-            className={props.bondKey === ticker ? 'btn primary' : 'btn'}
-            onClick={() => props.onSelectBond(ticker)}
-          >
-            {ticker}
-          </button>
-        ))}
-        <span className="chip num">{dict.bond.bondYtm} {props.ytmFormatted}</span>
-        <span className="chip num">{dict.bond.bondDuration} {props.durationFormatted}</span>
+      <div className="controls-row">
+        <span className="seg-group" role="group" aria-label={dict.bond.selectBond}>
+          {['TLT', 'IEF', 'AGG'].map((ticker) => (
+            <button
+              key={ticker}
+              type="button"
+              className={props.bondKey === ticker ? 'seg-btn active' : 'seg-btn'}
+              aria-pressed={props.bondKey === ticker}
+              onClick={() => props.onSelectBond(ticker)}
+            >
+              {ticker}
+            </button>
+          ))}
+        </span>
+        <span className="readonly-badge num">
+          {dict.bond.bondYtm} <b>{props.ytmFormatted}</b>
+        </span>
+        <span className="readonly-badge num">
+          {dict.bond.bondDuration} <b>{props.durationFormatted}</b>
+        </span>
       </div>
 
       <div className="controls-row">
-        <label htmlFor="dw-loss" style={{ fontWeight: 700, fontSize: 13 }}>{dict.bond.lossLabel}</label>
-        {props.lossPresets.map((preset) => (
-          <button
-            key={preset.value}
-            type="button"
-            className={props.lossPct === preset.value ? 'btn active' : 'btn'}
-            onClick={() => props.onLossChange(preset.value)}
-          >
-            {preset.label}
-          </button>
-        ))}
-        <input
-          id="dw-loss"
-          type="number"
-          min={0}
-          max={80}
-          step={1}
-          value={props.lossPct}
-          onChange={(e) => props.onLossChange(Number(e.target.value) || 0)}
-          style={{ width: 90 }}
-        />
-        <span className="num">-{props.lossPct}%</span>
+        <label htmlFor="dw-loss">{dict.bond.lossLabel}</label>
+        <span className="seg-group" role="group" aria-label={dict.bond.lossLabel}>
+          {props.lossPresets.map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              className={props.lossPct === preset.value ? 'seg-btn active num' : 'seg-btn num'}
+              aria-pressed={props.lossPct === preset.value}
+              onClick={() => props.onLossChange(preset.value)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </span>
+        <span className="field-unit has-suffix">
+          <input
+            id="dw-loss"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={props.lossPct}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/[^0-9]/g, '');
+              props.onLossChange(digits ? Number(digits) : 0);
+            }}
+            style={{ width: 86 }}
+          />
+          <span className="unit-suffix num" aria-hidden="true">%</span>
+        </span>
       </div>
 
       <div className="slider-row" style={{ maxWidth: 640 }}>
@@ -87,16 +103,17 @@ export function BondComparePanel(props: Props) {
           max={100}
           step={5}
           value={props.customSellPct}
+          style={{ '--p': `${props.customSellPct}%` } as CSSProperties}
           onChange={(e) => props.onSellChange(Number(e.target.value))}
         />
         <output className="num">{props.customSellPct}%</output>
       </div>
 
-      <div className="controls-row">
-        <button type="button" className="btn primary" onClick={props.onApplyRecommended}>
+      <div className="controls-row" style={{ marginBottom: 0 }}>
+        <button type="button" className="btn soft" onClick={props.onApplyRecommended}>
           {dict.bond.applyRecommended}
         </button>
-        <span style={{ fontWeight: 700, fontSize: 13 }}>{dict.bond.switchTo}</span>
+        <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--muted)' }}>{dict.bond.switchTo}</span>
         <span className="mode-toggle" role="group" aria-label={dict.bond.switchTo}>
           <button
             type="button"
@@ -121,17 +138,21 @@ export function BondComparePanel(props: Props) {
         {props.scenarios.map((row) => (
           <article key={row.kind} className={row.recommended ? 'bond-card recommended' : 'bond-card'}>
             <h3>
-              <span>{row.label}</span> <span className="num">{row.sellPct}%</span>
+              <span>
+                {row.label}
+                {row.recommended ? <span className="bond-rec-badge">{dict.bond.recommendedBadge}</span> : null}
+              </span>
+              <span className="sell-pct num">{row.sellPct}%</span>
             </h3>
-            <div className="net-hero-kv">
-              <span>{dict.bond.netVsPrincipal}</span>
-              <b className={`num ${row.netClass}`}>{row.netFormatted}</b>
+            <div className="bond-net">
+              <span className="bond-net-label">{dict.bond.netVsPrincipal}</span>
+              <b className={`bond-net-value num ${row.netClass}`}>{row.netFormatted}</b>
             </div>
             <div className="kv"><span>{dict.bond.keepBond}</span><b className="num">{row.keepFormatted}</b></div>
             <div className="kv"><span>{dict.bond.switchAmount}</span><b className="num">{row.switchFormatted}</b></div>
             <div className="kv"><span>{dict.bond.projected2y}</span><b className="num">{row.projectedFormatted}</b></div>
             <div className="kv"><span>{dict.bond.lockedLossToday}</span><b className="num">{row.lockedFormatted}</b></div>
-            <div className="kv"><span>{dict.bond.stressDrawdown}</span><b className={`num ${row.netClass}`}>{row.stressFormatted}</b></div>
+            <div className="kv"><span>{dict.bond.stressDrawdown}</span><b className={`num ${row.stressClass}`}>{row.stressFormatted}</b></div>
           </article>
         ))}
       </div>

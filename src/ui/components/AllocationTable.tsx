@@ -8,6 +8,7 @@ export interface AllocationRow {
   vsFormatted: string;
   vsClass: 'pos' | 'neg' | 'neu';
   changed: boolean;
+  dotColor: string;
 }
 
 interface Props {
@@ -22,31 +23,36 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
   return (
     <section className="card" aria-label={dict.allocation.title}>
       <h2>{dict.allocation.title}</h2>
-      <p style={{ color: 'var(--muted)', marginTop: 0 }}>{dict.allocation.subtitle}</p>
+      <p className="section-sub">{dict.allocation.subtitle}</p>
       <div className="controls-row">
-        <label htmlFor="dw-budget" style={{ fontWeight: 700, fontSize: 13 }}>{dict.controls.budgetLabel}</label>
+        <label htmlFor="dw-budget">{dict.controls.budgetLabel}</label>
         <input
           id="dw-budget"
-          type="number"
-          min={0}
-          step={100}
-          value={budget}
-          onChange={(e) => onBudgetChange(Number(e.target.value) || 0)}
-          style={{ width: 160 }}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={budget.toLocaleString('en-US')}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[^0-9]/g, '');
+            onBudgetChange(digits ? Number(digits) : 0);
+          }}
+          style={{ width: 150, textAlign: 'right' }}
         />
-        <span className="neu">{dict.controls.budgetUsd}</span>
-        {presets.map((preset) => (
-          <button
-            key={preset.value}
-            type="button"
-            className={budget === preset.value ? 'btn active' : 'btn'}
-            onClick={() => onBudgetChange(preset.value)}
-          >
-            {preset.label}
-          </button>
-        ))}
+        <span className="seg-group" role="group" aria-label={dict.controls.budgetLabel}>
+          {presets.map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              className={budget === preset.value ? 'seg-btn active num' : 'seg-btn num'}
+              aria-pressed={budget === preset.value}
+              onClick={() => onBudgetChange(preset.value)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </span>
       </div>
-      <div style={{ overflowX: 'auto' }}>
+      <div className="table-scroll">
         <table className="alloc">
           <thead>
             <tr>
@@ -60,7 +66,10 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
           <tbody>
             {rows.map((row) => (
               <tr key={row.name}>
-                <td className="cat-name">{row.name}</td>
+                <td className="cat-name">
+                  <span className="cat-dot" style={{ backgroundColor: row.dotColor }} aria-hidden="true" />
+                  {row.name}
+                </td>
                 <td className="tickers">{row.tickers}</td>
                 <td className={row.changed ? 'num cell-changed' : 'num'}>{row.weight}%</td>
                 <td className={row.changed ? 'num cell-changed' : 'num'}>{row.amountFormatted}</td>

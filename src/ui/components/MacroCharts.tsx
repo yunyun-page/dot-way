@@ -27,50 +27,81 @@ interface ChartInstanceLike {
   destroy: () => void;
 }
 
+interface ChartAreaContext {
+  chart: {
+    ctx: CanvasRenderingContext2D;
+    chartArea?: { top: number; bottom: number };
+  };
+}
+
+/* Soft blue area wash under the official dot path (scriptable gradient). */
+function dotAreaFill(context: ChartAreaContext): string | CanvasGradient {
+  const { ctx, chartArea } = context.chart;
+  if (!chartArea) return 'rgba(29, 78, 216, 0.08)';
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  gradient.addColorStop(0, 'rgba(29, 78, 216, 0.20)');
+  gradient.addColorStop(1, 'rgba(29, 78, 216, 0.02)');
+  return gradient;
+}
+
 function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): Array<Record<string, unknown>> {
   const datasets: Array<Record<string, unknown>> = [
     {
       label: dict.charts.officialDec,
       data: dotChart.dec,
-      borderColor: '#1D3FBF',
-      backgroundColor: '#1D3FBF',
-      borderWidth: 3,
+      borderColor: '#1D4ED8',
+      backgroundColor: dotAreaFill,
+      fill: true,
+      borderWidth: 2.5,
       pointBackgroundColor: '#FFFFFF',
-      pointBorderColor: '#1D3FBF',
+      pointBorderColor: '#1D4ED8',
       pointBorderWidth: 2.5,
       pointRadius: 4.5,
-      tension: 0.25,
+      pointHoverRadius: 6,
+      tension: 0.3,
     },
     {
       label: dict.charts.officialSep,
       data: dotChart.sep,
-      borderColor: '#5B6B82',
+      borderColor: '#94A3B8',
       borderDash: [6, 5],
-      backgroundColor: '#5B6B82',
-      pointRadius: 3.5,
-      tension: 0.25,
+      backgroundColor: 'rgba(148, 163, 184, 0)',
+      pointBackgroundColor: '#94A3B8',
+      pointRadius: 3,
+      tension: 0.3,
     },
   ];
   if (dotChart.custom) {
     datasets.push({
       label: dict.charts.customPath,
       data: dotChart.custom,
-      borderColor: '#D92D20',
-      backgroundColor: '#D92D20',
+      borderColor: '#DC2626',
+      backgroundColor: '#DC2626',
       pointBackgroundColor: '#FFFFFF',
-      pointBorderColor: '#D92D20',
+      pointBorderColor: '#DC2626',
       pointBorderWidth: 2.5,
       pointRadius: 4.5,
-      tension: 0.25,
+      tension: 0.3,
     });
   }
   return datasets;
 }
 
-function buildCompareDatasets(dict: TranslationDictionary, compareChart: CompareChartData): Array<Record<string, unknown>> {
+function buildCompareDatasets(
+  dict: TranslationDictionary,
+  compareChart: CompareChartData,
+  theme: 'light' | 'dark',
+): Array<Record<string, unknown>> {
   return [
-    { label: dict.charts.dotway, data: compareChart.dotway, backgroundColor: '#1D3FBF' },
-    { label: dict.charts.traditional, data: compareChart.traditional, backgroundColor: '#5B6B82' },
+    { label: dict.charts.dotway, data: compareChart.dotway, backgroundColor: '#1D4ED8', borderRadius: 6, borderSkipped: 'start', maxBarThickness: 34 },
+    {
+      label: dict.charts.traditional,
+      data: compareChart.traditional,
+      backgroundColor: theme === 'dark' ? '#475569' : '#C3CAD6',
+      borderRadius: 6,
+      borderSkipped: 'start',
+      maxBarThickness: 34,
+    },
   ];
 }
 
@@ -78,10 +109,10 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
   const dotRef = useRef<HTMLCanvasElement | null>(null);
   const compareRef = useRef<HTMLCanvasElement | null>(null);
   const instancesRef = useRef<{ dot?: ChartInstanceLike; compare?: ChartInstanceLike }>({});
-  const latestRef = useRef({ dict, dotChart, compareChart });
+  const latestRef = useRef({ dict, dotChart, compareChart, theme });
 
   useEffect(() => {
-    latestRef.current = { dict, dotChart, compareChart };
+    latestRef.current = { dict, dotChart, compareChart, theme };
   });
 
   // Create charts once per locale/theme (dataset labels are localized strings,
@@ -101,6 +132,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         PointElement,
         LineElement,
         BarElement,
+        Filler,
         Legend,
         Tooltip,
       } = await import('chart.js');
@@ -113,40 +145,73 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         PointElement,
         LineElement,
         BarElement,
+        Filler,
         Legend,
         Tooltip,
       );
-      const tickColor = theme === 'dark' ? '#94A3B8' : '#5B6B82';
-      const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.18)' : 'rgba(91, 107, 130, 0.16)';
+      const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
+      const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.06)';
       Chart.defaults.color = tickColor;
       Chart.defaults.plugins.legend.position = 'top';
       Chart.defaults.plugins.legend.align = 'end';
       Chart.defaults.plugins.legend.labels.boxWidth = 16;
       Chart.defaults.plugins.legend.labels.boxHeight = 6;
-      Chart.defaults.plugins.legend.labels.padding = 14;
-      Chart.defaults.plugins.legend.labels.font = { ...Chart.defaults.plugins.legend.labels.font, size: 11 };
+      Chart.defaults.plugins.legend.labels.padding = 16;
+      Chart.defaults.plugins.legend.labels.usePointStyle = true;
+      Chart.defaults.plugins.legend.labels.pointStyle = 'rectRounded';
+      Chart.defaults.plugins.legend.labels.font = { ...Chart.defaults.plugins.legend.labels.font, size: 11.5 };
       const latest = latestRef.current;
+      const narrow = window.innerWidth <= 640;
       const dot = new Chart(dotRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'line',
         data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart) as never },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 10, right: 16, bottom: 12, left: 6 } },
           scales: {
-            x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor }, border: { color: gridColor } },
-            y: { suggestedMin: 2.5, suggestedMax: 5.5, ticks: { color: tickColor, font: { size: 11 }, callback: (v: string | number) => `${v}%` }, grid: { color: gridColor }, border: { color: gridColor } },
+            x: {
+              ticks: { color: tickColor, font: { size: 11.5 }, maxRotation: 0, autoSkip: false, padding: 8 },
+              grid: { display: false },
+              border: { color: gridColor },
+            },
+            y: {
+              suggestedMin: 2.5,
+              suggestedMax: 5.5,
+              ticks: { color: tickColor, font: { size: 11.5 }, padding: 8, callback: (v: string | number) => `${v}%` },
+              grid: { color: gridColor, drawTicks: false },
+              border: { display: false, dash: [3, 4] },
+            },
           },
         },
       }) as unknown as ChartInstanceLike;
       const compare = new Chart(compareRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'bar',
-        data: { labels: latest.compareChart.labels, datasets: buildCompareDatasets(latest.dict, latest.compareChart) as never },
+        data: { labels: latest.compareChart.labels, datasets: buildCompareDatasets(latest.dict, latest.compareChart, theme) as never },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 10, right: 14, bottom: narrow ? 20 : 12, left: 6 } },
           scales: {
-            x: { ticks: { color: tickColor, font: { size: 11 }, maxRotation: 45, autoSkip: false }, grid: { color: gridColor }, border: { color: gridColor } },
-            y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 11 }, callback: (v: string | number) => `${v}%` }, grid: { color: gridColor }, border: { color: gridColor } },
+            x: {
+              ticks: {
+                color: tickColor,
+                font: { size: 11.5 },
+                maxRotation: narrow ? 42 : 0,
+                minRotation: narrow ? 42 : 0,
+                autoSkip: false,
+                padding: 8,
+              },
+              grid: { display: false },
+              border: { color: gridColor },
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 44,
+              ticks: { color: tickColor, font: { size: 11.5 }, padding: 8, callback: (v: string | number) => `${v}%` },
+              grid: { color: gridColor, drawTicks: false },
+              border: { display: false, dash: [3, 4] },
+            },
           },
         },
       }) as unknown as ChartInstanceLike;
@@ -169,30 +234,28 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
     dot.data.datasets = buildDotDatasets(dict, dotChart);
     dot.update();
     compare.data.labels = compareChart.labels;
-    compare.data.datasets = buildCompareDatasets(dict, compareChart);
+    compare.data.datasets = buildCompareDatasets(dict, compareChart, theme);
     compare.update();
-  }, [dict, dotChart, compareChart]);
+  }, [dict, dotChart, compareChart, theme]);
 
   return (
-    <section className="card" aria-label={dict.charts.dotTitle}>
-      <div className="chart-grid">
-        <div>
-          <h2>{dict.charts.dotTitle}</h2>
-          <div className="chart-box">
-            <canvas ref={dotRef} role="img" aria-label={dict.charts.dotTitle}>
-              {dict.charts.dotTitle}: {dotChart.dec.join(', ')}
-            </canvas>
-          </div>
+    <div className="chart-grid">
+      <section className="card chart-card" aria-label={dict.charts.dotTitle}>
+        <h2>{dict.charts.dotTitle}</h2>
+        <div className="chart-box">
+          <canvas ref={dotRef} role="img" aria-label={dict.charts.dotTitle}>
+            {dict.charts.dotTitle}: {dotChart.dec.join(', ')}
+          </canvas>
         </div>
-        <div>
-          <h2>{dict.charts.compareTitle}</h2>
-          <div className="chart-box">
-            <canvas ref={compareRef} role="img" aria-label={dict.charts.compareTitle}>
-              {dict.charts.compareTitle}: {compareChart.dotway.join(', ')}
-            </canvas>
-          </div>
+      </section>
+      <section className="card chart-card" aria-label={dict.charts.compareTitle}>
+        <h2>{dict.charts.compareTitle}</h2>
+        <div className="chart-box">
+          <canvas ref={compareRef} role="img" aria-label={dict.charts.compareTitle}>
+            {dict.charts.compareTitle}: {compareChart.dotway.join(', ')}
+          </canvas>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

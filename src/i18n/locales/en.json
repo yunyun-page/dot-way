@@ -95,12 +95,12 @@
     "colVs6040": "vs 60/40",
     "total": "Total",
     "categories": {
-      "shortCash": { "name": "US T-Bills / Money Market", "tickers": "SGOV · BIL · USFR" },
-      "valueEquity": { "name": "US Value / Dividend Stocks", "tickers": "SCHD · VTV · XLF · XLP" },
-      "inflationHedge": { "name": "Gold / Commodities / TIPS", "tickers": "GLD · TIP · SCHP · DBC" },
-      "growthEquity": { "name": "US Growth / Tech Stocks", "tickers": "QQQ · VUG · VOO" },
-      "floatingBond": { "name": "Floating-Rate / Short Credit", "tickers": "FLOT · VCSH" },
-      "longBonds": { "name": "US Long / Intermediate Treasuries", "tickers": "TLT · IEF · AGG" }
+      "shortCash": { "name": "US T-Bills / Money Market", "shortName": "T-Bills", "tickers": "SGOV · BIL · USFR" },
+      "valueEquity": { "name": "US Value / Dividend Stocks", "shortName": "Value/Div", "tickers": "SCHD · VTV · XLF · XLP" },
+      "inflationHedge": { "name": "Gold / Commodities / TIPS", "shortName": "Gold/Comm.", "tickers": "GLD · TIP · SCHP · DBC" },
+      "growthEquity": { "name": "US Growth / Tech Stocks", "shortName": "Growth/Tech", "tickers": "QQQ · VUG · VOO" },
+      "floatingBond": { "name": "Floating-Rate / Short Credit", "shortName": "Short Credit", "tickers": "FLOT · VCSH" },
+      "longBonds": { "name": "US Long / Intermediate Treasuries", "shortName": "Long Bonds", "tickers": "TLT · IEF · AGG" }
     }
   },
   "bond": {
@@ -114,6 +114,7 @@
     "destSgov": "T-Bills (SGOV)",
     "switchTo": "Switch proceeds to",
     "recommended": "Recommended",
+    "recommendedBadge": "Top pick",
     "customPartial": "Custom Partial Sell",
     "fullSale": "100% Full Sale",
     "keepBond": "Keep Bond",

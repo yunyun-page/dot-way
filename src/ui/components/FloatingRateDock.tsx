@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { AppState } from '../store/useDotWayStore';
 import type { TranslationDictionary } from '../../i18n/types';
 
@@ -26,6 +27,10 @@ interface Props {
   onReset: () => void;
 }
 
+function sliderFill(value: number, min: number, max: number): CSSProperties {
+  return { '--p': `${((value - min) / (max - min)) * 100}%` } as CSSProperties;
+}
+
 function SliderRows(props: Props) {
   const { dict, state, ranges } = props;
   return (
@@ -39,6 +44,7 @@ function SliderRows(props: Props) {
           max={ranges.r2027.max}
           step={ranges.r2027.step}
           value={state.custom2027}
+          style={sliderFill(state.custom2027, ranges.r2027.min, ranges.r2027.max)}
           onChange={(e) => props.onRateChange('custom2027', Number(e.target.value))}
         />
         <output className="num">{state.custom2027.toFixed(3)}%</output>
@@ -52,6 +58,7 @@ function SliderRows(props: Props) {
           max={ranges.r2028.max}
           step={ranges.r2028.step}
           value={state.custom2028}
+          style={sliderFill(state.custom2028, ranges.r2028.min, ranges.r2028.max)}
           onChange={(e) => props.onRateChange('custom2028', Number(e.target.value))}
         />
         <output className="num">{state.custom2028.toFixed(3)}%</output>
@@ -65,6 +72,7 @@ function SliderRows(props: Props) {
           max={ranges.bondYieldDelta2YBp.max}
           step={ranges.bondYieldDelta2YBp.step}
           value={state.bondYieldDelta2YBp}
+          style={sliderFill(state.bondYieldDelta2YBp, ranges.bondYieldDelta2YBp.min, ranges.bondYieldDelta2YBp.max)}
           onChange={(e) => props.onBondSliderChange('bondYieldDelta2YBp', Number(e.target.value))}
         />
         <output className="num">{state.bondYieldDelta2YBp}bp</output>
@@ -78,6 +86,7 @@ function SliderRows(props: Props) {
           max={ranges.bondShockBp.max}
           step={ranges.bondShockBp.step}
           value={state.bondShockBp}
+          style={sliderFill(state.bondShockBp, ranges.bondShockBp.min, ranges.bondShockBp.max)}
           onChange={(e) => props.onBondSliderChange('bondShockBp', Number(e.target.value))}
         />
         <output className="num">+{state.bondShockBp}bp</output>

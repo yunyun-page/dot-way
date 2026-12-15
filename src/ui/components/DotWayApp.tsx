@@ -28,6 +28,16 @@ export interface DotWayAppProps {
 const BUDGET_PRESETS = [1000, 10000, 50000, 100000];
 const LOSS_PRESETS = [5, 15, 25, 35];
 
+/* Table dots stay in the hero summary families: cash slate, equities blue, hedge gold. */
+const CATEGORY_DOT_COLORS: Record<string, string> = {
+  shortCash: '#64748B',
+  valueEquity: '#1D4ED8',
+  inflationHedge: '#D97706',
+  growthEquity: '#6366F1',
+  floatingBond: '#0F766E',
+  longBonds: '#334155',
+};
+
 export function DotWayApp(props: DotWayAppProps) {
   const dict = getDictionary(props.locale);
   const initial = useMemo(
@@ -113,6 +123,7 @@ export function DotWayApp(props: DotWayAppProps) {
       vsFormatted: formatSignedPp(vs),
       vsClass: vs > 0 ? 'pos' : vs < 0 ? 'neg' : 'neu',
       changed: prevWeights[key] !== allocationVM.weights[key],
+      dotColor: CATEGORY_DOT_COLORS[key] ?? '#94A3B8',
     };
   });
 
@@ -130,6 +141,7 @@ export function DotWayApp(props: DotWayAppProps) {
     netClass: scenario.result.net2YPct >= 0 ? 'pos' : 'neg',
     lockedFormatted: formatUsd(scenario.result.lockedLoss, props.locale),
     stressFormatted: `${scenario.result.netStressPct < 0 ? '▼' : '▲'} ${formatSignedPct(scenario.result.netStressPct, 1)}`,
+    stressClass: scenario.result.netStressPct < 0 ? 'neg' : scenario.result.netStressPct > 0 ? 'pos' : 'neu',
     recommended: scenario.kind === 'recommended',
   }));
 
@@ -159,7 +171,7 @@ export function DotWayApp(props: DotWayAppProps) {
 
   const compareChart = useMemo(
     () => ({
-      labels: allocationVM.compare.labels.map((key) => dict.allocation.categories[key].name),
+      labels: allocationVM.compare.labels.map((key) => dict.allocation.categories[key].shortName),
       dotway: allocationVM.compare.dotway,
       traditional: allocationVM.compare.traditional,
     }),
