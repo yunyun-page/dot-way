@@ -35,7 +35,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, "Pretendard", -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-html[lang="ko"] body { font-family: "Pretendard", Inter, -apple-system, "Segoe UI", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+html[lang="ko"] body { font-family: "Pretendard", Inter, "Noto Sans KR", -apple-system, "Segoe UI", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
 html[lang="ko"] body :where(p, span, div, h1, h2, h3, summary, td, th, li, a, button, label, output) { word-break: keep-all; overflow-wrap: break-word; }
 /* Form controls do not inherit typography from the page by default — keep the design font. */
 button, input, select, textarea, summary, output { font-family: inherit; }
@@ -156,7 +156,7 @@ td.cell-changed, span.cell-changed { animation: dw-highlight 250ms ease-out; bor
 .slider-row output { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Custom sliders: thin track with filled portion (--p set inline), plain round thumb.
    The input keeps a 20px hit area while only the 4px rail is painted. */
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; border-radius: 999px; background: linear-gradient(to right, var(--text) var(--p, 50%), var(--track) var(--p, 50%)) center / 100% 4px no-repeat; outline-offset: 2px; cursor: pointer; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; border-radius: 999px; background: linear-gradient(to right, var(--text) var(--p, 50%), var(--track) var(--p, 50%)) center / 100% 4px no-repeat; outline-offset: 2px; cursor: pointer; }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--card); border: 2px solid var(--text); box-shadow: var(--shadow-sm); cursor: grab; }
 input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
 input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--track); }
@@ -188,7 +188,12 @@ input[type="number"]:focus, input[type="text"]:focus { outline: none; border-col
 .kv:last-child { border-bottom: 0; }
 .kv span { color: var(--muted); }
 .kv b { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
-.chart-box { position: relative; height: 320px; }
+.chart-box { position: relative; height: 320px; min-width: 0; }
+/* Grid items must be allowed to shrink below the canvas' intrinsic size, or a
+   canvas created at a wider size pins the track there and the page overflows
+   whenever the viewport narrows (initial load <380px, rotation, window resize). */
+.chart-grid > *, .closing-grid > *, .hero-grid > *, .bond-cards > * { min-width: 0; }
+.chart-box canvas { max-width: 100%; }
 .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; align-items: stretch; }
 .chart-card { margin: 0; display: flex; flex-direction: column; }
 details.faq { border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 20px; margin: 0 0 10px; background: var(--card); }
@@ -209,9 +214,10 @@ details.faq:last-of-type { margin-bottom: 0; }
 .flip-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .flip-num { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 6px; margin-right: 10px; border-radius: 7px; background: var(--card); border: 0; box-shadow: var(--shadow-sm); color: var(--brand); font-size: 11px; font-weight: 800; vertical-align: 1px; }
 [data-theme="dark"] .flip-num { color: var(--brand-soft); }
+[data-theme="dark"] .btn.soft { color: var(--brand-soft); }
 [data-theme="dark"] .bond-rec-badge { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
 .footer-note { color: var(--muted); font-size: 12.5px; line-height: 1.65; text-align: center; padding: 24px 0; margin-left: auto; margin-right: auto; max-width: 760px; text-wrap: balance; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; background: var(--text); color: var(--card); padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 60; box-shadow: var(--shadow); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; max-width: calc(100vw - 32px); text-align: center; background: var(--text); color: var(--card); padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 60; box-shadow: var(--shadow); }
 .bottom-sheet-backdrop { display: none; }
 @media (max-width: 1100px) {
   .macro-cell .stat-value { font-size: 18px; }
@@ -268,10 +274,28 @@ details.faq:last-of-type { margin-bottom: 0; }
   .dock-desktop { display: none; }
   .mobile-dock-bar { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 8px; align-items: center; gap: 8px; justify-content: space-between; }
   .mobile-dock-bar .mode-toggle { flex: 1; min-width: 0; flex-wrap: nowrap; }
-  .mobile-dock-bar .mode-toggle button { flex: 1; min-width: 0; font-size: 11.5px; padding: 7px 6px; }
+  .mobile-dock-bar .mode-toggle button { flex: 1; min-width: 0; font-size: 11.5px; padding: 7px 6px; white-space: normal; line-height: 1.15; }
   .mobile-dock-bar > .btn { flex-shrink: 0; font-size: 12px; padding: 8px 10px; }
   .dock-panel { position: fixed; inset: auto 0 0 0; z-index: 50; background: var(--card); border: 1px solid var(--border); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: var(--shadow); padding: 18px; max-height: 82vh; overflow-y: auto; margin-top: 0; }
   .bottom-sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(11, 18, 32, 0.45); }
+}
+/* Very narrow phones (<=400px): shrink the nowrap macro values and rebalance
+   the allocation table so long localized amounts (KO "US$3,400") and vs-60/40
+   deltas fit instead of clipping. Category names wrap under the freed space. */
+@media (max-width: 400px) {
+  .macro-cell { padding: 16px 12px; }
+  .macro-cell .stat-value { font-size: 15px; }
+  table.alloc { font-size: 12px; }
+  table.alloc th { font-size: 11px; padding-left: 4px; padding-right: 4px; }
+  table.alloc td { padding-left: 4px; padding-right: 4px; }
+  table.alloc th:nth-child(1) { width: 28%; }
+  table.alloc th:nth-child(3) { width: 17%; font-size: 10.5px; }
+  table.alloc th:nth-child(4) { width: 29%; }
+  table.alloc th:nth-child(5) { width: 26%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  td.cell-changed, span.cell-changed { animation: none; }
+  svg.glyph-icon, .dw-hub-corner, details.faq summary::after { transition: none; }
 }
 /* Brand lockup Compact below 640px; the header layout breakpoint above (640px) is unchanged. */
 @media (max-width: 639px) {

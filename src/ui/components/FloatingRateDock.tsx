@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import type { AppState } from '../store/useDotWayStore';
 import type { TranslationDictionary } from '../../i18n/types';
 
@@ -99,6 +99,30 @@ function SliderRows(props: Props) {
 
 export function FloatingRateDock(props: Props) {
   const { dict, state } = props;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const desktopToggleRef = useRef<HTMLButtonElement | null>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  // Closing returns focus to the Details trigger that opened the panel, so
+  // keyboard users are not dropped on <body>. Escape works from anywhere
+  // (not only while focus is inside the panel), handled below.
+  const handleClose = useCallback(() => {
+    props.onToggleDock();
+    const trigger = window.matchMedia('(max-width: 640px)').matches
+      ? mobileToggleRef.current
+      : desktopToggleRef.current;
+    trigger?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.onToggleDock]);
+
+  useEffect(() => {
+    if (!state.dockExpanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [state.dockExpanded, handleClose]);
   const toggle = (
     <span className="mode-toggle" role="group" aria-label="Rate mode">
       <button
@@ -127,7 +151,7 @@ export function FloatingRateDock(props: Props) {
           {toggle}
           <span className="num dock-summary-line" style={{ fontWeight: 700, fontSize: 13 }}>{props.summaryLine}</span>
           <span style={{ flex: 1 }} />
-          <button type="button" className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
+          <button type="button" ref={desktopToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
             {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </div>
@@ -135,26 +159,47 @@ export function FloatingRateDock(props: Props) {
 
       <div className="mobile-dock-bar">
         {toggle}
-        <button type="button" className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
+        <button type="button" ref={mobileToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
           {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
 
       {state.dockExpanded ? (
         <>
-          <div className="bottom-sheet-backdrop" onClick={props.onToggleDock} />
+          <div className="bottom-sheet-backdrop" onClick={handleClose} />
           <div
+            ref={panelRef}
             className="dock-panel bottom-sheet"
             role="dialog"
             aria-modal="true"
             aria-label={dict.dock.customSliders}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') props.onToggleDock();
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                handleClose();
+                return;
+              }
+              // Focus trap only in the mobile bottom-sheet layout, where the
+              // backdrop blocks pointer access to the page behind the dialog.
+              if (e.key !== 'Tab' || !window.matchMedia('(max-width: 640px)').matches) return;
+              const focusables = [...(panelRef.current?.querySelectorAll<HTMLElement>(
+                'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+              ) ?? [])].filter((el) => el.offsetParent !== null);
+              if (focusables.length === 0) return;
+              const first = focusables[0]!;
+              const last = focusables[focusables.length - 1]!;
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+              }
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong>{dict.dock.customSliders}</strong>
-              <button type="button" className="btn" autoFocus onClick={props.onToggleDock}>{dict.dock.close}</button>
+              <button type="button" className="btn" autoFocus onClick={handleClose}>{dict.dock.close}</button>
             </div>
             <SliderRows {...props} />
           </div>

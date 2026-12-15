@@ -252,7 +252,7 @@ export function DotWayApp(props: DotWayAppProps) {
   };
 
   return (
-    <div className="dw-wrap">
+    <main className="dw-wrap">
       <header className="dw-header">
         <span className="dw-brand-dual">
           <a className="dw-service-link" href="/" draggable={false}>
@@ -360,6 +360,6 @@ export function DotWayApp(props: DotWayAppProps) {
       <SeoFaqSection dict={dict} />
 
       {toast ? <div className="toast" role="status">{toast}</div> : null}
-    </div>
+    </main>
   );
 }

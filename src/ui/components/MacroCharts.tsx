@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TranslationDictionary } from '../../i18n/types';
 
 export interface DotChartData {
@@ -115,8 +115,20 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
     latestRef.current = { dict, dotChart, compareChart, theme };
   });
 
-  // Create charts once per locale/theme (dataset labels are localized strings,
-  // axis colors follow the color theme).
+  // Recreate charts when crossing the 640px breakpoint (x-tick rotation for the
+  // compare chart is chosen at creation; a plain resize would keep stale options).
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Create charts once per locale/theme/breakpoint (dataset labels are localized
+  // strings, axis colors follow the color theme).
   // Explicit registration keeps unused chart.js controllers/scales out of the bundle.
   useEffect(() => {
     let cancelled = false;
@@ -161,7 +173,6 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       Chart.defaults.plugins.legend.labels.pointStyle = 'rectRounded';
       Chart.defaults.plugins.legend.labels.font = { ...Chart.defaults.plugins.legend.labels.font, size: 11.5 };
       const latest = latestRef.current;
-      const narrow = window.innerWidth <= 640;
       const dot = new Chart(dotRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'line',
         data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart) as never },
@@ -223,7 +234,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       instancesRef.current.compare?.destroy();
       instancesRef.current = {};
     };
-  }, [dict, theme]);
+  }, [dict, theme, narrow]);
 
   // Data changes (slider drags, allocation shifts) update charts in place
   // instead of destroying and re-creating them on every render.
