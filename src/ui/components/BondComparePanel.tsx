@@ -78,7 +78,7 @@ export function BondComparePanel(props: Props) {
         <span className="num">-{props.lossPct}%</span>
       </div>
 
-      <div className="slider-row">
+      <div className="slider-row" style={{ maxWidth: 640 }}>
         <label htmlFor="dw-sell">{dict.bond.sellLabel}</label>
         <input
           id="dw-sell"
@@ -120,7 +120,6 @@ export function BondComparePanel(props: Props) {
       <div className="bond-cards">
         {props.scenarios.map((row) => (
           <article key={row.kind} className={row.recommended ? 'bond-card recommended' : 'bond-card'}>
-            {row.recommended ? <span className="rec-stamp">{dict.bond.recommended}</span> : null}
             <h3>
               <span>{row.label}</span> <span className="num">{row.sellPct}%</span>
             </h3>

@@ -339,7 +339,7 @@ export function DotWayApp(props: DotWayAppProps) {
         onSelectDest={(dest) => dispatch({ type: 'SET_DEST', dest })}
       />
 
-      <MacroCharts dict={dict} dotChart={dotChart} compareChart={compareChart} />
+      <MacroCharts dict={dict} dotChart={dotChart} compareChart={compareChart} theme={state.theme} />
 
       <SeoFaqSection dict={dict} />
 

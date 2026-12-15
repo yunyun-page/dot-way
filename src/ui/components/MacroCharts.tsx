@@ -18,6 +18,7 @@ interface Props {
   dict: TranslationDictionary;
   dotChart: DotChartData;
   compareChart: CompareChartData;
+  theme?: 'light' | 'dark';
 }
 
 interface ChartInstanceLike {
@@ -73,7 +74,7 @@ function buildCompareDatasets(dict: TranslationDictionary, compareChart: Compare
   ];
 }
 
-export function MacroCharts({ dict, dotChart, compareChart }: Props) {
+export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: Props) {
   const dotRef = useRef<HTMLCanvasElement | null>(null);
   const compareRef = useRef<HTMLCanvasElement | null>(null);
   const instancesRef = useRef<{ dot?: ChartInstanceLike; compare?: ChartInstanceLike }>({});
@@ -83,7 +84,8 @@ export function MacroCharts({ dict, dotChart, compareChart }: Props) {
     latestRef.current = { dict, dotChart, compareChart };
   });
 
-  // Create charts once per locale (dataset labels are localized strings).
+  // Create charts once per locale/theme (dataset labels are localized strings,
+  // axis colors follow the color theme).
   // Explicit registration keeps unused chart.js controllers/scales out of the bundle.
   useEffect(() => {
     let cancelled = false;
@@ -114,6 +116,15 @@ export function MacroCharts({ dict, dotChart, compareChart }: Props) {
         Legend,
         Tooltip,
       );
+      const tickColor = theme === 'dark' ? '#94A3B8' : '#5B6B82';
+      const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.18)' : 'rgba(91, 107, 130, 0.16)';
+      Chart.defaults.color = tickColor;
+      Chart.defaults.plugins.legend.position = 'top';
+      Chart.defaults.plugins.legend.align = 'end';
+      Chart.defaults.plugins.legend.labels.boxWidth = 16;
+      Chart.defaults.plugins.legend.labels.boxHeight = 6;
+      Chart.defaults.plugins.legend.labels.padding = 14;
+      Chart.defaults.plugins.legend.labels.font = { ...Chart.defaults.plugins.legend.labels.font, size: 11 };
       const latest = latestRef.current;
       const dot = new Chart(dotRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'line',
@@ -121,7 +132,10 @@ export function MacroCharts({ dict, dotChart, compareChart }: Props) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { suggestedMin: 2.5, suggestedMax: 5.5, ticks: { callback: (v: string | number) => `${v}%` } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { color: gridColor }, border: { color: gridColor } },
+            y: { suggestedMin: 2.5, suggestedMax: 5.5, ticks: { color: tickColor, font: { size: 11 }, callback: (v: string | number) => `${v}%` }, grid: { color: gridColor }, border: { color: gridColor } },
+          },
         },
       }) as unknown as ChartInstanceLike;
       const compare = new Chart(compareRef.current.getContext('2d') as CanvasRenderingContext2D, {
@@ -130,7 +144,10 @@ export function MacroCharts({ dict, dotChart, compareChart }: Props) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, ticks: { callback: (v: string | number) => `${v}%` } } },
+          scales: {
+            x: { ticks: { color: tickColor, font: { size: 11 }, maxRotation: 45, autoSkip: false }, grid: { color: gridColor }, border: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 11 }, callback: (v: string | number) => `${v}%` }, grid: { color: gridColor }, border: { color: gridColor } },
+          },
         },
       }) as unknown as ChartInstanceLike;
       instancesRef.current = { dot, compare };
@@ -141,7 +158,7 @@ export function MacroCharts({ dict, dotChart, compareChart }: Props) {
       instancesRef.current.compare?.destroy();
       instancesRef.current = {};
     };
-  }, [dict]);
+  }, [dict, theme]);
 
   // Data changes (slider drags, allocation shifts) update charts in place
   // instead of destroying and re-creating them on every render.

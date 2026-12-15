@@ -40,9 +40,11 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
             }
           }}
         >
-          <span className="chip">{dict.hero.tickerLabel}</span>{' '}
-          <strong>{brief.headline}</strong>{' '}
-          <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand} <svg className="glyph-icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+          <span className="ticker-line">
+            <span className="chip">{dict.hero.tickerLabel}</span>
+            <strong>{brief.headline}</strong>
+            <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand} <svg className="glyph-icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+          </span>
           {expanded ? (
             <div className="ticker-detail">
               <div>{brief.marketMove}</div>
