@@ -69,6 +69,7 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
                 <td className="cat-name">
                   <span className="cat-dot" style={{ backgroundColor: row.dotColor }} aria-hidden="true" />
                   {row.name}
+                  <span className="cat-tickers">{row.tickers}</span>
                 </td>
                 <td className="tickers">{row.tickers}</td>
                 <td className={row.changed ? 'num cell-changed' : 'num'}>{row.weight}%</td>

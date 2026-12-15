@@ -23,7 +23,7 @@ interface Props {
 export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }: Props) {
   const [expanded, setExpanded] = useState(false);
   const badgeClass = verdict.tone === 'favorable' ? 'verdict-badge favorable' : 'verdict-badge caution';
-  const hedgeColor = 'var(--gold)';
+  const hedgeColor = 'var(--seg-hedge)';
   return (
     <>
       <section className="hero-band" aria-label="Verdict">

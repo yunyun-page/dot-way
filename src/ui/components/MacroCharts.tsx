@@ -97,7 +97,7 @@ function buildCompareDatasets(
     {
       label: dict.charts.traditional,
       data: compareChart.traditional,
-      backgroundColor: theme === 'dark' ? '#475569' : '#C3CAD6',
+      backgroundColor: theme === 'dark' ? '#64748B' : '#C3CAD6',
       borderRadius: 6,
       borderSkipped: 'start',
       maxBarThickness: 34,

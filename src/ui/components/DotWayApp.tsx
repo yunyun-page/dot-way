@@ -56,6 +56,7 @@ export function DotWayApp(props: DotWayAppProps) {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useRef(false);
+  const themeSynced = useRef(false);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -80,7 +81,22 @@ export function DotWayApp(props: DotWayAppProps) {
   }, [state]);
 
   useEffect(() => {
+    // First run: adopt the theme the pre-paint script already applied (storage / system),
+    // then keep document + storage in sync with state afterwards.
+    if (!themeSynced.current) {
+      themeSynced.current = true;
+      const applied = document.documentElement.getAttribute('data-theme');
+      if ((applied === 'dark' || applied === 'light') && applied !== state.theme) {
+        setState((prev) => ({ ...prev, theme: applied }));
+        return;
+      }
+    }
     document.documentElement.setAttribute('data-theme', state.theme);
+    try {
+      localStorage.setItem('dotway-theme', state.theme);
+    } catch {
+      // storage unavailable (private mode / blocked cookies)
+    }
   }, [state.theme]);
 
   const eff = effectiveRates(state, { y2027: props.snapshot.dotPlot.y2027, y2028: props.snapshot.dotPlot.y2028 });
