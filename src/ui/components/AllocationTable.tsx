@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { TranslationDictionary } from '../../i18n/types';
 
 export interface AllocationRow {
@@ -20,6 +21,14 @@ interface Props {
 }
 
 export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }: Props) {
+  // Keep the raw text while typing so clearing the field stays empty instead of
+  // snapping to "0"; the allocation math receives 0 as the fallback meanwhile.
+  const [budgetDraft, setBudgetDraft] = useState<string | null>(null);
+  const commitBudgetDraft = () => {
+    if (budgetDraft === null) return;
+    if (budgetDraft === '') onBudgetChange(0);
+    setBudgetDraft(null);
+  };
   return (
     <section className="card" aria-label={dict.allocation.title}>
       <h2>{dict.allocation.title}</h2>
@@ -31,10 +40,18 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          value={budget.toLocaleString('en-US')}
+          value={budgetDraft ?? budget.toLocaleString('en-US')}
           onChange={(e) => {
             const digits = e.target.value.replace(/[^0-9]/g, '');
+            setBudgetDraft(digits);
             onBudgetChange(digits ? Number(digits) : 0);
+          }}
+          onBlur={commitBudgetDraft}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.currentTarget.blur();
+            }
           }}
           style={{ width: 150, textAlign: 'right' }}
         />

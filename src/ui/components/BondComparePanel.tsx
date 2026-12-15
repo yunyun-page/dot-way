@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { TranslationDictionary } from '../../i18n/types';
 
 export interface BondScenarioRow {
@@ -22,6 +22,7 @@ interface Props {
   destKey: 'stock' | 'sgov';
   lossPct: number;
   customSellPct: number;
+  recommendedPct: number;
   ytmFormatted: string;
   durationFormatted: string;
   lossPresets: Array<{ value: number; label: string }>;
@@ -35,6 +36,15 @@ interface Props {
 
 export function BondComparePanel(props: Props) {
   const { dict } = props;
+  // Keep the raw text while typing so clearing the field stays empty instead of
+  // snapping to "0"; calculations receive 0 as the fallback meanwhile.
+  const [lossDraft, setLossDraft] = useState<string | null>(null);
+  const commitLossDraft = () => {
+    if (lossDraft === null) return;
+    if (lossDraft === '') props.onLossChange(0);
+    setLossDraft(null);
+  };
+  const recommendedApplied = props.customSellPct === props.recommendedPct;
   return (
     <section className="card" aria-label={dict.bond.title}>
       <h2>{dict.bond.title}</h2>
@@ -83,10 +93,18 @@ export function BondComparePanel(props: Props) {
             type="text"
             inputMode="numeric"
             autoComplete="off"
-            value={props.lossPct}
+            value={lossDraft ?? props.lossPct}
             onChange={(e) => {
               const digits = e.target.value.replace(/[^0-9]/g, '');
+              setLossDraft(digits);
               props.onLossChange(digits ? Number(digits) : 0);
+            }}
+            onBlur={commitLossDraft}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
             }}
             style={{ width: 86 }}
           />
@@ -110,8 +128,8 @@ export function BondComparePanel(props: Props) {
       </div>
 
       <div className="controls-row" style={{ marginBottom: 0 }}>
-        <button type="button" className="btn soft" onClick={props.onApplyRecommended}>
-          {dict.bond.applyRecommended}
+        <button type="button" className="btn soft" onClick={props.onApplyRecommended} disabled={recommendedApplied}>
+          {recommendedApplied ? dict.bond.applyRecommendedDone : dict.bond.applyRecommended}
         </button>
         <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--muted)' }}>{dict.bond.switchTo}</span>
         <span className="mode-toggle" role="group" aria-label={dict.bond.switchTo}>
@@ -139,10 +157,10 @@ export function BondComparePanel(props: Props) {
           <article key={row.kind} className={row.recommended ? 'bond-card recommended' : 'bond-card'}>
             <h3>
               <span>
-                {row.label}
+                {row.recommended && row.sellPct === 0 ? dict.bond.holdZero : row.label}
                 {row.recommended ? <span className="bond-rec-badge">{dict.bond.recommendedBadge}</span> : null}
               </span>
-              <span className="sell-pct num">{row.sellPct}%</span>
+              {row.recommended && row.sellPct === 0 ? null : <span className="sell-pct num">{row.sellPct}%</span>}
             </h3>
             <div className="bond-net">
               <span className="bond-net-label">{dict.bond.netVsPrincipal}</span>

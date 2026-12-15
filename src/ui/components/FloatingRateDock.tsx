@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AppState } from '../store/useDotWayStore';
 import type { TranslationDictionary } from '../../i18n/types';
 
@@ -102,18 +102,28 @@ export function FloatingRateDock(props: Props) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const desktopToggleRef = useRef<HTMLButtonElement | null>(null);
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  // The mobile bottom sheet is the only modal layout (backdrop + focus trap);
+  // the desktop panel is inline, so aria-modal must follow that split.
+  const [isMobileLayout, setIsMobileLayout] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const sync = () => setIsMobileLayout(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Closing returns focus to the Details trigger that opened the panel, so
   // keyboard users are not dropped on <body>. Escape works from anywhere
   // (not only while focus is inside the panel), handled below.
   const handleClose = useCallback(() => {
     props.onToggleDock();
-    const trigger = window.matchMedia('(max-width: 640px)').matches
-      ? mobileToggleRef.current
-      : desktopToggleRef.current;
+    const trigger = isMobileLayout ? mobileToggleRef.current : desktopToggleRef.current;
     trigger?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.onToggleDock]);
+  }, [props.onToggleDock, isMobileLayout]);
 
   useEffect(() => {
     if (!state.dockExpanded) return;
@@ -171,7 +181,7 @@ export function FloatingRateDock(props: Props) {
             ref={panelRef}
             className="dock-panel bottom-sheet"
             role="dialog"
-            aria-modal="true"
+            aria-modal={isMobileLayout ? true : undefined}
             aria-label={dict.dock.customSliders}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
@@ -181,7 +191,7 @@ export function FloatingRateDock(props: Props) {
               }
               // Focus trap only in the mobile bottom-sheet layout, where the
               // backdrop blocks pointer access to the page behind the dialog.
-              if (e.key !== 'Tab' || !window.matchMedia('(max-width: 640px)').matches) return;
+              if (e.key !== 'Tab' || !isMobileLayout) return;
               const focusables = [...(panelRef.current?.querySelectorAll<HTMLElement>(
                 'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
               ) ?? [])].filter((el) => el.offsetParent !== null);

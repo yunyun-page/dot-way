@@ -344,6 +344,7 @@ export function DotWayApp(props: DotWayAppProps) {
         destKey={state.switchDest}
         lossPct={state.currentLossPct}
         customSellPct={state.customSellPct}
+        recommendedPct={bondVM.recommendedPct}
         ytmFormatted={formatPct(bondVM.ytmPct)}
         durationFormatted={bondVM.duration.toFixed(1)}
         lossPresets={LOSS_PRESETS.map((value) => ({ value, label: `-${value}%` }))}
