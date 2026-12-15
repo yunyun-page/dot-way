@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatIndexValue, formatPct, formatSignedPct, formatSignedPp, formatUsd, getDictionary, t } from '../../i18n/index';
 import type { Locale } from '../../i18n/types';
-import { YUNYUN_HUB_LOGO_DARK, YUNYUN_HUB_LOGO_LIGHT, YUNYUN_HUB_URL } from '../../config/siteConfig';
 import { buildAllocationViewModel, effectiveRates } from '../../services/allocationService';
 import { buildBondComparison } from '../../services/bondDecisionService';
 import { buildCopyReport } from '../../services/exportService';
@@ -228,17 +227,6 @@ export function DotWayApp(props: DotWayAppProps) {
     <div className="dw-wrap">
       <header className="dw-header">
         <span className="dw-brand-dual">
-          <a className="dw-hub-link" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} title={dict.nav.hubLabel} draggable={false}>
-            <img
-              className="dw-hub-logo"
-              src={state.theme === 'dark' ? YUNYUN_HUB_LOGO_DARK : YUNYUN_HUB_LOGO_LIGHT}
-              width={32}
-              height={32}
-              alt=""
-              draggable={false}
-            />
-          </a>
-          <span className="dw-dual-separator" aria-hidden="true" />
           <a className="dw-service-link" href="/" draggable={false}>
             <img
               className="dw-service-logo"

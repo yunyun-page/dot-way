@@ -66,13 +66,15 @@ if (existsSync('dist/404.html') && readFileSync('dist/404.html', 'utf8').include
 expectIncludes(en, 'name="twitter:card"', 'twitter card meta');
 expectIncludes(en, '<noscript>', 'no-JS fallback note');
 
-// Yunyun hub dual-logo in header (SSR renders the light-theme mark); CSP must allow the hub image origin
+// Single DotWay brand mark in header (no hub dual-logo duplicate); CSP must allow the hub corner image origin on header-less pages
 for (const file of [en, ko]) {
-  expectIncludes(file, 'href="https://yunyun.page"', 'yunyun hub dual-logo link in header');
-  expectIncludes(file, 'dw-hub-logo', 'yunyun hub logo img in header');
-  expectIncludes(file, 'https://yunyun.page/favicon.svg', 'yunyun hub light logo in SSR header');
-  if (readFileSync(file, 'utf8').includes('dw-hub-corner')) {
-    failures.push(`${file}: corner hub link must not duplicate the header dual-logo`);
+  const html = readFileSync(file, 'utf8');
+  expectIncludes(file, 'dw-service-logo', 'single DotWay service logo in header');
+  if (html.includes('dw-hub-logo') || html.includes('href="https://yunyun.page"')) {
+    failures.push(`${file}: hub dual-logo must not duplicate the single header brand mark`);
+  }
+  if (html.includes('dw-hub-corner')) {
+    failures.push(`${file}: corner hub link must not appear on header pages`);
   }
 }
 expectIncludes('dist/_headers', "img-src 'self' data: https://yunyun.page", 'CSP img-src allows yunyun hub logos');
