@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DotWay — Broadsheet Front Page (/ko/)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,700&family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F6F7F9;
+      --surface-low: #EFF2F6;
+      --sheet: #FFFFFF;
+      --ink: #0B1220;
+      --ink-secondary: #4B5565;
+      --slate: #5B6B82;
+      --cash: #64748B;
+      --rule: #D8DDE6;
+      --outline: #C3CAD6;
+      --blue: #1D3FBF;
+      --blue-soft: #A9BCFF;
+      --red: #D92D20;
+      --red-bg: #FEE4E2;
+      --green: #067647;
+      --green-bg: #052E22;
+      --font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', 'Noto Serif KR', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 26px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Header */
+    .dw-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--sheet);
+      border-bottom: 1.5px solid var(--ink);
+      height: 64px;
+    }
+
+    .dw-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dw-brand-dual {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dw-hub-link, .dw-service-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .dw-hub-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .dw-service-logo {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .dw-dual-separator {
+      width: 1.5px;
+      height: 18px;
+      background: var(--outline);
+    }
+
+    .dw-logo {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    .dw-logo span {
+      color: var(--blue);
+    }
+
+    .dw-tagline {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      padding-left: 10px;
+      border-left: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    .spacer { flex: 1; }
+
+    .freshness-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--rule);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--paper);
+      white-space: nowrap;
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .locale-switch {
+      display: inline-flex;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--sheet);
+    }
+
+    .locale-switch a {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      line-height: 1;
+    }
+
+    .locale-switch a.active {
+      background: var(--ink);
+      color: var(--sheet);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--outline);
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--ink);
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--sheet);
+    }
+
+    .btn.primary:hover {
+      background: #1633A0;
+      border-color: #1633A0;
+    }
+
+    .btn.chip-btn {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .btn.chip-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--sheet);
+    }
+
+    /* Sticky Rate Dock */
+    .rate-dock {
+      position: sticky;
+      top: 64px;
+      z-index: 35;
+      background: var(--surface-low);
+      border-bottom: 1.5px solid var(--rule);
+      box-shadow: 0 4px 16px rgba(11, 18, 32, 0.06);
+    }
+
+    .rate-dock-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--sheet);
+      flex-shrink: 0;
+    }
+
+    .mode-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-toggle button.active {
+      background: var(--blue);
+      color: var(--sheet);
+    }
+
+    .dock-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dot-marker {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--blue);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dock-sliders-drawer {
+      display: none;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--rule);
+      background: var(--sheet);
+    }
+
+    .dock-sliders-drawer.open {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 32px;
+    }
+
+    /* Inverted Hero Band (Front Page) */
+    .hero-band {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 28px 0 36px;
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .market-ticker {
+      border: 1px solid rgba(216, 221, 230, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+
+    .ticker-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .ticker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(169, 188, 255, 0.14);
+      color: var(--blue-soft);
+      border: 1px solid rgba(169, 188, 255, 0.3);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .ticker-headline {
+      font-weight: 700;
+      color: var(--sheet);
+    }
+
+    .ticker-toggle {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-soft);
+      white-space: nowrap;
+    }
+
+    .ticker-detail {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(216, 221, 230, 0.16);
+      font-size: 13px;
+      line-height: 21px;
+      color: #CBD3E1;
+    }
+
+    .ticker-detail.open {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .hero-question {
+      font-family: var(--font-serif);
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 60px;
+      letter-spacing: -0.02em;
+      color: var(--sheet);
+      margin: 0 0 18px;
+      word-break: keep-all;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red);
+      color: var(--sheet);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .verdict-headline {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 38px;
+      letter-spacing: -0.015em;
+      color: var(--sheet);
+      margin: 0 0 12px;
+      word-break: keep-all;
+    }
+
+    .verdict-body {
+      font-size: 16px;
+      line-height: 26px;
+      color: #CBD3E1;
+      margin: 0 0 10px;
+      word-break: keep-all;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      line-height: 22px;
+      color: #94A3B8;
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    /* Front-Page Allocation Ledger inside Hero */
+    .hero-ledger {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(216, 221, 230, 0.22);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .hero-ledger-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--blue-soft);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(216, 221, 230, 0.18);
+      margin-bottom: 16px;
+    }
+
+    .summary-bar {
+      display: flex;
+      height: 40px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .summary-bar div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sheet);
+      font-size: 11.5px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .seg-cash { background: var(--cash); }
+    .seg-eq { background: var(--blue); }
+    .seg-hedge { background: var(--red); }
+
+    .ledger-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ledger-stat {
+      border-top: 2px solid var(--cash);
+      padding-top: 10px;
+    }
+
+    .ledger-stat.eq { border-top-color: var(--blue); }
+    .ledger-stat.hedge { border-top-color: var(--red); }
+
+    .ledger-stat .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #CBD3E1;
+    }
+
+    .ledger-stat .val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 34px;
+      letter-spacing: -0.02em;
+      color: var(--sheet);
+      margin-top: 2px;
+    }
+
+    /* Macro Strip on Ruled Paper */
+    .macro-band {
+      background: var(--sheet);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .macro-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .macro-cell {
+      padding: 18px 16px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .macro-cell:first-child { padding-left: 0; }
+    .macro-cell:last-child { border-right: 0; padding-right: 0; }
+
+    .macro-cell .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+
+    .macro-cell .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 30px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .macro-cell .stat-value.caution-vix {
+      color: var(--red);
+    }
+
+    /* Main Broadsheet Sections */
+    .broadsheet-main {
+      padding: 32px 0 64px;
+    }
+
+    .editorial-section {
+      margin-bottom: 40px;
+    }
+
+    .section-head {
+      border-top: 2px solid var(--ink);
+      padding-top: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-wrap h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 32px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .sheet-card {
+      background: var(--sheet);
+      border: 1.5px solid var(--outline);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    /* Buy Plan */
+    .budget-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 18px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .budget-toolbar label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .input-field {
+      height: 40px;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--sheet);
+    }
+
+    table.alloc {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.alloc th {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--slate);
+      padding: 12px 10px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    table.alloc th:first-child,
+    table.alloc td:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+
+    table.alloc th:last-child,
+    table.alloc td:last-child {
+      padding-right: 0;
+    }
+
+    table.alloc th:nth-child(2),
+    table.alloc td:nth-child(2) {
+      text-align: left;
+    }
+
+    table.alloc td {
+      text-align: right;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 15px;
+    }
+
+    table.alloc tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.alloc td.cat-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    table.alloc td.tickers {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    table.alloc td.weight-cell,
+    table.alloc td.amt-cell {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .pos { color: var(--green); font-weight: 800; }
+    .neg { color: var(--red); font-weight: 800; }
+
+    /* Bond Decision Simulator */
+    .bond-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 28px;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-right: 4px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 64px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .slider-row label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .slider-row output {
+      text-align: right;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .bond-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .bond-card {
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .bond-card.recommended {
+      background: var(--sheet);
+      border: 2px solid var(--blue);
+    }
+
+    .rec-stamp {
+      display: inline-block;
+      background: var(--blue);
+      color: var(--sheet);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .bond-card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .net-hero-kv {
+      background: var(--surface-low);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .net-hero-kv span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .net-hero-kv b {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--outline);
+      font-size: 13px;
+    }
+
+    .kv:last-child { border-bottom: 0; }
+    .kv span { color: var(--ink-secondary); }
+    .kv b { font-weight: 700; color: var(--ink); }
+
+    /* Charts Two-Up */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .chart-card-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line-blue {
+      width: 16px;
+      height: 2.5px;
+      background: var(--blue);
+      display: inline-block;
+    }
+
+    .legend-line-slate {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--slate);
+      display: inline-block;
+    }
+
+    .legend-swatch-blue {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--blue);
+      display: inline-block;
+    }
+
+    .legend-swatch-slate {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--slate);
+      display: inline-block;
+    }
+
+    /* FAQ + Triggers Editorial Closing Spread */
+    .closing-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    details.faq {
+      background: var(--sheet);
+      border: 1.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    details.faq summary {
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    details.faq p {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-secondary);
+      word-break: keep-all;
+    }
+
+    .flips-card {
+      background: var(--sheet);
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .flips-card h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .flip-row {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--rule);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-secondary);
+      word-break: keep-all;
+    }
+
+    .flip-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .flip-arrow-up { color: var(--green); font-weight: 800; margin-right: 6px; }
+    .flip-arrow-down { color: var(--red); font-weight: 800; margin-right: 6px; }
+
+    .footer-note {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1.5px solid var(--rule);
+      text-align: center;
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--slate);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="dw-header">
+    <div class="dw-header-inner">
+      <span class="dw-brand-dual">
+        <a class="dw-hub-link" href="https://yunyun.page" aria-label="윤윤 서비스 허브로 이동">
+          <img class="dw-hub-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Inl1bnl1bi1sb2dvLWJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwYjE1MzMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDYwYTE4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ5dW55dW4tbG9nby1vcmJpdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN2RkM2ZjIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ieXVueXVuLWxvZ28tc3RhciIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2JhZTZmZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Inl1bnl1bi1sb2dvLWdsb3ciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMC40NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMjgiIGZpbGw9InVybCgjeXVueXVuLWxvZ28tYmcpIi8+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY0IDY0KSBzY2FsZSgxLjE4KSI+CiAgICA8Y2lyY2xlIHI9IjM0IiBmaWxsPSJ1cmwoI3l1bnl1bi1sb2dvLWdsb3cpIi8+CiAgICA8Y2lyY2xlIHI9IjM4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjeXVueXVuLWxvZ28tb3JiaXQpIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS1kYXNoYXJyYXk9IjE1MCAyOCA0NSAxOCIvPgogICAgPGVsbGlwc2Ugcng9IjQyIiByeT0iMjEiIHRyYW5zZm9ybT0icm90YXRlKC0yOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCN5dW55dW4tbG9nby1vcmJpdCkiIHN0cm9rZS13aWR0aD0iMy4yIi8+CgogICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMjYiIHkyPSItMjgiIHN0cm9rZT0iIzdkZDNmYyIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1vcGFjaXR5PSIwLjU1Ii8+CiAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSItMzEiIHkyPSIyMSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjM0IiB5Mj0iMTYiIHN0cm9rZT0iI2E3OGJmYSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1vcGFjaXR5PSIwLjU1Ii8+CgogICAgPHBhdGggZD0iTTAtMTNMMy0zTDEzIDBMMyAzTDAgMTNMLTMgM0wtMTMgMEwtMy0zWiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIiBmaWxsPSIjN2RkM2ZjIiBmaWxsLW9wYWNpdHk9IjAuOCIvPgogICAgPHBhdGggZD0iTTAtMjJMNC42LTQuNkwyMiAwTDQuNiA0LjZMMCAyMkwtNC42IDQuNkwtMjIgMEwtNC42LTQuNloiIGZpbGw9InVybCgjeXVueXVuLWxvZ28tc3RhcikiLz4KCiAgICA8Y2lyY2xlIGN4PSIyNiIgY3k9Ii0yOCIgcj0iNS4yIiBmaWxsPSIjMjJkM2VlIiBzdHJva2U9IiMwODEwMjQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICA8Y2lyY2xlIGN4PSItMzEiIGN5PSIyMSIgcj0iNS4yIiBmaWxsPSIjNjBhNWZhIiBzdHJva2U9IiMwODEwMjQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICA8Y2lyY2xlIGN4PSIzNCIgY3k9IjE2IiByPSI0LjQiIGZpbGw9IiNhNzhiZmEiIHN0cm9rZT0iIzA4MTAyNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="윤윤 허브" />
+        </a>
+        <span class="dw-dual-separator" aria-hidden="true"></span>
+        <a class="dw-service-link" href="/ko/">
+          <img class="dw-service-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI1NjNFQiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMjAiIHI9IjMiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMSIgY3k9IjExIiByPSIzIiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==" alt="DotWay" />
+          <span class="dw-logo">Dot<span>Way</span></span>
+        </a>
+      </span>
+      <span class="dw-tagline">점도표가 답하는 오늘의 달러 배분</span>
+      <span class="spacer"></span>
+      <span class="freshness-chip num"><span class="dot-pulse"></span> 2026-12-12 업데이트 · FRED 실시간</span>
+      <nav class="locale-switch" aria-label="Language">
+        <a href="/">EN</a>
+        <a href="/ko/" class="active" aria-current="page">KO</a>
+      </nav>
+      <button type="button" class="btn">시나리오 공유</button>
+      <button type="button" class="btn primary">USD 플랜 복사</button>
+      <button type="button" class="btn">다크</button>
+    </div>
+  </header>
+
+  <!-- Sticky Rate Dock -->
+  <div class="rate-dock">
+    <div class="rate-dock-inner">
+      <span class="mode-toggle" role="group" aria-label="Rate mode">
+        <button type="button" class="active" aria-pressed="true">연준 점도표 (자동)</button>
+        <button type="button" aria-pressed="false">직접 슬라이더</button>
+      </span>
+      <span class="dock-summary num">
+        <span class="dot-marker"></span>
+        2026년 12월 공식 점도표 · 2027 4.600% · 2028 4.100%
+      </span>
+      <span class="spacer"></span>
+      <button type="button" class="btn chip-btn" id="sliders-toggle-btn" aria-expanded="false">슬라이더 ▾</button>
+    </div>
+    <div class="dock-sliders-drawer" id="sliders-drawer">
+      <div class="slider-row">
+        <label for="s-2027">2027년 점도표</label>
+        <input id="s-2027" type="range" min="1.125" max="7.625" step="0.25" value="4.6" />
+        <output class="num">4.600%</output>
+      </div>
+      <div class="slider-row">
+        <label for="s-2028">2028년 점도표</label>
+        <input id="s-2028" type="range" min="0.625" max="7.625" step="0.25" value="4.1" />
+        <output class="num">4.100%</output>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inverted Hero Band (Front Page) -->
+  <section class="hero-band" aria-label="Verdict">
+    <div class="container">
+      <div class="market-ticker" id="market-ticker" role="button" tabindex="0" aria-expanded="false">
+        <div class="ticker-top">
+          <span class="ticker-chip"><span class="dot-marker" style="background:#A9BCFF"></span> 6시간 AI 시황</span>
+          <span class="ticker-headline">점도표 상향 속 10년물 4.93%·VIX 26.23 기록</span>
+          <span class="ticker-toggle" id="ticker-toggle-text">탭해서 펼치기</span>
+        </div>
+        <div class="ticker-detail" id="ticker-detail">
+          <div><strong style="color:#FFFFFF">시장 흐름:</strong> 2026-12-12 기준 S&amp;P 500은 7,066.17, VIX는 26.23이며 국채 금리는 2년물 4.78%, 10년물 4.93%, 20년물 5.35%입니다.</div>
+          <div><strong style="color:#FFFFFF">판정 영향:</strong> 기준금리는 4.00%~4.25%이며 점도표가 2026~2029년 및 장기 전망(3.4%, 기존 3.2%) 전반에서 상향되어 높아진 금리 경로를 시사합니다.</div>
+          <div><strong style="color:#FFFFFF">오늘의 관전 포인트:</strong> 2026년 PCE(3.7%)·근원 PCE(3.3%)와 GDP 성장률(2.9%) 전망이 2027년 4.6% 점도표 경로와 어떻게 맞물리는지 주시하세요.</div>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-question">FOMC 끝. 지금 내 달러, 채권 살까 주식 살까?</h1>
+          <span class="verdict-pill">60/40 교체 — 금리 인상기</span>
+          <h2 class="verdict-headline">현금성 자산에 파킹하고, 가치주·헤지에 투자하세요. 장기채는 아직 아닙니다.</h2>
+          <p class="verdict-body">2027년에도 점도표가 인상을 가리키면 듀레이션부터 맞습니다. 단기국채가 기다리는 동안 이자를 주고, 가치·배당주와 인플레이션 헤지가 포트폴리오를 끌고 갑니다.</p>
+          <p class="hero-subtitle">연준 점도표가 방금 투표했습니다. 새로 넣는 달러가 어디로 가야 하는지, 이미 물린 채권은 팔아야 하는지 바로 확인하세요.</p>
+        </div>
+
+        <aside class="hero-ledger" aria-label="배분 요약">
+          <div class="hero-ledger-kicker">
+            <span>오늘의 배분 요약</span>
+            <span class="num">2026년 12월 FOMC</span>
+          </div>
+          <div class="summary-bar" role="img" aria-label="현금 34%, 주식 39%, 헤지/채권 27%">
+            <div class="seg-cash num" style="width:34%">현금 34%</div>
+            <div class="seg-eq num" style="width:39%">주식 39%</div>
+            <div class="seg-hedge num" style="width:27%">헤지/채권 27%</div>
+          </div>
+          <div class="ledger-breakdown">
+            <div class="ledger-stat">
+              <div class="lbl">현금</div>
+              <div class="val num">34%</div>
+            </div>
+            <div class="ledger-stat eq">
+              <div class="lbl">주식</div>
+              <div class="val num">39%</div>
+            </div>
+            <div class="ledger-stat hedge">
+              <div class="lbl">헤지/채권</div>
+              <div class="val num">27%</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6-Cell Macro Stat Strip on Ruled Paper -->
+  <section class="macro-band" aria-label="거시 지표">
+    <div class="container">
+      <div class="macro-strip">
+        <div class="macro-cell">
+          <div class="label">기준금리 (중간값)</div>
+          <div class="stat-value num">4.125%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">2027년 점도표</div>
+          <div class="stat-value num">4.600%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">10년/20년 국채</div>
+          <div class="stat-value num">4.93% / 5.35%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">2026 PCE / GDP</div>
+          <div class="stat-value num">3.7% / 2.9%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">S&amp;P 500</div>
+          <div class="stat-value num">7066.2</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">VIX</div>
+          <div class="stat-value num caution-vix">26.2 ▲</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Broadsheet Main Content -->
+  <main class="broadsheet-main">
+    <div class="container">
+
+      <!-- 4. Buy Plan -->
+      <section class="editorial-section" aria-label="신규 USD 매수 비중">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>신규 USD 매수 비중</h2>
+            </div>
+            <p class="section-sub">오늘 새로 넣는 달러는 어디로? 자산군별 비중과 금액이 슬라이더와 예산에 따라 즉시 바뀝니다.</p>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="budget-toolbar">
+            <label for="dw-budget">신규 투자 USD</label>
+            <input id="dw-budget" class="input-field num" type="number" min="0" step="100" style="width:160px" value="10000" />
+            <span style="font-size:13px;font-weight:700;color:var(--slate);margin-right:8px;">USD</span>
+            <button type="button" class="btn chip-btn preset-budget" data-val="1000">$1K</button>
+            <button type="button" class="btn chip-btn active preset-budget" data-val="10000">$10K</button>
+            <button type="button" class="btn chip-btn preset-budget" data-val="50000">$50K</button>
+            <button type="button" class="btn chip-btn preset-budget" data-val="100000">$100K</button>
+          </div>
+
+          <table class="alloc">
+            <thead>
+              <tr>
+                <th scope="col">자산군</th>
+                <th scope="col">대표 ETF</th>
+                <th scope="col">비중</th>
+                <th scope="col">금액</th>
+                <th scope="col">60/40 대비</th>
+              </tr>
+            </thead>
+            <tbody id="buy-plan-rows">
+              <tr>
+                <td class="cat-name">미국 초단기국채 · MMF</td>
+                <td class="tickers">SGOV · BIL · USFR</td>
+                <td class="num weight-cell" data-w="0.34">34%</td>
+                <td class="num amt-cell">US$3,400</td>
+                <td class="pos num">+34%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">미국 가치 · 배당주</td>
+                <td class="tickers">SCHD · VTV · XLF · XLP</td>
+                <td class="num weight-cell" data-w="0.28">28%</td>
+                <td class="num amt-cell">US$2,800</td>
+                <td class="neg num">-2%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">금 · 원자재 · TIPS</td>
+                <td class="tickers">GLD · TIP · SCHP · DBC</td>
+                <td class="num weight-cell" data-w="0.18">18%</td>
+                <td class="num amt-cell">US$1,800</td>
+                <td class="pos num">+18%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">미국 성장 · 기술주</td>
+                <td class="tickers">QQQ · VUG · VOO</td>
+                <td class="num weight-cell" data-w="0.11">11%</td>
+                <td class="num amt-cell">US$1,100</td>
+                <td class="neg num">-19%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">변동금리 · 단기 회사채</td>
+                <td class="tickers">FLOT · VCSH</td>
+                <td class="num weight-cell" data-w="0.06">6%</td>
+                <td class="num amt-cell">US$600</td>
+                <td class="pos num">+6%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">미국 중장기 국채 · 종합채권</td>
+                <td class="tickers">TLT · IEF · AGG</td>
+                <td class="num weight-cell" data-w="0.03">3%</td>
+                <td class="num amt-cell">US$300</td>
+                <td class="neg num">-37%p</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Bond Decision Simulator -->
+      <section class="editorial-section" aria-label="보유 채권 — 들고 갈까, 갈아탈까?">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>보유 채권 — 들고 갈까, 갈아탈까?</h2>
+            </div>
+            <p class="section-sub">물린 미국채 ETF 일부 또는 전부를 미국 가치주나 단기국채로 전환했을 때 향후 2년 수익을 시뮬레이션합니다.</p>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="bond-controls-grid">
+            <div class="control-group" role="group" aria-label="보유 채권">
+              <span class="control-label">보유 채권</span>
+              <button type="button" class="btn chip-btn active">TLT</button>
+              <button type="button" class="btn chip-btn">IEF</button>
+              <button type="button" class="btn chip-btn">AGG</button>
+              <span class="meta-chip num">기준 YTM 5.35%</span>
+              <span class="meta-chip num">수정 듀레이션 16.5</span>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="dw-loss">현재 원금 대비 손실률</label>
+              <button type="button" class="btn chip-btn">-5%</button>
+              <button type="button" class="btn chip-btn active">-15%</button>
+              <button type="button" class="btn chip-btn">-25%</button>
+              <button type="button" class="btn chip-btn">-35%</button>
+              <input id="dw-loss" class="input-field num" type="number" min="0" max="80" step="1" style="width:76px;height:36px" value="15" />
+              <span class="num" style="font-weight:800;font-size:14px;">-15%</span>
+            </div>
+
+            <div class="slider-row">
+              <label for="dw-sell">직접 매각 %</label>
+              <input id="dw-sell" type="range" min="0" max="100" step="5" value="30" />
+              <output class="num" id="dw-sell-out">30%</output>
+            </div>
+
+            <div class="control-group" style="justify-content:flex-end;">
+              <button type="button" class="btn primary chip-btn">추천치 적용</button>
+              <span style="font-size:12px;font-weight:700;color:var(--slate);">전환처</span>
+              <span class="mode-toggle" role="group" aria-label="전환처">
+                <button type="button" class="active" aria-pressed="true">미국 가치주 (SCHD·VTV)</button>
+                <button type="button" aria-pressed="false">단기국채 (SGOV)</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="bond-cards">
+            <article class="bond-card recommended">
+              <span class="rec-stamp">추천</span>
+              <h3><span>추천 매각</span><span class="num">0%</span></h3>
+              <div class="net-hero-kv">
+                <span>원금 대비 손익</span>
+                <b class="num neg">-0.8%</b>
+              </div>
+              <div class="kv"><span>보유 유지</span><b class="num">US$8,500</b></div>
+              <div class="kv"><span>전환</span><b class="num">US$0</b></div>
+              <div class="kv"><span>2년 뒤 예상 평가액</span><b class="num">US$9,918</b></div>
+              <div class="kv"><span>오늘 확정 손실</span><b class="num">US$0</b></div>
+              <div class="kv"><span>악재 시 낙폭</span><b class="num neg">▼ -17.1%</b></div>
+            </article>
+
+            <article class="bond-card">
+              <span class="rec-stamp" style="background:var(--slate);">부분 매각</span>
+              <h3><span>직접 부분 매각</span><span class="num">30%</span></h3>
+              <div class="net-hero-kv">
+                <span>원금 대비 손익</span>
+                <b class="num neg">-0.5%</b>
+              </div>
+              <div class="kv"><span>보유 유지</span><b class="num">US$5,950</b></div>
+              <div class="kv"><span>전환</span><b class="num">US$2,550</b></div>
+              <div class="kv"><span>2년 뒤 예상 평가액</span><b class="num">US$9,946</b></div>
+              <div class="kv"><span>오늘 확정 손실</span><b class="num">US$450</b></div>
+              <div class="kv"><span>악재 시 낙폭</span><b class="num neg">▼ -18.6%</b></div>
+            </article>
+
+            <article class="bond-card">
+              <span class="rec-stamp" style="background:var(--ink);">전액 매각</span>
+              <h3><span>100% 전액 매각</span><span class="num">100%</span></h3>
+              <div class="net-hero-kv">
+                <span>원금 대비 손익</span>
+                <b class="num pos">+0.1%</b>
+              </div>
+              <div class="kv"><span>보유 유지</span><b class="num">US$0</b></div>
+              <div class="kv"><span>전환</span><b class="num">US$8,500</b></div>
+              <div class="kv"><span>2년 뒤 예상 평가액</span><b class="num">US$10,010</b></div>
+              <div class="kv"><span>오늘 확정 손실</span><b class="num">US$1,500</b></div>
+              <div class="kv"><span>악재 시 낙폭</span><b class="num pos">▼ -22.2%</b></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Charts Two-Up -->
+      <section class="editorial-section" aria-label="차트">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>연준 공식 점도표 경로 &amp; 전통 60/40 대비 배분</h2>
+            </div>
+            <p class="section-sub">직전 회의 대비 상향된 연준 금리 경로와 전통 60/40 포트폴리오 대비 자산군별 비중 변화입니다.</p>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="sheet-card">
+            <div class="chart-card-head">
+              <h3><span class="dot-marker"></span> 연준 공식 점도표 경로</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line-blue"></span> 12월 공식</span>
+                <span class="legend-item"><span class="legend-line-slate"></span> 9월 기존</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 520 260" width="100%" height="260" role="img" aria-label="연준 공식 점도표 경로">
+              <g stroke="#D8DDE6" stroke-width="1">
+                <line x1="48" y1="30" x2="496" y2="30" />
+                <line x1="48" y1="80" x2="496" y2="80" />
+                <line x1="48" y1="130" x2="496" y2="130" />
+                <line x1="48" y1="180" x2="496" y2="180" />
+                <line x1="48" y1="220" x2="496" y2="220" stroke="#0B1220" stroke-width="1.5" />
+              </g>
+              <g font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="700" fill="#5B6B82" text-anchor="end">
+                <text x="40" y="34">5.0%</text>
+                <text x="40" y="84">4.5%</text>
+                <text x="40" y="134">4.0%</text>
+                <text x="40" y="184">3.5%</text>
+                <text x="40" y="224">3.0%</text>
+              </g>
+              <polyline fill="none" stroke="#5B6B82" stroke-width="2.5" stroke-dasharray="6 5"
+                points="88,167.5 186,120 284,142.5 382,180 476,204" />
+              <g fill="#5B6B82">
+                <circle cx="88" cy="167.5" r="4" />
+                <circle cx="186" cy="120" r="4" />
+                <circle cx="284" cy="142.5" r="4" />
+                <circle cx="382" cy="180" r="4" />
+                <circle cx="476" cy="204" r="4" />
+              </g>
+              <polyline fill="none" stroke="#1D3FBF" stroke-width="3"
+                points="88,120 186,70 284,120 382,170 476,188" />
+              <g fill="#FFFFFF" stroke="#1D3FBF" stroke-width="3">
+                <circle cx="88" cy="120" r="6" />
+                <circle cx="186" cy="70" r="6" />
+                <circle cx="284" cy="120" r="6" />
+                <circle cx="382" cy="170" r="6" />
+                <circle cx="476" cy="188" r="6" />
+              </g>
+              <g font-family="Inter, Noto Sans KR, sans-serif" font-size="12" font-weight="800" fill="#1D3FBF" text-anchor="middle">
+                <text x="88" y="106">4.10%</text>
+                <text x="186" y="56">4.60%</text>
+                <text x="284" y="106">4.10%</text>
+                <text x="382" y="156">3.60%</text>
+                <text x="476" y="174">3.40%</text>
+              </g>
+              <g font-family="Inter, Noto Sans KR, sans-serif" font-size="12" font-weight="700" fill="#0B1220" text-anchor="middle">
+                <text x="88" y="244">2026</text>
+                <text x="186" y="244">2027</text>
+                <text x="284" y="244">2028</text>
+                <text x="382" y="244">2029</text>
+                <text x="476" y="244">장기</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sheet-card">
+            <div class="chart-card-head">
+              <h3><span class="dot-marker"></span> 전통 60/40 vs DotWay USD 배분</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch-slate"></span> 60/40</span>
+                <span class="legend-item"><span class="legend-swatch-blue"></span> DotWay</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 520 260" width="100%" height="260" role="img" aria-label="전통 60/40 vs DotWay USD 배분">
+              <g font-family="Inter, Noto Sans KR, sans-serif" font-size="12" font-weight="700" fill="#0B1220">
+                <text x="0" y="26">미국 초단기국채</text>
+                <rect x="130" y="12" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="24" width="238" height="12" fill="#1D3FBF" rx="2" />
+                <text x="376" y="34" fill="#1D3FBF" font-weight="800">34%</text>
+
+                <text x="0" y="68">미국 가치 · 배당주</text>
+                <rect x="130" y="54" width="210" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="66" width="196" height="12" fill="#1D3FBF" rx="2" />
+                <text x="348" y="62" fill="#5B6B82" font-size="11">30%</text>
+                <text x="334" y="76" fill="#1D3FBF" font-weight="800">28%</text>
+
+                <text x="0" y="110">금 · 원자재 · TIPS</text>
+                <rect x="130" y="96" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="108" width="126" height="12" fill="#1D3FBF" rx="2" />
+                <text x="264" y="118" fill="#1D3FBF" font-weight="800">18%</text>
+
+                <text x="0" y="152">미국 성장 · 기술주</text>
+                <rect x="130" y="138" width="210" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="150" width="77" height="12" fill="#1D3FBF" rx="2" />
+                <text x="348" y="146" fill="#5B6B82" font-size="11">30%</text>
+                <text x="215" y="160" fill="#1D3FBF" font-weight="800">11%</text>
+
+                <text x="0" y="194">변동금리 · 단기채</text>
+                <rect x="130" y="180" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="192" width="42" height="12" fill="#1D3FBF" rx="2" />
+                <text x="180" y="202" fill="#1D3FBF" font-weight="800">6%</text>
+
+                <text x="0" y="236">미국 중장기 국채</text>
+                <rect x="130" y="222" width="280" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="234" width="21" height="12" fill="#D92D20" rx="2" />
+                <text x="418" y="230" fill="#5B6B82" font-size="11">40%</text>
+                <text x="159" y="244" fill="#D92D20" font-weight="800">3%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FAQ & What flips the verdict? -->
+      <section class="editorial-section" aria-label="자주 묻는 질문">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>자주 묻는 질문</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="closing-grid">
+          <div>
+            <details class="faq">
+              <summary>금리 인상기에 전통 60/40 포트폴리오를 유지하면 안 되는 이유는?</summary>
+              <p>연준 점도표가 추가 인상을 가리키면 금리가 올라 장기채 가격이 떨어지므로, 60/40의 채권 부분은 주식 위험을 방어하기는커녕 듀레이션 손실만 더합니다. 그래서 DotWay는 신규 자금의 비중을 지금 4~5% 이자를 주는 단기국채, 금리 민감도가 낮은 가치·배당주, 인플레이션 헤지로 옮기고, 인하가 점도표에 나타나면 듀레이션을 다시 늘립니다.</p>
+            </details>
+            <details class="faq">
+              <summary>TLT·IEF 미국채 손실 중인데 지금 팔고 주식(SCHD)이나 SGOV로 갈아타야 할까요?</summary>
+              <p>손실 깊이와 향후 금리 방향에 따라 다릅니다. 2년 뒤에도 금리가 50bp 이상 높다면 55~70%를 팔아 갈아타는 편이 추가 손실을 막고, 인하가 오면 TLT 반등탄력이 커서 보유가 유리하며 IEF·AGG는 25~40% 부분 전환이 좋습니다. 위 시뮬레이터가 2년 뒤 평가액, 오늘 확정 손실, 악재 낙폭을 나란히 보여줍니다.</p>
+            </details>
+            <details class="faq">
+              <summary>연준 FOMC 점도표(Dot Plot)는 자산 배분 비중 계산에 어떻게 반영되나요?</summary>
+              <p>DotWay는 2027년·2028년 말 점도표 중앙값을 긴축 강도 지수로 변환합니다. 예상 금리가 높을수록 장기채 비중을 줄이고 단기국채 현금과 가치주 비중을 높이며, 인하가 예상되면 듀레이션을 복원합니다. 현재 공식 경로(2027년 4.625%, 2028년 4.125%)는 현금 34% · 주식 39% · 헤지/채권 27%를 산출합니다.</p>
+            </details>
+            <details class="faq">
+              <summary>언제 다시 미국 장기채(TLT·IEF) 매수 비중을 늘려야 하나요?</summary>
+              <p>다음 해 점도표 중앙값이 현재 기준금리 중간값보다 낮아지는 첫 인하 시점, 그리고 근원 PCE가 목표 수준으로 내려가는 추세가 확인될 때가 신호입니다. 이 구간에서는 DotWay 모델이 장기채 비중을 상한 42%까지 자동 복원하고 TLT 추천 매각 비율도 0%가 됩니다.</p>
+            </details>
+          </div>
+
+          <aside class="flips-card" aria-label="판정이 뒤집히는 신호 3가지">
+            <h3><span class="dot-marker" style="background:var(--red)"></span> 판정이 뒤집히는 신호 3가지</h3>
+            <div class="flip-row"><span class="flip-arrow-up">▲</span> 점도표 중앙값이 현재 기준금리 아래로 하향 조정되면 — 다시 장기채가 답입니다.</div>
+            <div class="flip-row"><span class="flip-arrow-down">▼</span> 10년/20년 국채 금리 고점 대비 50bp 이상 하락하면 — TLT·IEF 비중을 늘리세요.</div>
+            <div class="flip-row"><span class="flip-arrow-up">▲</span> 근원 PCE가 2%를 향해 내려가고 실업이 오르면 — 연준이 피벗하고 현금 비중이 빠르게 줄어듭니다.</div>
+          </aside>
+        </div>
+
+        <p class="footer-note">
+          출처: Federal Reserve FOMC 경제 전망 요약, 미국 재무부 일간 국채 금리, FRED (연방준비은행 경제 데이터).<br />
+          정보 제공 및 교육 목적 — 투자 권유가 아닙니다. DotWay는 공개 거시 데이터를 기반으로 한 시나리오 계산을 보여줄 뿐, 어떤 증권의 매수·매도를 권하지 않습니다. 과거 성과와 모델 예상치는 미래 결과를 보장하지 않습니다.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const ticker = document.getElementById('market-ticker');
+      const tickerDetail = document.getElementById('ticker-detail');
+      const tickerToggleText = document.getElementById('ticker-toggle-text');
+      if (ticker) {
+        ticker.addEventListener('click', function () {
+          const open = tickerDetail.classList.toggle('open');
+          ticker.setAttribute('aria-expanded', String(open));
+          tickerToggleText.textContent = open ? '탭해서 접기' : '탭해서 펼치기';
+        });
+      }
+
+      const slidersBtn = document.getElementById('sliders-toggle-btn');
+      const slidersDrawer = document.getElementById('sliders-drawer');
+      if (slidersBtn && slidersDrawer) {
+        slidersBtn.addEventListener('click', function () {
+          const open = slidersDrawer.classList.toggle('open');
+          slidersBtn.setAttribute('aria-expanded', String(open));
+          slidersBtn.textContent = open ? '슬라이더 ▴' : '슬라이더 ▾';
+        });
+      }
+
+      const budgetInput = document.getElementById('dw-budget');
+      const presetBtns = document.querySelectorAll('.preset-budget');
+      function updateBudget(val) {
+        const num = Math.max(0, Number(val) || 0);
+        document.querySelectorAll('#buy-plan-rows tr').forEach(function (row) {
+          const w = Number(row.querySelector('.weight-cell').dataset.w || 0);
+          row.querySelector('.amt-cell').textContent = 'US$' + Math.round(num * w).toLocaleString('en-US');
+        });
+      }
+      if (budgetInput) {
+        budgetInput.addEventListener('input', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          updateBudget(budgetInput.value);
+        });
+      }
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          budgetInput.value = btn.dataset.val;
+          updateBudget(btn.dataset.val);
+        });
+      });
+
+      const sellSlider = document.getElementById('dw-sell');
+      const sellOut = document.getElementById('dw-sell-out');
+      if (sellSlider && sellOut) {
+        sellSlider.addEventListener('input', function () {
+          sellOut.textContent = sellSlider.value + '%';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -31,16 +31,22 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
     {
       label: dict.charts.officialDec,
       data: dotChart.dec,
-      borderColor: '#2563EB',
-      backgroundColor: '#2563EB',
+      borderColor: '#1D3FBF',
+      backgroundColor: '#1D3FBF',
+      borderWidth: 3,
+      pointBackgroundColor: '#FFFFFF',
+      pointBorderColor: '#1D3FBF',
+      pointBorderWidth: 2.5,
+      pointRadius: 4.5,
       tension: 0.25,
     },
     {
       label: dict.charts.officialSep,
       data: dotChart.sep,
-      borderColor: '#94A3B8',
+      borderColor: '#5B6B82',
       borderDash: [6, 5],
-      backgroundColor: '#94A3B8',
+      backgroundColor: '#5B6B82',
+      pointRadius: 3.5,
       tension: 0.25,
     },
   ];
@@ -48,8 +54,12 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
     datasets.push({
       label: dict.charts.customPath,
       data: dotChart.custom,
-      borderColor: '#D97706',
-      backgroundColor: '#D97706',
+      borderColor: '#D92D20',
+      backgroundColor: '#D92D20',
+      pointBackgroundColor: '#FFFFFF',
+      pointBorderColor: '#D92D20',
+      pointBorderWidth: 2.5,
+      pointRadius: 4.5,
       tension: 0.25,
     });
   }
@@ -58,8 +68,8 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
 
 function buildCompareDatasets(dict: TranslationDictionary, compareChart: CompareChartData): Array<Record<string, unknown>> {
   return [
-    { label: dict.charts.dotway, data: compareChart.dotway, backgroundColor: '#2563EB' },
-    { label: dict.charts.traditional, data: compareChart.traditional, backgroundColor: '#94A3B8' },
+    { label: dict.charts.dotway, data: compareChart.dotway, backgroundColor: '#1D3FBF' },
+    { label: dict.charts.traditional, data: compareChart.traditional, backgroundColor: '#5B6B82' },
   ];
 }
 

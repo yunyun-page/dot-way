@@ -59,7 +59,7 @@ export function BondComparePanel(props: Props) {
           <button
             key={preset.value}
             type="button"
-            className={props.lossPct === preset.value ? 'btn primary' : 'btn'}
+            className={props.lossPct === preset.value ? 'btn active' : 'btn'}
             onClick={() => props.onLossChange(preset.value)}
           >
             {preset.label}
@@ -120,13 +120,17 @@ export function BondComparePanel(props: Props) {
       <div className="bond-cards">
         {props.scenarios.map((row) => (
           <article key={row.kind} className={row.recommended ? 'bond-card recommended' : 'bond-card'}>
+            {row.recommended ? <span className="rec-stamp">{dict.bond.recommended}</span> : null}
             <h3>
-              {row.label} · <span className="num">{row.sellPct}%</span>
+              <span>{row.label}</span> <span className="num">{row.sellPct}%</span>
             </h3>
+            <div className="net-hero-kv">
+              <span>{dict.bond.netVsPrincipal}</span>
+              <b className={`num ${row.netClass}`}>{row.netFormatted}</b>
+            </div>
             <div className="kv"><span>{dict.bond.keepBond}</span><b className="num">{row.keepFormatted}</b></div>
             <div className="kv"><span>{dict.bond.switchAmount}</span><b className="num">{row.switchFormatted}</b></div>
             <div className="kv"><span>{dict.bond.projected2y}</span><b className="num">{row.projectedFormatted}</b></div>
-            <div className="kv"><span>{dict.bond.netVsPrincipal}</span><b className={`num ${row.netClass}`}>{row.netFormatted}</b></div>
             <div className="kv"><span>{dict.bond.lockedLossToday}</span><b className="num">{row.lockedFormatted}</b></div>
             <div className="kv"><span>{dict.bond.stressDrawdown}</span><b className={`num ${row.netClass}`}>{row.stressFormatted}</b></div>
           </article>

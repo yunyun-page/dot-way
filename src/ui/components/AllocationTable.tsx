@@ -39,7 +39,7 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
           <button
             key={preset.value}
             type="button"
-            className={budget === preset.value ? 'btn primary' : 'btn'}
+            className={budget === preset.value ? 'btn active' : 'btn'}
             onClick={() => onBudgetChange(preset.value)}
           >
             {preset.label}

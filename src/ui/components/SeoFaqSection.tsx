@@ -8,21 +8,27 @@ export function SeoFaqSection({ dict }: Props) {
   const indices = [1, 2, 3, 4];
   return (
     <section aria-label={dict.faq.title}>
-      <h2 style={{ margin: '28px 0 12px' }}>{dict.faq.title}</h2>
-      {indices.map((n) => (
-        <details key={n} className="faq">
-          <summary>{dict.faq[`q${n}` as 'q1']}</summary>
-          <p>{dict.faq[`a${n}` as 'a1']}</p>
-        </details>
-      ))}
+      <div className="section-head">
+        <h2>{dict.faq.title}</h2>
+      </div>
 
-      <h2 style={{ margin: '28px 0 12px' }}>{dict.footer.triggersTitle}</h2>
-      <details className="faq" open>
-        <summary>{dict.footer.triggersTitle}</summary>
-        <p>▲ {dict.footer.trigger1}</p>
-        <p>▼ {dict.footer.trigger2}</p>
-        <p>▲ {dict.footer.trigger3}</p>
-      </details>
+      <div className="closing-grid">
+        <div>
+          {indices.map((n) => (
+            <details key={n} className="faq">
+              <summary>{dict.faq[`q${n}` as 'q1']}</summary>
+              <p>{dict.faq[`a${n}` as 'a1']}</p>
+            </details>
+          ))}
+        </div>
+
+        <aside className="flips-card" aria-label={dict.footer.triggersTitle}>
+          <h3>{dict.footer.triggersTitle}</h3>
+          <div className="flip-row"><span className="flip-up">▲</span>{dict.footer.trigger1}</div>
+          <div className="flip-row"><span className="flip-down">▼</span>{dict.footer.trigger2}</div>
+          <div className="flip-row"><span className="flip-up">▲</span>{dict.footer.trigger3}</div>
+        </aside>
+      </div>
 
       <p className="footer-note">
         {dict.footer.sources}

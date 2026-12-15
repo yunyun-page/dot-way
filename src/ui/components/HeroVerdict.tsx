@@ -23,55 +23,86 @@ interface Props {
 export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }: Props) {
   const [expanded, setExpanded] = useState(false);
   const badgeClass = verdict.tone === 'favorable' ? 'verdict-badge favorable' : 'verdict-badge caution';
+  const hedgeColor = verdict.tone === 'favorable' ? 'var(--gain)' : 'var(--loss)';
   return (
-    <section className="card" aria-label="Verdict">
-      <div className="ticker" onClick={() => setExpanded(!expanded)} role="button" tabIndex={0} aria-expanded={expanded}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setExpanded(!expanded);
-          }
-        }}>
-        <span className="chip">{dict.hero.tickerLabel}</span>{' '}
-        <strong>{brief.headline}</strong>{' '}
-        <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand}</span>
-        {expanded ? (
-          <div className="ticker-detail">
-            <div>{brief.marketMove}</div>
-            <div>{brief.verdictImpact}</div>
-            <div>{brief.watchToday}</div>
-            <div>{briefMeta}</div>
-          </div>
-        ) : null}
-      </div>
-
-      <h1 className="hero-title">{dict.hero.title}</h1>
-      <span className={badgeClass}>{verdict.badge}</span>
-      <h2 style={{ fontSize: 22, lineHeight: 1.35, margin: '12px 0 8px' }}>{verdict.title}</h2>
-      <p style={{ color: 'var(--muted)', lineHeight: 1.6, margin: 0 }}>{verdict.body}</p>
-      <p style={{ color: 'var(--muted)', lineHeight: 1.6 }}>{dict.hero.subtitle}</p>
-
-      <div
-        className="summary-bar"
-        role="img"
-        aria-label={`${dict.summary.cash} ${summary.cash}%, ${dict.summary.equities} ${summary.equities}%, ${dict.summary.hedgesBonds} ${summary.hedgesBonds}%`}
-      >
-        <div className="seg-cash num" style={{ width: `${summary.cash}%` }}>{dict.summary.cash} {summary.cash}%</div>
-        <div className="seg-eq num" style={{ width: `${summary.equities}%` }}>{dict.summary.equities} {summary.equities}%</div>
-        <div className="seg-hedge num" style={{ width: `${summary.hedgesBonds}%` }}>{dict.summary.hedgesBonds} {summary.hedgesBonds}%</div>
-      </div>
-
-      <div className="macro-strip">
-        <div className="stat"><div className="label">{dict.macroStrip.ffr}</div><div className="stat-value num">{macro.ffr}</div></div>
-        <div className="stat"><div className="label">{dict.macroStrip.dot2027}</div><div className="stat-value num">{macro.dot2027}</div></div>
-        <div className="stat"><div className="label">{dict.macroStrip.yields}</div><div className="stat-value num">{macro.yields1020}</div></div>
-        <div className="stat"><div className="label">{dict.macroStrip.pceGdp}</div><div className="stat-value num">{macro.pceGdp}</div></div>
-        <div className="stat"><div className="label">{dict.macroStrip.sp500}</div><div className="stat-value num">{macro.sp500}</div></div>
-        <div className="stat">
-          <div className="label">{dict.macroStrip.vix}</div>
-          <div className="stat-value num">{macro.vix} {macro.vixCaution ? '▲' : ''}</div>
+    <>
+      <section className="hero-band" aria-label="Verdict">
+        <div
+          className="ticker"
+          onClick={() => setExpanded(!expanded)}
+          role="button"
+          tabIndex={0}
+          aria-expanded={expanded}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setExpanded(!expanded);
+            }
+          }}
+        >
+          <span className="chip">{dict.hero.tickerLabel}</span>{' '}
+          <strong>{brief.headline}</strong>{' '}
+          <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand}</span>
+          {expanded ? (
+            <div className="ticker-detail">
+              <div>{brief.marketMove}</div>
+              <div>{brief.verdictImpact}</div>
+              <div>{brief.watchToday}</div>
+              <div>{briefMeta}</div>
+            </div>
+          ) : null}
         </div>
-      </div>
-    </section>
+
+        <div className="hero-grid">
+          <div>
+            <h1 className="hero-title">{dict.hero.title}</h1>
+            <span className={badgeClass}>{verdict.badge}</span>
+            <h2 className="verdict-headline">{verdict.title}</h2>
+            <p className="verdict-body">{verdict.body}</p>
+            <p className="hero-subtitle">{dict.hero.subtitle}</p>
+          </div>
+
+          <aside className="hero-ledger" aria-label={`${dict.summary.cash} ${summary.cash}%, ${dict.summary.equities} ${summary.equities}%, ${dict.summary.hedgesBonds} ${summary.hedgesBonds}%`}>
+            <div
+              className="summary-bar"
+              role="img"
+              aria-label={`${dict.summary.cash} ${summary.cash}%, ${dict.summary.equities} ${summary.equities}%, ${dict.summary.hedgesBonds} ${summary.hedgesBonds}%`}
+            >
+              <div className="seg-cash num" style={{ width: `${summary.cash}%` }}>{summary.cash >= 30 ? `${dict.summary.cash} ${summary.cash}%` : `${summary.cash}%`}</div>
+              <div className="seg-eq num" style={{ width: `${summary.equities}%` }}>{summary.equities >= 30 ? `${dict.summary.equities} ${summary.equities}%` : `${summary.equities}%`}</div>
+              <div className="seg-hedge num" style={{ width: `${summary.hedgesBonds}%`, background: hedgeColor }}>{summary.hedgesBonds >= 30 ? `${dict.summary.hedgesBonds} ${summary.hedgesBonds}%` : `${summary.hedgesBonds}%`}</div>
+            </div>
+            <div className="ledger-breakdown">
+              <div className="ledger-stat">
+                <div className="lbl">{dict.summary.cash}</div>
+                <div className="val num">{summary.cash}%</div>
+              </div>
+              <div className="ledger-stat" style={{ borderTopColor: 'var(--brand)' }}>
+                <div className="lbl">{dict.summary.equities}</div>
+                <div className="val num">{summary.equities}%</div>
+              </div>
+              <div className="ledger-stat" style={{ borderTopColor: hedgeColor }}>
+                <div className="lbl">{dict.summary.hedgesBonds}</div>
+                <div className="val num">{summary.hedgesBonds}%</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section className="macro-band" aria-label="Macro indicators">
+        <div className="macro-strip">
+          <div className="macro-cell"><div className="label">{dict.macroStrip.ffr}</div><div className="stat-value num">{macro.ffr}</div></div>
+          <div className="macro-cell"><div className="label">{dict.macroStrip.dot2027}</div><div className="stat-value num">{macro.dot2027}</div></div>
+          <div className="macro-cell"><div className="label">{dict.macroStrip.yields}</div><div className="stat-value num">{macro.yields1020}</div></div>
+          <div className="macro-cell"><div className="label">{dict.macroStrip.pceGdp}</div><div className="stat-value num">{macro.pceGdp}</div></div>
+          <div className="macro-cell"><div className="label">{dict.macroStrip.sp500}</div><div className="stat-value num">{macro.sp500}</div></div>
+          <div className="macro-cell">
+            <div className="label">{dict.macroStrip.vix}</div>
+            <div className={macro.vixCaution ? 'stat-value num vix-caution' : 'stat-value num'}>{macro.vix} {macro.vixCaution ? '▲' : ''}</div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

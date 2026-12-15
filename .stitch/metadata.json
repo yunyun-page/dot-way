@@ -1,0 +1,23 @@
+{
+  "projectId": "12380133912533979836",
+  "title": "DotWay — Editorial Redesign",
+  "url": "https://stitch.withgoogle.com/projects/12380133912533979836",
+  "designSystem": {
+    "name": "DotWay Editorial",
+    "file": "DESIGN.md",
+    "canvasNodeId": "node_7619746454322848359",
+    "primary": "#1D3FBF",
+    "ink": "#0B1220",
+    "background": "#F6F7F9"
+  },
+  "screens": [
+    { "title": "/", "sourceUri": "screens/node_2687252557730002925/index.html", "local": ".stitch/baseline/home.html", "kind": "baseline" },
+    { "title": "/ko/", "sourceUri": "screens/node_9492641264772882794/index.html", "local": ".stitch/baseline/home-ko.html", "kind": "baseline" },
+    { "title": "DotWay — Broadsheet Front Page", "sourceUri": "screens/dotway-broadsheet-frontpage/DotWayBroadsheetFrontPage.html", "local": ".stitch/designs/broadsheet-frontpage.html", "kind": "redesign-selected", "deviceType": "DESKTOP", "width": 1440 },
+    { "title": "DotWay — Broadsheet Front Page (/ko/)", "sourceUri": "screens/dotway-broadsheet-frontpage-ko/DotWayBroadsheetFrontPageKo.html", "local": ".stitch/designs/broadsheet-frontpage-ko.html", "kind": "redesign-selected", "deviceType": "DESKTOP", "width": 1440 },
+    { "title": "DotWay — Editorial Split-Desk", "sourceUri": "screens/dotway-editorial-splitdesk/DotWayEditorialSplitDesk.html", "local": ".stitch/designs/editorial-splitdesk.html", "kind": "redesign-variant", "deviceType": "DESKTOP", "width": 1440 }
+  ],
+  "conversationId": "10270939142186879305",
+  "selectedVariant": "DotWay — Broadsheet Front Page",
+  "appliedToCode": true
+}

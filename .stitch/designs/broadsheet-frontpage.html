@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DotWay — Broadsheet Front Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F6F7F9;
+      --surface-low: #EFF2F6;
+      --sheet: #FFFFFF;
+      --ink: #0B1220;
+      --ink-secondary: #4B5565;
+      --slate: #5B6B82;
+      --cash: #64748B;
+      --rule: #D8DDE6;
+      --outline: #C3CAD6;
+      --blue: #1D3FBF;
+      --blue-soft: #A9BCFF;
+      --red: #D92D20;
+      --red-bg: #FEE4E2;
+      --green: #067647;
+      --green-bg: #052E22;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 26px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Header */
+    .dw-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--sheet);
+      border-bottom: 1.5px solid var(--ink);
+      height: 64px;
+    }
+
+    .dw-header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dw-brand-dual {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dw-hub-link, .dw-service-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .dw-hub-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .dw-service-logo {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .dw-dual-separator {
+      width: 1.5px;
+      height: 18px;
+      background: var(--outline);
+    }
+
+    .dw-logo {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    .dw-logo span {
+      color: var(--blue);
+    }
+
+    .dw-tagline {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      padding-left: 10px;
+      border-left: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+
+    .spacer { flex: 1; }
+
+    .freshness-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--rule);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--paper);
+      white-space: nowrap;
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .locale-switch {
+      display: inline-flex;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--sheet);
+    }
+
+    .locale-switch a {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      line-height: 1;
+    }
+
+    .locale-switch a.active {
+      background: var(--ink);
+      color: var(--sheet);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--outline);
+      background: var(--sheet);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--ink);
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--sheet);
+    }
+
+    .btn.primary:hover {
+      background: #1633A0;
+      border-color: #1633A0;
+    }
+
+    .btn.chip-btn {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .btn.chip-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--sheet);
+    }
+
+    /* Sticky Rate Dock */
+    .rate-dock {
+      position: sticky;
+      top: 64px;
+      z-index: 35;
+      background: var(--surface-low);
+      border-bottom: 1.5px solid var(--rule);
+      box-shadow: 0 4px 16px rgba(11, 18, 32, 0.06);
+    }
+
+    .rate-dock-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--sheet);
+      flex-shrink: 0;
+    }
+
+    .mode-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mode-toggle button.active {
+      background: var(--blue);
+      color: var(--sheet);
+    }
+
+    .dock-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dot-marker {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--blue);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dock-sliders-drawer {
+      display: none;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--rule);
+      background: var(--sheet);
+    }
+
+    .dock-sliders-drawer.open {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 32px;
+    }
+
+    /* Inverted Hero Band */
+    .hero-band {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 28px 0 36px;
+      border-bottom: 3px solid var(--blue);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .market-ticker {
+      border: 1px solid rgba(216, 221, 230, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+
+    .ticker-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .ticker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(169, 188, 255, 0.14);
+      color: var(--blue-soft);
+      border: 1px solid rgba(169, 188, 255, 0.3);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .ticker-headline {
+      font-weight: 700;
+      color: var(--sheet);
+    }
+
+    .ticker-toggle {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-soft);
+      white-space: nowrap;
+    }
+
+    .ticker-detail {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(216, 221, 230, 0.16);
+      font-size: 13px;
+      line-height: 21px;
+      color: #CBD3E1;
+    }
+
+    .ticker-detail.open {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .hero-question {
+      font-family: var(--font-serif);
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 58px;
+      letter-spacing: -0.02em;
+      color: var(--sheet);
+      margin: 0 0 18px;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red);
+      color: var(--sheet);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .verdict-headline {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 38px;
+      letter-spacing: -0.015em;
+      color: var(--sheet);
+      margin: 0 0 12px;
+    }
+
+    .verdict-body {
+      font-size: 16px;
+      line-height: 26px;
+      color: #CBD3E1;
+      margin: 0 0 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      line-height: 22px;
+      color: #94A3B8;
+      margin: 0;
+    }
+
+    /* Front-Page Allocation Ledger inside Hero */
+    .hero-ledger {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(216, 221, 230, 0.22);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .hero-ledger-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue-soft);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(216, 221, 230, 0.18);
+      margin-bottom: 16px;
+    }
+
+    .summary-bar {
+      display: flex;
+      height: 40px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .summary-bar div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sheet);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .seg-cash { background: var(--cash); }
+    .seg-eq { background: var(--blue); }
+    .seg-hedge { background: var(--red); }
+
+    .ledger-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ledger-stat {
+      border-top: 2px solid var(--cash);
+      padding-top: 10px;
+    }
+
+    .ledger-stat.eq { border-top-color: var(--blue); }
+    .ledger-stat.hedge { border-top-color: var(--red); }
+
+    .ledger-stat .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #CBD3E1;
+    }
+
+    .ledger-stat .val {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 34px;
+      letter-spacing: -0.02em;
+      color: var(--sheet);
+      margin-top: 2px;
+    }
+
+    /* Macro Strip on Ruled Paper */
+    .macro-band {
+      background: var(--sheet);
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .macro-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .macro-cell {
+      padding: 18px 16px;
+      border-right: 1px solid var(--rule);
+    }
+
+    .macro-cell:first-child { padding-left: 0; }
+    .macro-cell:last-child { border-right: 0; padding-right: 0; }
+
+    .macro-cell .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+
+    .macro-cell .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 30px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .macro-cell .stat-value.caution-vix {
+      color: var(--red);
+    }
+
+    /* Main Broadsheet Sections */
+    .broadsheet-main {
+      padding: 32px 0 64px;
+    }
+
+    .editorial-section {
+      margin-bottom: 40px;
+    }
+
+    .section-head {
+      border-top: 2px solid var(--ink);
+      padding-top: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-wrap h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 32px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .sheet-card {
+      background: var(--sheet);
+      border: 1.5px solid var(--outline);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    /* Buy Plan */
+    .budget-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 18px;
+      margin-bottom: 8px;
+      border-bottom: 1.5px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .budget-toolbar label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .input-field {
+      height: 40px;
+      border: 1.5px solid var(--outline);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--sheet);
+    }
+
+    table.alloc {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.alloc th {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slate);
+      padding: 12px 10px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    table.alloc th:first-child,
+    table.alloc td:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+
+    table.alloc th:last-child,
+    table.alloc td:last-child {
+      padding-right: 0;
+    }
+
+    table.alloc th:nth-child(2),
+    table.alloc td:nth-child(2) {
+      text-align: left;
+    }
+
+    table.alloc td {
+      text-align: right;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 15px;
+    }
+
+    table.alloc tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.alloc td.cat-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    table.alloc td.tickers {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    table.alloc td.weight-cell,
+    table.alloc td.amt-cell {
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .pos { color: var(--green); font-weight: 800; }
+    .neg { color: var(--red); font-weight: 800; }
+
+    /* Bond Decision Simulator */
+    .bond-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 28px;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-right: 4px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 64px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .slider-row label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .slider-row output {
+      text-align: right;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .bond-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .bond-card {
+      background: var(--paper);
+      border: 1.5px solid var(--outline);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .bond-card.recommended {
+      background: var(--sheet);
+      border: 2px solid var(--blue);
+    }
+
+    .rec-stamp {
+      display: inline-block;
+      background: var(--blue);
+      color: var(--sheet);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .bond-card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .net-hero-kv {
+      background: var(--surface-low);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .net-hero-kv span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .net-hero-kv b {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--outline);
+      font-size: 13px;
+    }
+
+    .kv:last-child { border-bottom: 0; }
+    .kv span { color: var(--ink-secondary); }
+    .kv b { font-weight: 700; color: var(--ink); }
+
+    /* Charts Two-Up */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .chart-card-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line-blue {
+      width: 16px;
+      height: 2.5px;
+      background: var(--blue);
+      display: inline-block;
+    }
+
+    .legend-line-slate {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--slate);
+      display: inline-block;
+    }
+
+    .legend-swatch-blue {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--blue);
+      display: inline-block;
+    }
+
+    .legend-swatch-slate {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--slate);
+      display: inline-block;
+    }
+
+    /* FAQ + Triggers Editorial Closing Spread */
+    .closing-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    details.faq {
+      background: var(--sheet);
+      border: 1.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    details.faq summary {
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    details.faq p {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-secondary);
+    }
+
+    .flips-card {
+      background: var(--sheet);
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .flips-card h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--rule);
+    }
+
+    .flip-row {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--rule);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-secondary);
+    }
+
+    .flip-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .flip-arrow-up { color: var(--green); font-weight: 800; margin-right: 6px; }
+    .flip-arrow-down { color: var(--red); font-weight: 800; margin-right: 6px; }
+
+    .footer-note {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1.5px solid var(--rule);
+      text-align: center;
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--slate);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="dw-header">
+    <div class="dw-header-inner">
+      <span class="dw-brand-dual">
+        <a class="dw-hub-link" href="https://yunyun.page" aria-label="Go to the Yunyun service hub">
+          <img class="dw-hub-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Inl1bnl1bi1sb2dvLWJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwYjE1MzMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDYwYTE4Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ5dW55dW4tbG9nby1vcmJpdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN2RkM2ZjIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ieXVueXVuLWxvZ28tc3RhciIgY3g9IjUwJSIgY3k9IjUwJSIgcj0iNTAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2JhZTZmZCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Inl1bnl1bi1sb2dvLWdsb3ciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMC40NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMzOGJkZjgiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CgogIDxyZWN0IHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiByeD0iMjgiIGZpbGw9InVybCgjeXVueXVuLWxvZ28tYmcpIi8+CgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY0IDY0KSBzY2FsZSgxLjE4KSI+CiAgICA8Y2lyY2xlIHI9IjM0IiBmaWxsPSJ1cmwoI3l1bnl1bi1sb2dvLWdsb3cpIi8+CiAgICA8Y2lyY2xlIHI9IjM4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjeXVueXVuLWxvZ28tb3JiaXQpIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS1kYXNoYXJyYXk9IjE1MCAyOCA0NSAxOCIvPgogICAgPGVsbGlwc2Ugcng9IjQyIiByeT0iMjEiIHRyYW5zZm9ybT0icm90YXRlKC0yOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCN5dW55dW4tbG9nby1vcmJpdCkiIHN0cm9rZS13aWR0aD0iMy4yIi8+CgogICAgPGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMjYiIHkyPSItMjgiIHN0cm9rZT0iIzdkZDNmYyIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1vcGFjaXR5PSIwLjU1Ii8+CiAgICA8bGluZSB4MT0iMCIgeTE9IjAiIHgyPSItMzEiIHkyPSIyMSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjM0IiB5Mj0iMTYiIHN0cm9rZT0iI2E3OGJmYSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1vcGFjaXR5PSIwLjU1Ii8+CgogICAgPHBhdGggZD0iTTAtMTNMMy0zTDEzIDBMMyAzTDAgMTNMLTMgM0wtMTMgMEwtMy0zWiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIiBmaWxsPSIjN2RkM2ZjIiBmaWxsLW9wYWNpdHk9IjAuOCIvPgogICAgPHBhdGggZD0iTTAtMjJMNC42LTQuNkwyMiAwTDQuNiA0LjZMMCAyMkwtNC42IDQuNkwtMjIgMEwtNC42LTQuNloiIGZpbGw9InVybCgjeXVueXVuLWxvZ28tc3RhcikiLz4KCiAgICA8Y2lyY2xlIGN4PSIyNiIgY3k9Ii0yOCIgcj0iNS4yIiBmaWxsPSIjMjJkM2VlIiBzdHJva2U9IiMwODEwMjQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICA8Y2lyY2xlIGN4PSItMzEiIGN5PSIyMSIgcj0iNS4yIiBmaWxsPSIjNjBhNWZhIiBzdHJva2U9IiMwODEwMjQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICA8Y2lyY2xlIGN4PSIzNCIgY3k9IjE2IiByPSI0LjQiIGZpbGw9IiNhNzhiZmEiIHN0cm9rZT0iIzA4MTAyNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8L2c+Cjwvc3ZnPgo=" alt="Yunyun hub" />
+        </a>
+        <span class="dw-dual-separator" aria-hidden="true"></span>
+        <a class="dw-service-link" href="/">
+          <img class="dw-service-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI1NjNFQiIvPjxjaXJjbGUgY3g9IjExIiBjeT0iMjAiIHI9IjMiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMSIgY3k9IjExIiByPSIzIiBmaWxsPSIjZmZmIi8+PC9zdmc+Cg==" alt="DotWay" />
+          <span class="dw-logo">Dot<span>Way</span></span>
+        </a>
+      </span>
+      <span class="dw-tagline">Your USD allocation, the Dot Way.</span>
+      <span class="spacer"></span>
+      <span class="freshness-chip num"><span class="dot-pulse"></span> Updated 2026-12-12 · FRED Live</span>
+      <nav class="locale-switch" aria-label="Language">
+        <a href="/" class="active" aria-current="page">EN</a>
+        <a href="/ko/">KO</a>
+      </nav>
+      <button type="button" class="btn">Share Scenario</button>
+      <button type="button" class="btn primary">Copy USD Plan</button>
+      <button type="button" class="btn">Dark</button>
+    </div>
+  </header>
+
+  <!-- Sticky Rate Dock -->
+  <div class="rate-dock">
+    <div class="rate-dock-inner">
+      <span class="mode-toggle" role="group" aria-label="Rate mode">
+        <button type="button" class="active" aria-pressed="true">Fed Dot Plot (Auto)</button>
+        <button type="button" aria-pressed="false">Custom Sliders</button>
+      </span>
+      <span class="dock-summary num">
+        <span class="dot-marker"></span>
+        Official Dec 2026 Dot Plot · 2027 4.600% · 2028 4.100%
+      </span>
+      <span class="spacer"></span>
+      <button type="button" class="btn chip-btn" id="sliders-toggle-btn" aria-expanded="false">Sliders ▾</button>
+    </div>
+    <div class="dock-sliders-drawer" id="sliders-drawer">
+      <div class="slider-row">
+        <label for="s-2027">2027 Dot</label>
+        <input id="s-2027" type="range" min="1.125" max="7.625" step="0.25" value="4.6" />
+        <output class="num">4.600%</output>
+      </div>
+      <div class="slider-row">
+        <label for="s-2028">2028 Dot</label>
+        <input id="s-2028" type="range" min="0.625" max="7.625" step="0.25" value="4.1" />
+        <output class="num">4.100%</output>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inverted Hero Band (Front Page) -->
+  <section class="hero-band" aria-label="Verdict">
+    <div class="container">
+      <div class="market-ticker" id="market-ticker" role="button" tabindex="0" aria-expanded="false">
+        <div class="ticker-top">
+          <span class="ticker-chip"><span class="dot-marker" style="background:#A9BCFF"></span> 6h Market Brief</span>
+          <span class="ticker-headline">Dot Plot Shifts Higher With 10Y Yield at 4.93% and VIX at 26.23</span>
+          <span class="ticker-toggle" id="ticker-toggle-text">Tap to expand</span>
+        </div>
+        <div class="ticker-detail" id="ticker-detail">
+          <div><strong style="color:#FFFFFF">Market Move:</strong> As of 2026-12-12, S&amp;P 500 stands at 7,066.17 with VIX at 26.23, while Treasury yields sit at 4.78% (2Y), 4.93% (10Y), and 5.35% (20Y).</div>
+          <div><strong style="color:#FFFFFF">Verdict Impact:</strong> The Fed funds range is 4.00%-4.25%, while the dot plot shifted higher across 2026-2029 and the longer run (3.4% vs 3.2% prior), pointing to a firmer rate path.</div>
+          <div><strong style="color:#FFFFFF">Watch Today:</strong> Watch how 2026 PCE (3.7%), core PCE (3.3%), and GDP growth (2.9%) projections interact with the higher 2027 dot plot of 4.6%.</div>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-question">FOMC Done. Bonds or Stocks With Your USD Today?</h1>
+          <span class="verdict-pill">Replace 60/40 — Rate-Hiking Cycle</span>
+          <h2 class="verdict-headline">Park in cash-like assets, buy value &amp; hedges. Long bonds are not the trade yet.</h2>
+          <p class="verdict-body">The Dot Plot still points up in 2027, so duration gets punished first. Short T-Bills pay you to wait while value stocks and inflation hedges do the heavy lifting.</p>
+          <p class="hero-subtitle">The Fed's Dot Plot just voted. See exactly where your new USD should go — and whether to sell the bonds you already own.</p>
+        </div>
+
+        <aside class="hero-ledger" aria-label="Allocation Summary">
+          <div class="hero-ledger-kicker">
+            <span>Front-Page Allocation</span>
+            <span class="num">Dec 2026 FOMC</span>
+          </div>
+          <div class="summary-bar" role="img" aria-label="Cash 34%, Equities 39%, Hedges/Bonds 27%">
+            <div class="seg-cash num" style="width:34%">Cash 34%</div>
+            <div class="seg-eq num" style="width:39%">Equities 39%</div>
+            <div class="seg-hedge num" style="width:27%">Hedges/Bonds 27%</div>
+          </div>
+          <div class="ledger-breakdown">
+            <div class="ledger-stat">
+              <div class="lbl">Cash</div>
+              <div class="val num">34%</div>
+            </div>
+            <div class="ledger-stat eq">
+              <div class="lbl">Equities</div>
+              <div class="val num">39%</div>
+            </div>
+            <div class="ledger-stat hedge">
+              <div class="lbl">Hedges/Bonds</div>
+              <div class="val num">27%</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6-Cell Macro Stat Strip on Ruled Paper -->
+  <section class="macro-band" aria-label="Macro Indicators">
+    <div class="container">
+      <div class="macro-strip">
+        <div class="macro-cell">
+          <div class="label">Fed Funds (mid)</div>
+          <div class="stat-value num">4.125%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">2027 Dot</div>
+          <div class="stat-value num">4.600%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">10Y / 20Y Treasury</div>
+          <div class="stat-value num">4.93% / 5.35%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">PCE 2026 / GDP 2026</div>
+          <div class="stat-value num">3.7% / 2.9%</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">S&amp;P 500</div>
+          <div class="stat-value num">7066.2</div>
+        </div>
+        <div class="macro-cell">
+          <div class="label">VIX</div>
+          <div class="stat-value num caution-vix">26.2 ▲</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Broadsheet Main Content -->
+  <main class="broadsheet-main">
+    <div class="container">
+
+      <!-- 4. Buy Plan -->
+      <section class="editorial-section" aria-label="New USD — Buy Plan">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>New USD — Buy Plan</h2>
+            </div>
+            <p class="section-sub">Where fresh dollars go today, by asset class. Amounts follow your sliders and budget instantly.</p>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="budget-toolbar">
+            <label for="dw-budget">New USD to invest</label>
+            <input id="dw-budget" class="input-field num" type="number" min="0" step="100" style="width:160px" value="10000" />
+            <span style="font-size:13px;font-weight:700;color:var(--slate);margin-right:8px;">USD</span>
+            <button type="button" class="btn chip-btn preset-budget" data-val="1000">$1K</button>
+            <button type="button" class="btn chip-btn active preset-budget" data-val="10000">$10K</button>
+            <button type="button" class="btn chip-btn preset-budget" data-val="50000">$50K</button>
+            <button type="button" class="btn chip-btn preset-budget" data-val="100000">$100K</button>
+          </div>
+
+          <table class="alloc">
+            <thead>
+              <tr>
+                <th scope="col">Asset class</th>
+                <th scope="col">Example ETFs</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Amount</th>
+                <th scope="col">vs 60/40</th>
+              </tr>
+            </thead>
+            <tbody id="buy-plan-rows">
+              <tr>
+                <td class="cat-name">US T-Bills / Money Market</td>
+                <td class="tickers">SGOV · BIL · USFR</td>
+                <td class="num weight-cell" data-w="0.34">34%</td>
+                <td class="num amt-cell">$3,400</td>
+                <td class="pos num">+34%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">US Value / Dividend Stocks</td>
+                <td class="tickers">SCHD · VTV · XLF · XLP</td>
+                <td class="num weight-cell" data-w="0.28">28%</td>
+                <td class="num amt-cell">$2,800</td>
+                <td class="neg num">-2%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">Gold / Commodities / TIPS</td>
+                <td class="tickers">GLD · TIP · SCHP · DBC</td>
+                <td class="num weight-cell" data-w="0.18">18%</td>
+                <td class="num amt-cell">$1,800</td>
+                <td class="pos num">+18%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">US Growth / Tech Stocks</td>
+                <td class="tickers">QQQ · VUG · VOO</td>
+                <td class="num weight-cell" data-w="0.11">11%</td>
+                <td class="num amt-cell">$1,100</td>
+                <td class="neg num">-19%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">Floating-Rate / Short Credit</td>
+                <td class="tickers">FLOT · VCSH</td>
+                <td class="num weight-cell" data-w="0.06">6%</td>
+                <td class="num amt-cell">$600</td>
+                <td class="pos num">+6%p</td>
+              </tr>
+              <tr>
+                <td class="cat-name">US Long / Intermediate Treasuries</td>
+                <td class="tickers">TLT · IEF · AGG</td>
+                <td class="num weight-cell" data-w="0.03">3%</td>
+                <td class="num amt-cell">$300</td>
+                <td class="neg num">-37%p</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Bond Decision Simulator -->
+      <section class="editorial-section" aria-label="Bonds You Already Own — Hold or Switch?">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>Bonds You Already Own — Hold or Switch?</h2>
+            </div>
+            <p class="section-sub">Simulate holding vs. switching part or all of an underwater Treasury ETF into US value stocks or T-Bills over the next 2 years.</p>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="bond-controls-grid">
+            <div class="control-group" role="group" aria-label="Your bond">
+              <span class="control-label">Your bond</span>
+              <button type="button" class="btn chip-btn active">TLT</button>
+              <button type="button" class="btn chip-btn">IEF</button>
+              <button type="button" class="btn chip-btn">AGG</button>
+              <span class="meta-chip num">Yield (YTM) 5.35%</span>
+              <span class="meta-chip num">Duration 16.5</span>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="dw-loss">Current loss vs principal</label>
+              <button type="button" class="btn chip-btn">-5%</button>
+              <button type="button" class="btn chip-btn active">-15%</button>
+              <button type="button" class="btn chip-btn">-25%</button>
+              <button type="button" class="btn chip-btn">-35%</button>
+              <input id="dw-loss" class="input-field num" type="number" min="0" max="80" step="1" style="width:76px;height:36px" value="15" />
+              <span class="num" style="font-weight:800;font-size:14px;">-15%</span>
+            </div>
+
+            <div class="slider-row">
+              <label for="dw-sell">Custom sell %</label>
+              <input id="dw-sell" type="range" min="0" max="100" step="5" value="30" />
+              <output class="num" id="dw-sell-out">30%</output>
+            </div>
+
+            <div class="control-group" style="justify-content:flex-end;">
+              <button type="button" class="btn primary chip-btn">Apply Recommended</button>
+              <span style="font-size:12px;font-weight:700;color:var(--slate);">Switch proceeds to</span>
+              <span class="mode-toggle" role="group" aria-label="Switch proceeds to">
+                <button type="button" class="active" aria-pressed="true">US Value Stocks (SCHD·VTV)</button>
+                <button type="button" aria-pressed="false">T-Bills (SGOV)</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="bond-cards">
+            <article class="bond-card recommended">
+              <span class="rec-stamp">Recommended</span>
+              <h3><span>Recommended</span><span class="num">0%</span></h3>
+              <div class="net-hero-kv">
+                <span>Net vs Principal</span>
+                <b class="num neg">-0.8%</b>
+              </div>
+              <div class="kv"><span>Keep Bond</span><b class="num">$8,500</b></div>
+              <div class="kv"><span>Switch</span><b class="num">$0</b></div>
+              <div class="kv"><span>2Y Projected Value</span><b class="num">$9,918</b></div>
+              <div class="kv"><span>Locked-In Loss Today</span><b class="num">$0</b></div>
+              <div class="kv"><span>Stress Drawdown</span><b class="num neg">▼ -17.1%</b></div>
+            </article>
+
+            <article class="bond-card">
+              <span class="rec-stamp" style="background:var(--slate);">Partial</span>
+              <h3><span>Custom Partial Sell</span><span class="num">30%</span></h3>
+              <div class="net-hero-kv">
+                <span>Net vs Principal</span>
+                <b class="num neg">-0.5%</b>
+              </div>
+              <div class="kv"><span>Keep Bond</span><b class="num">$5,950</b></div>
+              <div class="kv"><span>Switch</span><b class="num">$2,550</b></div>
+              <div class="kv"><span>2Y Projected Value</span><b class="num">$9,946</b></div>
+              <div class="kv"><span>Locked-In Loss Today</span><b class="num">$450</b></div>
+              <div class="kv"><span>Stress Drawdown</span><b class="num neg">▼ -18.6%</b></div>
+            </article>
+
+            <article class="bond-card">
+              <span class="rec-stamp" style="background:var(--ink);">Full Exit</span>
+              <h3><span>100% Full Sale</span><span class="num">100%</span></h3>
+              <div class="net-hero-kv">
+                <span>Net vs Principal</span>
+                <b class="num pos">+0.1%</b>
+              </div>
+              <div class="kv"><span>Keep Bond</span><b class="num">$0</b></div>
+              <div class="kv"><span>Switch</span><b class="num">$8,500</b></div>
+              <div class="kv"><span>2Y Projected Value</span><b class="num">$10,010</b></div>
+              <div class="kv"><span>Locked-In Loss Today</span><b class="num">$1,500</b></div>
+              <div class="kv"><span>Stress Drawdown</span><b class="num pos">▼ -22.2%</b></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Charts Two-Up -->
+      <section class="editorial-section" aria-label="Charts">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>FOMC Official Dot Plot Path &amp; 60/40 Comparison</h2>
+            </div>
+            <p class="section-sub">Front-page rate trajectory vs. prior meeting and portfolio weight shift against a traditional 60/40 mix.</p>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="sheet-card">
+            <div class="chart-card-head">
+              <h3><span class="dot-marker"></span> FOMC Official Dot Plot Path</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-line-blue"></span> Dec 2026 Official</span>
+                <span class="legend-item"><span class="legend-line-slate"></span> Sep 2026 Prior</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 520 260" width="100%" height="260" role="img" aria-label="FOMC Official Dot Plot Path">
+              <g stroke="#D8DDE6" stroke-width="1">
+                <line x1="48" y1="30" x2="496" y2="30" />
+                <line x1="48" y1="80" x2="496" y2="80" />
+                <line x1="48" y1="130" x2="496" y2="130" />
+                <line x1="48" y1="180" x2="496" y2="180" />
+                <line x1="48" y1="220" x2="496" y2="220" stroke="#0B1220" stroke-width="1.5" />
+              </g>
+              <g font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#5B6B82" text-anchor="end">
+                <text x="40" y="34">5.0%</text>
+                <text x="40" y="84">4.5%</text>
+                <text x="40" y="134">4.0%</text>
+                <text x="40" y="184">3.5%</text>
+                <text x="40" y="224">3.0%</text>
+              </g>
+              <!-- Sep Prior Dashed: 3.625, 4.1, 3.875, 3.5, 3.2 -->
+              <polyline fill="none" stroke="#5B6B82" stroke-width="2.5" stroke-dasharray="6 5"
+                points="88,167.5 186,120 284,142.5 382,180 476,204" />
+              <g fill="#5B6B82">
+                <circle cx="88" cy="167.5" r="4" />
+                <circle cx="186" cy="120" r="4" />
+                <circle cx="284" cy="142.5" r="4" />
+                <circle cx="382" cy="180" r="4" />
+                <circle cx="476" cy="204" r="4" />
+              </g>
+              <!-- Dec Official Solid: 4.1, 4.6, 4.1, 3.6, 3.4 -->
+              <polyline fill="none" stroke="#1D3FBF" stroke-width="3"
+                points="88,120 186,70 284,120 382,170 476,188" />
+              <g fill="#FFFFFF" stroke="#1D3FBF" stroke-width="3">
+                <circle cx="88" cy="120" r="6" />
+                <circle cx="186" cy="70" r="6" />
+                <circle cx="284" cy="120" r="6" />
+                <circle cx="382" cy="170" r="6" />
+                <circle cx="476" cy="188" r="6" />
+              </g>
+              <g font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1D3FBF" text-anchor="middle">
+                <text x="88" y="106">4.10%</text>
+                <text x="186" y="56">4.60%</text>
+                <text x="284" y="106">4.10%</text>
+                <text x="382" y="156">3.60%</text>
+                <text x="476" y="174">3.40%</text>
+              </g>
+              <g font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0B1220" text-anchor="middle">
+                <text x="88" y="244">2026</text>
+                <text x="186" y="244">2027</text>
+                <text x="284" y="244">2028</text>
+                <text x="382" y="244">2029</text>
+                <text x="476" y="244">Longer Run</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="sheet-card">
+            <div class="chart-card-head">
+              <h3><span class="dot-marker"></span> Traditional 60/40 vs DotWay USD Allocation</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-swatch-slate"></span> 60/40</span>
+                <span class="legend-item"><span class="legend-swatch-blue"></span> DotWay</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 520 260" width="100%" height="260" role="img" aria-label="Traditional 60/40 vs DotWay USD Allocation">
+              <g font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#0B1220">
+                <!-- T-Bills: 0% vs 34% -->
+                <text x="0" y="26">US T-Bills</text>
+                <rect x="130" y="12" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="24" width="238" height="12" fill="#1D3FBF" rx="2" />
+                <text x="376" y="34" fill="#1D3FBF" font-weight="800">34%</text>
+
+                <!-- Value: 30% vs 28% -->
+                <text x="0" y="68">US Value Stocks</text>
+                <rect x="130" y="54" width="210" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="66" width="196" height="12" fill="#1D3FBF" rx="2" />
+                <text x="348" y="62" fill="#5B6B82" font-size="11">30%</text>
+                <text x="334" y="76" fill="#1D3FBF" font-weight="800">28%</text>
+
+                <!-- Gold/TIPS: 0% vs 18% -->
+                <text x="0" y="110">Gold / TIPS</text>
+                <rect x="130" y="96" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="108" width="126" height="12" fill="#1D3FBF" rx="2" />
+                <text x="264" y="118" fill="#1D3FBF" font-weight="800">18%</text>
+
+                <!-- Growth: 30% vs 11% -->
+                <text x="0" y="152">US Growth</text>
+                <rect x="130" y="138" width="210" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="150" width="77" height="12" fill="#1D3FBF" rx="2" />
+                <text x="348" y="146" fill="#5B6B82" font-size="11">30%</text>
+                <text x="215" y="160" fill="#1D3FBF" font-weight="800">11%</text>
+
+                <!-- Floating Rate: 0% vs 6% -->
+                <text x="0" y="194">Floating Credit</text>
+                <rect x="130" y="180" width="2" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="192" width="42" height="12" fill="#1D3FBF" rx="2" />
+                <text x="180" y="202" fill="#1D3FBF" font-weight="800">6%</text>
+
+                <!-- Long Treasuries: 40% vs 3% -->
+                <text x="0" y="236">Long Treasuries</text>
+                <rect x="130" y="222" width="280" height="10" fill="#5B6B82" rx="2" />
+                <rect x="130" y="234" width="21" height="12" fill="#D92D20" rx="2" />
+                <text x="418" y="230" fill="#5B6B82" font-size="11">40%</text>
+                <text x="159" y="244" fill="#D92D20" font-weight="800">3%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FAQ & What flips the verdict? -->
+      <section class="editorial-section" aria-label="Frequently Asked Questions">
+        <div class="section-head">
+          <div>
+            <div class="section-title-wrap">
+              <span class="dot-marker"></span>
+              <h2>Frequently Asked Questions</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="closing-grid">
+          <div>
+            <details class="faq">
+              <summary>Why replace the traditional 60/40 portfolio during a rate-hiking cycle?</summary>
+              <p>When the Fed Dot Plot points to further hikes, long-term bonds lose value as yields rise, so the bond leg of a 60/40 stops cushioning equity risk and instead adds duration losses. DotWay shifts new money toward T-Bills that currently yield around 4–5%, value and dividend stocks whose earnings are less rate-sensitive, and inflation hedges, then rebuilds duration only when the Dot Plot turns to cuts.</p>
+            </details>
+            <details class="faq">
+              <summary>Should I sell underwater TLT/IEF bonds now and switch to US value stocks (SCHD) or SGOV?</summary>
+              <p>It depends on how deep the loss is and where yields go next. If 2-year-ahead yields stay 50bp or more higher, selling 55–70% and switching avoids further duration losses. If cuts are coming, TLT rebounds sharply and holding often wins, while IEF/AGG can still benefit from a partial 25–40% switch. Run both paths in the simulator above — it shows the 2-year value, today's locked-in loss, and a stress drawdown side by side.</p>
+            </details>
+            <details class="faq">
+              <summary>How does the Fed FOMC Dot Plot determine DotWay's ETF weights?</summary>
+              <p>DotWay converts the 2027 and 2028 year-end Dot Plot medians into a hike-pressure index. Higher expected rates cut the long-bond weight, raise T-Bill cash, and tilt equities toward value; expected cuts restore duration. The current official path (2027: 4.625%, 2028: 4.125%) produces Cash 34% · Equities 39% · Hedges/Bonds 27%.</p>
+            </details>
+            <details class="faq">
+              <summary>When is the right macro trigger to rebuild long-duration Treasury (TLT/IEF) exposure?</summary>
+              <p>Rebuild when the Dot Plot median for the following year falls below the current fed funds mid — the first expected cut — and inflation (core PCE) is trending toward target. In DotWay's model that is when the long-bond weight automatically climbs back toward its 42% cap and the recommended TLT sell percentage drops to 0%.</p>
+            </details>
+          </div>
+
+          <aside class="flips-card" aria-label="What flips the verdict?">
+            <h3><span class="dot-marker" style="background:var(--red)"></span> What flips the verdict?</h3>
+            <div class="flip-row"><span class="flip-arrow-up">▲</span> A Dot Plot median revised below the current fed funds rate — duration becomes the trade again.</div>
+            <div class="flip-row"><span class="flip-arrow-down">▼</span> 10Y/20Y Treasury yields falling 50bp+ from their highs — rebuild TLT/IEF exposure.</div>
+            <div class="flip-row"><span class="flip-arrow-up">▲</span> Core PCE trending to 2% with rising jobless claims — the Fed pivots, and cash weights shrink fast.</div>
+          </aside>
+        </div>
+
+        <p class="footer-note">
+          Sources: Federal Reserve FOMC Summary of Economic Projections, U.S. Treasury daily yields, FRED (Federal Reserve Economic Data).<br />
+          Informational &amp; Educational Only — Not Financial Advice. DotWay shows scenario math based on public macro data; it is not a recommendation to buy or sell any security. Past performance and modeled projections do not guarantee future results.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const ticker = document.getElementById('market-ticker');
+      const tickerDetail = document.getElementById('ticker-detail');
+      const tickerToggleText = document.getElementById('ticker-toggle-text');
+      if (ticker) {
+        ticker.addEventListener('click', function () {
+          const open = tickerDetail.classList.toggle('open');
+          ticker.setAttribute('aria-expanded', String(open));
+          tickerToggleText.textContent = open ? 'Tap to collapse' : 'Tap to expand';
+        });
+      }
+
+      const slidersBtn = document.getElementById('sliders-toggle-btn');
+      const slidersDrawer = document.getElementById('sliders-drawer');
+      if (slidersBtn && slidersDrawer) {
+        slidersBtn.addEventListener('click', function () {
+          const open = slidersDrawer.classList.toggle('open');
+          slidersBtn.setAttribute('aria-expanded', String(open));
+          slidersBtn.textContent = open ? 'Sliders ▴' : 'Sliders ▾';
+        });
+      }
+
+      const budgetInput = document.getElementById('dw-budget');
+      const presetBtns = document.querySelectorAll('.preset-budget');
+      function updateBudget(val) {
+        const num = Math.max(0, Number(val) || 0);
+        document.querySelectorAll('#buy-plan-rows tr').forEach(function (row) {
+          const w = Number(row.querySelector('.weight-cell').dataset.w || 0);
+          row.querySelector('.amt-cell').textContent = '$' + Math.round(num * w).toLocaleString('en-US');
+        });
+      }
+      if (budgetInput) {
+        budgetInput.addEventListener('input', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          updateBudget(budgetInput.value);
+        });
+      }
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          budgetInput.value = btn.dataset.val;
+          updateBudget(btn.dataset.val);
+        });
+      });
+
+      const sellSlider = document.getElementById('dw-sell');
+      const sellOut = document.getElementById('dw-sell-out');
+      if (sellSlider && sellOut) {
+        sellSlider.addEventListener('input', function () {
+          sellOut.textContent = sellSlider.value + '%';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
