@@ -119,7 +119,7 @@ export function FloatingRateDock(props: Props) {
           <span className="num" style={{ fontWeight: 700, fontSize: 13 }}>{props.summaryLine}</span>
           <span style={{ flex: 1 }} />
           <button type="button" className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
-            {dict.dock.details} {state.dockExpanded ? '▴' : '▾'}
+            {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </div>
       </div>
@@ -127,7 +127,7 @@ export function FloatingRateDock(props: Props) {
       <div className="mobile-dock-pill">
         {toggle}
         <button type="button" className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
-          {dict.dock.details} {state.dockExpanded ? '▴' : '▾'}
+          {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
 

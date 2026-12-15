@@ -6,6 +6,7 @@
   --gold: #A16207; --tint-blue: #EDF1FD; --paper: #F6F7F9; --cash: #64748B;
   --gain: #067647; --loss: #D92D20; --warn: #D92D20;
   --brand: #1D3FBF; --brand-hover: #1633A0; --brand-soft: #A9BCFF;
+  --icon-size: 18px; --icon-logo-size: 28px;
   --radius: 12px; --shadow: 0 8px 30px rgba(11, 18, 32, 0.08);
   --font-display: "Newsreader", "Noto Serif KR", Georgia, "Times New Roman", serif;
   color-scheme: light;
@@ -31,22 +32,25 @@ a { color: var(--brand); }
 .dw-header .spacer { flex: 1; min-width: 0; }
 .dw-brand-dual { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; min-width: 0; }
 .dw-brand-dual, .dw-brand-dual a, .dw-brand-dual img { user-select: none; -webkit-user-drag: none; }
-.dw-hub-link { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 0; border-radius: 8px; padding: 4px; border: 1px solid var(--border); background: var(--surface-low); }
+.dw-hub-link { display: inline-flex; align-items: center; flex-shrink: 0; line-height: 0; border-radius: 6px; }
 .dw-service-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; line-height: 1; color: inherit; text-decoration: none; border-radius: 6px; }
-.dw-hub-logo { width: 24px; height: 24px; border-radius: 4px; opacity: 0.85; transition: opacity 0.18s ease; display: block; }
-.dw-service-logo { width: 32px; height: 32px; display: block; flex-shrink: 0; }
+.dw-hub-logo { width: var(--icon-logo-size); height: var(--icon-logo-size); border-radius: 6px; opacity: 0.72; transition: opacity 0.18s ease; display: block; }
+.dw-service-logo { width: var(--icon-logo-size); height: var(--icon-logo-size); display: block; flex-shrink: 0; }
+.glyph-icon { display: inline-block; width: var(--icon-size); text-align: center; font-size: var(--icon-size); line-height: 1; vertical-align: -3px; }
+svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .dw-hub-link:hover .dw-hub-logo, .dw-hub-link:focus-visible .dw-hub-logo { opacity: 1; }
 .dw-dual-separator { width: 1px; height: 18px; background: currentColor; opacity: 0.2; flex-shrink: 0; }
 .dw-logo { font-weight: 800; font-size: 18px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; flex-shrink: 0; }
 .dw-logo span { color: var(--brand); }
 .dw-hub-corner { position: fixed; right: 12px; bottom: 12px; z-index: 40; width: 28px; height: 28px; display: inline-flex; align-items: center; line-height: 0; border-radius: 6px; opacity: 0.78; transition: opacity 0.18s ease; }
-.dw-hub-corner img { width: 28px; height: 28px; border-radius: 6px; display: block; }
+.dw-hub-corner img { width: var(--icon-logo-size); height: var(--icon-logo-size); border-radius: 6px; display: block; }
 .dw-hub-corner:hover, .dw-hub-corner:focus-visible { opacity: 1; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--muted); background: var(--card); }
 .btn { border: 1.5px solid var(--border-strong); background: var(--card); color: var(--text); border-radius: 8px; padding: 8px 12px; min-height: 40px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .dw-header .chip { white-space: nowrap; }
 .btn:hover { border-color: var(--border-strong); }
 .theme-toggle-btn { padding: 0; width: 40px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.theme-toggle-btn svg { width: var(--icon-size); height: var(--icon-size); display: block; }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
 .btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
 .btn.active { background: var(--text); border-color: var(--text); color: var(--card); }
@@ -136,7 +140,7 @@ input[type="number"], input[type="text"] { border: 1.5px solid var(--border-stro
 details.faq { border: 1.5px solid var(--border-strong); border-radius: 10px; padding: 14px 18px; margin: 0 0 10px; background: var(--card); }
 details.faq summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; }
 details.faq summary::-webkit-details-marker { display: none; }
-details.faq summary::after { content: "⌄"; flex-shrink: 0; color: var(--faint); font-weight: 400; line-height: 1; transition: transform 0.18s ease; }
+details.faq summary::after { content: ""; flex-shrink: 0; width: var(--icon-size); height: var(--icon-size); background-color: var(--faint); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; transition: transform 0.18s ease; }
 details.faq[open] summary::after { transform: rotate(180deg); }
 details.faq p { color: var(--muted); line-height: 1.65; }
 .closing-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: start; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 28px; }
@@ -190,8 +194,7 @@ details.faq p { color: var(--muted); line-height: 1.65; }
 /* Brand lockup Compact below 640px; the header layout breakpoint above (640px) is unchanged. */
 @media (max-width: 639px) {
   .dw-brand-dual { gap: 8px; }
-  .dw-service-logo { width: 28px; height: 28px; }
-  .dw-hub-logo { width: 22px; height: 22px; }
+  :root { --icon-logo-size: 24px; }
   .dw-dual-separator { height: 16px; }
   .dw-logo { font-size: 16px; }
 }

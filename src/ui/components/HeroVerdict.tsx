@@ -42,7 +42,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
         >
           <span className="chip">{dict.hero.tickerLabel}</span>{' '}
           <strong>{brief.headline}</strong>{' '}
-          <span className="neu">{expanded ? `${dict.hero.collapse} ▴` : `${dict.hero.expand} ▾`}</span>
+          <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand} <svg className="glyph-icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
           {expanded ? (
             <div className="ticker-detail">
               <div>{brief.marketMove}</div>
@@ -99,7 +99,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
           <div className="macro-cell"><div className="label">{dict.macroStrip.sp500}</div><div className="stat-value num">{macro.sp500}</div></div>
           <div className="macro-cell">
             <div className="label">{dict.macroStrip.vix}</div>
-            <div className={macro.vixCaution ? 'stat-value num vix-caution' : 'stat-value num'}>{macro.vix} {macro.vixCaution ? '▲' : ''}</div>
+            <div className={macro.vixCaution ? 'stat-value num vix-caution' : 'stat-value num'}>{macro.vix} {macro.vixCaution ? <span className="glyph-icon" aria-hidden="true">▲</span> : ''}</div>
           </div>
         </div>
       </section>
