@@ -3,7 +3,7 @@
 > **2026-12-15 기준 적용 완료:** GitHub repo `yunyun-page/dot-way` 생성·push,
 > Cloudflare Pages 프로젝트 `dot-way` 생성, 커스텀 도메인 `dotway.yunyun.page` active,
 > DNS CNAME(Proxied) 등록, GitHub Actions 배포 1회 성공 확인.
-> (기존 Pages 프로젝트 `dotway`는 롤백용으로 보존 중 — 삭제는 별도 승인 후)
+> (기존 Pages 프로젝트 `dotway`는 마이그레이션 검증 후 삭제 완료 — 2026-12-15)
 > `CLOUDFLARE_API_TOKEN`(토큰명 `dotway-github-actions`, Pages Read/Write 스코프)·
 > `CLOUDFLARE_ACCOUNT_ID` Secret 등록 완료.
 > **남은 항목은 아래 2개 키(FRED/Gemini)뿐**입니다. 키는 GitHub Actions
