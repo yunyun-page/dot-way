@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-17T04:49:28Z",
-  "updatedAt": "2026-12-17T04:49:28.281Z",
+  "briefId": "2026-12-17T12:28:41Z",
+  "updatedAt": "2026-12-17T12:28:41.177Z",
   "locales": {
     "en": {
-      "headline": "Fed Projects Higher Rates as Dot Plot Rises with 10Y Yield at 4.84%",
-      "marketMove": "The 10-year Treasury yield sits at 4.84% and the S&P 500 stands at 6974.08 with the VIX elevated at 25.4.",
-      "verdictImpact": "Upward revisions to the dot plot with 2027 projecting 4.6% reflect persistent inflation pressures with 2026 PCE at 3.7%.",
-      "watchToday": "Monitor Treasury yields across the curve and volatility shifts as the Fed funds target holds at 4.00% to 4.25%."
+      "headline": "Yields 4.84% (10Y) · Fed funds 4.13% — DotWay verdict unchanged",
+      "marketMove": "2Y 4.67% · 10Y 4.84% · 20Y 5.27% · S&P 500 6974.1 · VIX 25.4.",
+      "verdictImpact": "Official Dot Plot path still drives the allocation; no manual override detected.",
+      "watchToday": "Watch Fed speakers and upcoming US inflation data for any Dot Plot revision."
     },
     "ko": {
-      "headline": "점도표 상향과 10년물 금리 4.84% 기록",
-      "marketMove": "10년물 국채금리가 4.84%를 나타내고 S&P 500은 6974.08, VIX는 25.4를 기록했습니다.",
-      "verdictImpact": "2027년 점도표 전망이 4.6%로 상향된 가운데 2026년 PCE 전망은 3.7%로 제시되었습니다.",
-      "watchToday": "기준금리 4.00~4.25% 범위 속 국채 수익률 곡선과 변동성 지표의 추이를 주시해야 합니다."
+      "headline": "10년물 4.84% · 기준금리 4.13% — DotWay 판정 유지",
+      "marketMove": "2년물 4.67% · 10년물 4.84% · 20년물 5.27% · S&P 500 6974.1 · VIX 25.4.",
+      "verdictImpact": "공식 점도표 경로가 배분을 계속 결정하며 수동 개입은 없습니다.",
+      "watchToday": "연준 인사 발언과 미국 인플레이션 지표에서 점도표 수정 신호를 확인하세요."
     }
   },
-  "modelUsed": "gemini:3.8-flash"
+  "modelUsed": "rule_fallback"
 }
