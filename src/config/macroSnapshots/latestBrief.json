@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-16T23:47:11Z",
-  "updatedAt": "2026-12-16T23:47:11.968Z",
+  "briefId": "2026-12-17T04:49:28Z",
+  "updatedAt": "2026-12-17T04:49:28.281Z",
   "locales": {
     "en": {
-      "headline": "Fed Dot Plot Rises to 4.6% for 2027 as 10Y Yield Reaches 4.84%",
-      "marketMove": "S&P 500 stands at 6893.46 with VIX at 25.4 while 10-year Treasury yield sits at 4.84%.",
-      "verdictImpact": "Updated 2027 dot plot of 4.6% reflects an upward shift from the previous 4.1% projection.",
-      "watchToday": "Watch 2-year Treasury yields at 4.67% alongside 2026 GDP growth projections of 2.9%."
+      "headline": "Fed Projects Higher Rates as Dot Plot Rises with 10Y Yield at 4.84%",
+      "marketMove": "The 10-year Treasury yield sits at 4.84% and the S&P 500 stands at 6974.08 with the VIX elevated at 25.4.",
+      "verdictImpact": "Upward revisions to the dot plot with 2027 projecting 4.6% reflect persistent inflation pressures with 2026 PCE at 3.7%.",
+      "watchToday": "Monitor Treasury yields across the curve and volatility shifts as the Fed funds target holds at 4.00% to 4.25%."
     },
     "ko": {
-      "headline": "2027년 점도표 4.6% 상향…10년물 금리 4.84%",
-      "marketMove": "S&P 500 지수는 6893.46, VIX는 25.4를 기록했으며 10년물 국채 금리는 4.84%를 나타냈습니다.",
-      "verdictImpact": "2027년 점도표가 기존 4.1%에서 4.6%로 상승하며 정책 금리 전망이 상향 조정되었습니다.",
-      "watchToday": "4.67%를 기록 중인 2년물 국채 금리와 2026년 GDP 성장률 전망치 2.9%를 주시합니다."
+      "headline": "점도표 상향과 10년물 금리 4.84% 기록",
+      "marketMove": "10년물 국채금리가 4.84%를 나타내고 S&P 500은 6974.08, VIX는 25.4를 기록했습니다.",
+      "verdictImpact": "2027년 점도표 전망이 4.6%로 상향된 가운데 2026년 PCE 전망은 3.7%로 제시되었습니다.",
+      "watchToday": "기준금리 4.00~4.25% 범위 속 국채 수익률 곡선과 변동성 지표의 추이를 주시해야 합니다."
     }
   },
-  "modelUsed": "gemini:3.6-flash"
+  "modelUsed": "gemini:3.8-flash"
 }

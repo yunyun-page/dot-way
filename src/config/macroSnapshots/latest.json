@@ -1,5 +1,5 @@
 {
-  "asOfDate": "2026-12-16",
+  "asOfDate": "2026-12-17",
   "fedFunds": {
     "lower": 4,
     "upper": 4.25,
@@ -25,7 +25,7 @@
     "y20": 5.27
   },
   "marketIndices": {
-    "sp500": 6893.46,
+    "sp500": 6974.08,
     "vix": 25.4
   },
   "macro": {
