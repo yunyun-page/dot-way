@@ -1,18 +1,18 @@
 {
-  "briefId": "2026-12-18T04:08:23Z",
-  "updatedAt": "2026-12-18T04:08:23.006Z",
+  "briefId": "2026-12-18T12:03:33Z",
+  "updatedAt": "2026-12-18T12:03:33.846Z",
   "locales": {
     "en": {
-      "headline": "Fed Rate at 4.125% Amid Shift in 2026 Dot Plot",
-      "marketMove": "S&P 500 stands at 6,974.08 and VIX reads 23.77 as of Dec 18, 2026.",
-      "verdictImpact": "Revised dot plot projections elevate the rate outlook, increasing Treasury yields across the curve.",
-      "watchToday": "Monitor 2-year and 10-year Treasury yields alongside evolving PCE inflation forecasts."
+      "headline": "Fed Holds Rates at 4.00%-4.25% Amid Rising 2026 Projections",
+      "marketMove": "S&P 500 closed at 6,974.08 while the Vix stood at 23.77 and the 10-year Treasury yield reached 4.90%.",
+      "verdictImpact": "Elevated dot plot projections for 2026 and 2027 point to a higher-for-longer rate environment affecting asset pricing.",
+      "watchToday": "Monitor 2-year yields at 4.71% and 20-year yields at 5.33% alongside upcoming PCE inflation updates."
     },
     "ko": {
-      "headline": "연준 금리 4.125%와 2026년 점도표 변화",
-      "marketMove": "2026년 12월 18일 기준 S&P 500은 6,974.08, VIX는 23.77을 기록했습니다.",
-      "verdictImpact": "상향 조정된 점도표 전망이 금리 전망을 높이며 국채 금리 전반에 영향을 미치고 있습니다.",
-      "watchToday": "2년물 및 10년물 국채 수익률과 PCE 인플레이션 전망치를 주시하세요."
+      "headline": "연준, 기준금리 4.00~4.25% 동결 및 점도표 상향 조정",
+      "marketMove": "S&P 500은 6,974.08, Vix는 23.77을 기록했으며 10년물 국채 금리는 4.90%를 나타냈습니다.",
+      "verdictImpact": "상향된 2026년 및 2027년 금리 전망은 장기 고금리 기조가 자산 가격에 지속적인 영향을 미침을 시사합니다.",
+      "watchToday": "2년물 금리(4.71%)와 20년물 금리(5.33%)의 움직임 및 향후 물가 지표를 주시하시기 바랍니다."
     }
   },
   "modelUsed": "gemini:3.5-flash-lite"
