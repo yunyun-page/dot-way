@@ -15,6 +15,16 @@ export interface ScenarioState {
   switchDest: DestKey;
 }
 
+export interface OfficialDotRates {
+  y2027: number;
+  y2028: number;
+}
+
+export const FALLBACK_OFFICIAL_DOT: OfficialDotRates = {
+  y2027: STATE_DEFAULTS.custom2027,
+  y2028: STATE_DEFAULTS.custom2028,
+};
+
 export { STATE_DEFAULTS };
 export type { BondKey, DestKey };
 
@@ -58,14 +68,21 @@ export function clampScenarioNumber(field: NumericScenarioField, value: number):
   return clamp(value, range.min, range.max);
 }
 
-export function serializeScenario(state: ScenarioState): string {
+export function serializeScenario(
+  state: ScenarioState,
+  officialDot: OfficialDotRates = FALLBACK_OFFICIAL_DOT,
+): string {
   const params = new URLSearchParams();
   const set = (key: string, value: string | number, fallback: string | number) => {
     if (String(value) !== String(fallback)) params.set(key, String(value));
   };
   if (state.rateMode !== STATE_DEFAULTS.rateMode) params.set('mode', state.rateMode);
-  set('r27', state.custom2027, STATE_DEFAULTS.custom2027);
-  set('r28', state.custom2028, STATE_DEFAULTS.custom2028);
+  // Only custom mode carries rate overrides: emitting cached custom rates from
+  // dotplot mode would make parseScenario() flip the page back to custom on reload.
+  if (state.rateMode === 'custom') {
+    set('r27', state.custom2027, officialDot.y2027);
+    set('r28', state.custom2028, officialDot.y2028);
+  }
   set('dy', state.bondYieldDelta2YBp, STATE_DEFAULTS.bondYieldDelta2YBp);
   set('shock', state.bondShockBp, STATE_DEFAULTS.bondShockBp);
   set('budget', state.investBudgetUsd, STATE_DEFAULTS.investBudgetUsd);

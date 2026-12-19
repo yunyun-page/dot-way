@@ -41,4 +41,16 @@ describe('TC-07 mode toggle state machine', () => {
     state = transitionState(state, { type: 'APPLY_RECOMMENDED', recommendedPct: 40 });
     expect(state.customSellPct).toBe(40);
   });
+
+  it('initializes custom sliders from the live snapshot dot path, not stale constants', () => {
+    const official = { y2027: latest.dotPlot.y2027, y2028: latest.dotPlot.y2028 };
+    let state = createInitialState('en', SNAPSHOT_MID, {}, official);
+    expect(state.custom2027).toBe(official.y2027);
+    expect(state.custom2028).toBe(official.y2028);
+    expect(state.official2027).toBe(official.y2027);
+    state = transitionState(state, { type: 'SET_MODE', mode: 'custom' });
+    expect(state.rateMode).toBe('custom');
+    expect(state.custom2027).toBe(latest.dotPlot.y2027);
+    expect(state.custom2028).toBe(latest.dotPlot.y2028);
+  });
 });

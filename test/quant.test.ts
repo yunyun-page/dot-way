@@ -19,12 +19,23 @@ const base = {
   r2027: 4.625,
   r2028: 4.125,
   currentFedMid: SNAPSHOT_MID,
+  baselineDot2027: 4.625,
 };
 
 describe('TC-01 default allocation matches official dot plot calibration', () => {
   it('calcAllocation(4.625, 4.125, mid=3.875) === [38,27,22,7,6,0]', () => {
     const r = calcAllocation(4.625, 4.125, CALIBRATION_MID);
     expect([r.shortCash, r.valueEquity, r.inflationHedge, r.growthEquity, r.floatingBond, r.longBonds]).toEqual([38, 27, 22, 7, 6, 0]);
+  });
+});
+
+describe('live snapshot official dot path calibration', () => {
+  it('calcAllocation(4.6, 4.1, mid=4.125) gives 34/39/27 summary', () => {
+    const r = calcAllocation(4.6, 4.1, 4.125);
+    const equities = r.valueEquity + r.growthEquity;
+    expect(r.shortCash).toBe(34);
+    expect(equities).toBe(39);
+    expect(100 - r.shortCash - equities).toBe(27);
   });
 });
 

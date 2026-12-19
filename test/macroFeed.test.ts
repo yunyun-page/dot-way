@@ -96,4 +96,64 @@ describe('TC-10 FRED parser skips holiday "." values', () => {
     const snap = buildSnapshotFromValues({ fedFundsUpper: 4.25 }, fallback, '2026-12-10');
     expect(snap.sourceStatus).toBe('fallback_cached');
   });
+
+  it('updates SEP macro forecasts and longer-run dot from FRED annual series', () => {
+    const snap = buildSnapshotFromValues(
+      {
+        fedFundsUpper: 4.25,
+        fedFundsLower: 4.0,
+        dotPlotByYear: { 2026: 4.1, 2027: 4.6, 2028: 4.1, 2029: 3.6 },
+        fedFundsLongerRun: 3.5,
+        macroByYear: {
+          pce: { 2026: 3.9, 2027: 2.5 },
+          corePce: { 2026: 3.4, 2027: 2.8 },
+          gdp: { 2026: 3.0, 2027: 2.6 },
+        },
+      },
+      fallback,
+      '2026-12-19',
+    );
+    expect(snap.sourceStatus).toBe('live');
+    expect(snap.dotPlot.longerRun).toBe(3.5);
+    expect(snap.macro).toEqual({
+      pce2026: 3.9,
+      corePce2026: 3.4,
+      pce2027: 2.5,
+      corePce2027: 2.8,
+      gdp2026: 3.0,
+      gdp2027: 2.6,
+    });
+  });
+
+  it('keeps fresh fields when one FRED series fails (partial live snapshot)', () => {
+    const snap = buildSnapshotFromValues({ treasury10Y: 5.05, sp500: 7300 }, fallback, '2026-12-19');
+    expect(snap.sourceStatus).toBe('live');
+    expect(snap.asOfDate).toBe('2026-12-19');
+    expect(snap.treasuryYields.y10).toBe(5.05);
+    expect(snap.marketIndices.sp500).toBe(7300);
+    expect(snap.fedFunds).toEqual(fallback.fedFunds);
+    expect(snap.treasuryYields.y2).toBe(fallback.treasuryYields.y2);
+  });
+
+  it('fetchMacroSnapshot decodes annual SEP series by observation year', async () => {
+    const fetchFn = (async (url: string) => {
+      const id = new URL(url).searchParams.get('series_id') ?? '';
+      const obs: Record<string, Array<{ date?: string; value?: string }>> = {
+        DFEDTARU: [{ value: '4.25' }],
+        DFEDTARL: [{ value: '4.0' }],
+        FEDTARMD: [{ date: '2029-01-01', value: '3.6' }, { date: '2027-01-01', value: '4.6' }],
+        FEDTARMDLR: [{ date: '2026-12-09', value: '3.4' }],
+        PCECTPIMD: [{ date: '2027-01-01', value: '2.4' }, { date: '2026-01-01', value: '3.7' }],
+        JCXFEMD: [{ date: '2027-01-01', value: '2.7' }, { date: '2026-01-01', value: '3.3' }],
+        GDPC1MD: [{ date: '2027-01-01', value: '2.5' }, { date: '2026-01-01', value: '2.9' }],
+      };
+      return { ok: true, status: 200, json: async () => ({ observations: obs[id] ?? [] }) };
+    }) as unknown as typeof fetch;
+    const snap = await fetchMacroSnapshot({ apiKey: 'test', fallback, fetchFn, asOfDate: '2026-12-19' });
+    expect(snap.sourceStatus).toBe('live');
+    expect(snap.dotPlot.longerRun).toBe(3.4);
+    expect(snap.macro.pce2026).toBe(3.7);
+    expect(snap.macro.corePce2027).toBe(2.7);
+    expect(snap.macro.gdp2027).toBe(2.5);
+  });
 });

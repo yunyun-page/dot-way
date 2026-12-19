@@ -92,7 +92,11 @@ function finiteInRange(value: number | null | undefined, min: number, max: numbe
 export const FRED_SERIES = {
   fedFundsUpper: 'DFEDTARU',
   fedFundsLower: 'DFEDTARL',
+  fedFundsLongerRun: 'FEDTARMDLR',
   dotMedian: 'FEDTARMD',
+  pceMedian: 'PCECTPIMD',
+  corePceMedian: 'JCXFEMD',
+  gdpMedian: 'GDPC1MD',
   treasury2Y: 'DGS2',
   treasury10Y: 'DGS10',
   treasury20Y: 'DGS20',
@@ -101,6 +105,7 @@ export const FRED_SERIES = {
 } as const;
 
 export type FredSeriesKey = keyof typeof FRED_SERIES;
+type AnnualProjectionKey = 'pceMedian' | 'corePceMedian' | 'gdpMedian';
 
 export interface FredObservation {
   date?: string;
@@ -120,8 +125,15 @@ export function parseFirstValidObservation(observations: FredObservation[]): num
 
 export type DotPlotYear = 2026 | 2027 | 2028 | 2029;
 
+export interface SepMacroProjections {
+  pce?: Partial<Record<DotPlotYear, number>>;
+  corePce?: Partial<Record<DotPlotYear, number>>;
+  gdp?: Partial<Record<DotPlotYear, number>>;
+}
+
 export type SnapshotValues = Partial<Record<FredSeriesKey, number | null>> & {
   dotPlotByYear?: Partial<Record<DotPlotYear, number>>;
+  macroByYear?: SepMacroProjections;
 };
 
 /**
@@ -130,7 +142,7 @@ export type SnapshotValues = Partial<Record<FredSeriesKey, number | null>> & {
  * first row is the LAST projection year (2029), so values must be mapped
  * by year — never take the first valid observation as a single year.
  */
-export function parseDotPlotByYear(observations: FredObservation[]): Partial<Record<DotPlotYear, number>> {
+export function parseProjectionByYear(observations: FredObservation[]): Partial<Record<DotPlotYear, number>> {
   const out: Partial<Record<DotPlotYear, number>> = {};
   for (const obs of observations) {
     if (!obs.date) continue;
@@ -140,10 +152,13 @@ export function parseDotPlotByYear(observations: FredObservation[]): Partial<Rec
     const raw = String(obs.value).trim();
     if (raw === '.') continue;
     const num = Number(raw);
-    if (Number.isFinite(num) && num > 0 && num <= 12) out[year as DotPlotYear] = num;
+    if (Number.isFinite(num) && num >= -20 && num <= 30) out[year as DotPlotYear] = num;
   }
   return out;
 }
+
+/** Backwards-compatible alias used by dot-plot callers/tests. */
+export const parseDotPlotByYear = parseProjectionByYear;
 
 export function buildSnapshotFromValues(
   values: SnapshotValues,
@@ -152,36 +167,55 @@ export function buildSnapshotFromValues(
 ): MacroSnapshot {
   const upper = values.fedFundsUpper;
   const lower = values.fedFundsLower;
-  const hasFedFunds = upper != null && lower != null && Number.isFinite(upper) && Number.isFinite(lower);
+  const hasFedFunds =
+    finiteInRange(upper, 0, 20) && finiteInRange(lower, 0, 20) && (upper as number) >= (lower as number);
 
-  // Freshness honesty: cached data must keep the date it was actually fetched,
-  // otherwise the header chip claims staleness-cached numbers are today's.
+  // Start from fallback copies and apply every fresh field independently:
+  // one failed FRED series must not discard other freshly fetched series.
   const next: MacroSnapshot = {
     ...fallback,
-    asOfDate: hasFedFunds ? asOfDate : fallback.asOfDate,
-    fedFunds: fallback.fedFunds,
+    asOfDate: fallback.asOfDate,
+    fedFunds: { ...fallback.fedFunds },
     dotPlot: { ...fallback.dotPlot },
     treasuryYields: { ...fallback.treasuryYields },
     marketIndices: { ...fallback.marketIndices },
     macro: { ...fallback.macro },
-    sourceStatus: hasFedFunds ? 'live' : 'fallback_cached',
+    sourceStatus: 'fallback_cached',
   };
+  let hasFresh = false;
 
-  if (!hasFedFunds) return next;
-
-  next.fedFunds = { lower: lower as number, upper: upper as number, mid: ((upper as number) + (lower as number)) / 2 };
+  if (hasFedFunds) {
+    next.fedFunds = { lower: lower as number, upper: upper as number, mid: ((upper as number) + (lower as number)) / 2 };
+    hasFresh = true;
+  }
   if (values.dotPlotByYear) {
     const byYear = values.dotPlotByYear;
-    if (finiteInRange(byYear[2026], 0, 15)) next.dotPlot.y2026 = byYear[2026] as number;
-    if (finiteInRange(byYear[2027], 0, 15)) next.dotPlot.y2027 = byYear[2027] as number;
-    if (finiteInRange(byYear[2028], 0, 15)) next.dotPlot.y2028 = byYear[2028] as number;
-    if (finiteInRange(byYear[2029], 0, 15)) next.dotPlot.y2029 = byYear[2029] as number;
+    if (finiteInRange(byYear[2026], 0, 15)) { next.dotPlot.y2026 = byYear[2026] as number; hasFresh = true; }
+    if (finiteInRange(byYear[2027], 0, 15)) { next.dotPlot.y2027 = byYear[2027] as number; hasFresh = true; }
+    if (finiteInRange(byYear[2028], 0, 15)) { next.dotPlot.y2028 = byYear[2028] as number; hasFresh = true; }
+    if (finiteInRange(byYear[2029], 0, 15)) { next.dotPlot.y2029 = byYear[2029] as number; hasFresh = true; }
   }
-  if (finiteInRange(values.treasury2Y, 0, 20)) next.treasuryYields.y2 = values.treasury2Y as number;
-  if (finiteInRange(values.treasury10Y, 0, 20)) next.treasuryYields.y10 = values.treasury10Y as number;
-  if (finiteInRange(values.treasury20Y, 0, 20)) next.treasuryYields.y20 = values.treasury20Y as number;
-  if (finiteInRange(values.sp500, 0, 50000)) next.marketIndices.sp500 = values.sp500 as number;
-  if (finiteInRange(values.vix, 0, 200)) next.marketIndices.vix = values.vix as number;
+  if (finiteInRange(values.fedFundsLongerRun, 0, 15)) {
+    next.dotPlot.longerRun = values.fedFundsLongerRun as number;
+    hasFresh = true;
+  }
+  const pce = values.macroByYear?.pce;
+  const corePce = values.macroByYear?.corePce;
+  const gdp = values.macroByYear?.gdp;
+  if (finiteInRange(pce?.[2026], -20, 30)) { next.macro.pce2026 = pce![2026] as number; hasFresh = true; }
+  if (finiteInRange(pce?.[2027], -20, 30)) { next.macro.pce2027 = pce![2027] as number; hasFresh = true; }
+  if (finiteInRange(corePce?.[2026], -20, 30)) { next.macro.corePce2026 = corePce![2026] as number; hasFresh = true; }
+  if (finiteInRange(corePce?.[2027], -20, 30)) { next.macro.corePce2027 = corePce![2027] as number; hasFresh = true; }
+  if (finiteInRange(gdp?.[2026], -20, 30)) { next.macro.gdp2026 = gdp![2026] as number; hasFresh = true; }
+  if (finiteInRange(gdp?.[2027], -20, 30)) { next.macro.gdp2027 = gdp![2027] as number; hasFresh = true; }
+  if (finiteInRange(values.treasury2Y, 0, 20)) { next.treasuryYields.y2 = values.treasury2Y as number; hasFresh = true; }
+  if (finiteInRange(values.treasury10Y, 0, 20)) { next.treasuryYields.y10 = values.treasury10Y as number; hasFresh = true; }
+  if (finiteInRange(values.treasury20Y, 0, 20)) { next.treasuryYields.y20 = values.treasury20Y as number; hasFresh = true; }
+  if (finiteInRange(values.sp500, 0, 50000)) { next.marketIndices.sp500 = values.sp500 as number; hasFresh = true; }
+  if (finiteInRange(values.vix, 0, 200)) { next.marketIndices.vix = values.vix as number; hasFresh = true; }
+
+  next.asOfDate = hasFresh ? asOfDate : fallback.asOfDate;
+  next.sourceStatus = hasFresh ? 'live' : 'fallback_cached';
   return next;
 }
 
@@ -243,17 +277,24 @@ export async function fetchMacroSnapshot(options: FetchMacroOptions): Promise<Ma
 
   try {
     const values: SnapshotValues = {};
+    const annualKeys = new Set<FredSeriesKey>(['dotMedian', 'pceMedian', 'corePceMedian', 'gdpMedian']);
     await Promise.all(
       entries.map(async ([key, seriesId]) => {
         try {
-          if (key === 'dotMedian') {
+          if (annualKeys.has(key)) {
             const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
-            values.dotPlotByYear = parseDotPlotByYear(observations);
+            const parsed = parseProjectionByYear(observations);
+            if (key === 'dotMedian') values.dotPlotByYear = parsed;
+            else {
+              const macroKey: AnnualProjectionKey = key as AnnualProjectionKey;
+              const field = macroKey === 'pceMedian' ? 'pce' : macroKey === 'corePceMedian' ? 'corePce' : 'gdp';
+              values.macroByYear = { ...values.macroByYear, [field]: parsed };
+            }
           } else {
             values[key] = await fetchSeriesValue(seriesId, apiKey, fetchFn, timeoutMs);
           }
         } catch {
-          if (key !== 'dotMedian') values[key] = null;
+          if (!annualKeys.has(key)) values[key] = null;
         }
       }),
     );

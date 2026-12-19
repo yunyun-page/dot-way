@@ -12,10 +12,12 @@ describe('sitemap.xml endpoint', () => {
 
     const xml = await res.text();
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-    // 6 routes × 2 locales
-    expect(xml.match(/<url>/g)).toHaveLength(12);
+    // 8 routes × 2 locales (home, fomc, 3 bonds, brief, privacy, terms)
+    expect(xml.match(/<url>/g)).toHaveLength(16);
     expect(xml).toContain('hreflang="x-default"');
-    expect(xml).toContain('https://dotway.yunyun.page/ko/bond/tlt');
+    expect(xml).toContain('https://dotway.yunyun.page/ko/bond/tlt/');
+    expect(xml).toContain('https://dotway.yunyun.page/privacy/');
+    expect(xml).not.toContain('/ko/ko/');
     expect(xml).toContain('<lastmod>');
   });
 
@@ -23,9 +25,9 @@ describe('sitemap.xml endpoint', () => {
     const xml = await (await GET()).text();
     const ym = latest.asOfDate.slice(0, 7);
     const briefDate = latestBrief.updatedAt.slice(0, 10);
-    expect(xml).toContain(`https://dotway.yunyun.page/fomc/${ym}`);
-    expect(xml).toContain(`https://dotway.yunyun.page/ko/fomc/${ym}`);
-    expect(xml).toContain(`https://dotway.yunyun.page/brief/${briefDate}`);
+    expect(xml).toContain(`https://dotway.yunyun.page/fomc/${ym}/`);
+    expect(xml).toContain(`https://dotway.yunyun.page/ko/fomc/${ym}/`);
+    expect(xml).toContain(`https://dotway.yunyun.page/brief/${briefDate}/`);
     expect(xml).toContain(`<lastmod>${briefDate}</lastmod>`);
   });
 });

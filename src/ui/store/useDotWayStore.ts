@@ -1,10 +1,12 @@
 import { syncBondSlidersForState } from '../../services/bondDecisionService';
 import {
+  FALLBACK_OFFICIAL_DOT,
   STATE_DEFAULTS,
   clampScenarioNumber,
   type BondKey,
   type DestKey,
   type NumericScenarioField,
+  type OfficialDotRates,
   type ScenarioState,
 } from '../../services/urlStateService';
 import type { Locale } from '../../i18n/types';
@@ -15,21 +17,27 @@ export interface AppState extends ScenarioState {
   dockExpanded: boolean;
   /** Live snapshot fedFunds.mid captured at app mount (single baseline source). */
   currentFedMid: number;
+  /** Live snapshot dotPlot 2027/2028 medians captured at mount. */
+  official2027: number;
+  official2028: number;
 }
 
 export function createInitialState(
   locale: Locale,
   currentFedMid: number,
   overrides: Partial<ScenarioState> = {},
+  officialDot: OfficialDotRates = FALLBACK_OFFICIAL_DOT,
 ): AppState {
   return {
     locale,
     currentFedMid,
+    official2027: officialDot.y2027,
+    official2028: officialDot.y2028,
     theme: 'light',
     dockExpanded: false,
     rateMode: STATE_DEFAULTS.rateMode,
-    custom2027: STATE_DEFAULTS.custom2027,
-    custom2028: STATE_DEFAULTS.custom2028,
+    custom2027: officialDot.y2027,
+    custom2028: officialDot.y2028,
     bondYieldDelta2YBp: STATE_DEFAULTS.bondYieldDelta2YBp,
     bondShockBp: STATE_DEFAULTS.bondShockBp,
     bondSliderManual: false,
@@ -62,8 +70,8 @@ function withSyncedBondSliders(
 ): AppState {
   const merged: AppState = { ...state, ...patch };
   if (merged.bondSliderManual) return merged;
-  const r2027 = merged.rateMode === 'dotplot' ? STATE_DEFAULTS.custom2027 : merged.custom2027;
-  const r2028 = merged.rateMode === 'dotplot' ? STATE_DEFAULTS.custom2028 : merged.custom2028;
+  const r2027 = merged.rateMode === 'dotplot' ? merged.official2027 : merged.custom2027;
+  const r2028 = merged.rateMode === 'dotplot' ? merged.official2028 : merged.custom2028;
   return { ...merged, ...syncBondSlidersForState(merged.rateMode, r2027, r2028, merged.currentFedMid) };
 }
 

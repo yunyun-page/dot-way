@@ -1,4 +1,4 @@
-import { QUANT_PARAMS, OFFICIAL_DOT_2027, type BondKey } from '../../config/quantParams';
+import { QUANT_PARAMS, type BondKey } from '../../config/quantParams';
 import { clamp } from './allocationFormulas';
 
 export function calcBondReturn(bondKey: BondKey, deltaYield: number, years: 1 | 2): number {
@@ -44,17 +44,17 @@ export interface EquityReturns {
   return2Y: number;
 }
 
-export function calcEquityReturns(r2027: number): EquityReturns {
+export function calcEquityReturns(r2027: number, baselineDot2027: number): EquityReturns {
   const d = QUANT_PARAMS.destinations;
   const annualReturn = clamp(
-    d.equityBaseReturn + d.equityRateSensitivity * ((r2027 - OFFICIAL_DOT_2027) / 100),
+    d.equityBaseReturn + d.equityRateSensitivity * ((r2027 - baselineDot2027) / 100),
     d.equityMinReturn,
     d.equityMaxReturn,
   );
   return { annualReturn, return2Y: (1 + annualReturn) * (1 + annualReturn) - 1 };
 }
 
-export function calcEquityShockReturn(r2027: number): number {
+export function calcEquityShockReturn(r2027: number, baselineDot2027: number): number {
   const d = QUANT_PARAMS.destinations;
-  return d.equityBaseStress - Math.max(0, (r2027 - OFFICIAL_DOT_2027) * d.equityStressRateWeight);
+  return d.equityBaseStress - Math.max(0, (r2027 - baselineDot2027) * d.equityStressRateWeight);
 }

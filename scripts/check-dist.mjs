@@ -58,6 +58,22 @@ const fomcYm = snapshotForDist.asOfDate.slice(0, 7);
 const briefDate = briefForDist.updatedAt.slice(0, 10);
 expectIncludes(`dist/fomc/${fomcYm}/index.html`, `FOMC Snapshot ${fomcYm}`, 'fomc archive own title');
 expectIncludes(`dist/brief/${briefDate}/index.html`, `Market Brief ${briefDate}`, 'brief archive own title');
+expectIncludes('dist/bond/tlt/index.html', 'TLT Hold vs Switch Calculator', 'TLT bond page unique title');
+expectIncludes('dist/bond/ief/index.html', 'IEF Hold vs Switch Calculator', 'IEF bond page unique title');
+expectIncludes('dist/bond/agg/index.html', 'AGG Hold vs Switch Calculator', 'AGG bond page unique title');
+expectIncludes('dist/index.html', 'href="/privacy/"', 'EN footer privacy link');
+expectIncludes('dist/index.html', 'href="/terms/"', 'EN footer terms link');
+expectIncludes('dist/ko/index.html', 'href="/ko/privacy/"', 'KO footer privacy link');
+expectIncludes('dist/ko/index.html', 'href="/ko/terms/"', 'KO footer terms link');
+for (const legal of ['dist/privacy/index.html', 'dist/terms/index.html', 'dist/ko/privacy/index.html', 'dist/ko/terms/index.html']) {
+  expectIncludes(legal, '<h1', 'legal page renders heading');
+}
+for (const koPage of [`dist/ko/index.html`, 'dist/ko/bond/tlt/index.html', `dist/ko/fomc/${fomcYm}/index.html`, `dist/ko/brief/${briefDate}/index.html`]) {
+  if (existsSync(koPage) && readFileSync(koPage, 'utf8').includes('/ko/ko/')) {
+    failures.push(`${koPage}: localized subpath duplicated (/ko/ko/)`);
+  }
+}
+expectIncludes('dist/ko/bond/tlt/index.html', 'href="https://dotway.yunyun.page/ko/bond/tlt/"', 'KO bond canonical trailing slash');
 expectIncludes('dist/404.html', 'name="robots" content="noindex, follow"', '404 noindex');
 expectIncludes('dist/404.html', '<title>404 — DotWay</title>', '404 own title');
 if (existsSync('dist/404.html') && readFileSync('dist/404.html', 'utf8').includes('FAQPage')) {
@@ -85,7 +101,8 @@ expectIncludes(`dist/brief/${briefDate}/index.html`, 'dw-hub-corner', 'brief arc
 
 // sitemap + robots
 expectIncludes('dist/sitemap.xml', 'hreflang="ko"', 'sitemap hreflang ko');
-expectIncludes('dist/sitemap.xml', 'https://dotway.yunyun.page/ko/bond/tlt', 'sitemap ko bond url');
+expectIncludes('dist/sitemap.xml', 'https://dotway.yunyun.page/ko/bond/tlt/', 'sitemap ko bond url');
+expectIncludes('dist/sitemap.xml', 'https://dotway.yunyun.page/ko/privacy/', 'sitemap ko legal url');
 expectIncludes('dist/robots.txt', 'Sitemap: https://dotway.yunyun.page/sitemap.xml', 'robots sitemap line');
 
 // bundled CSS/JS signals: tabular-nums + bottom-sheet + chart

@@ -1,10 +1,13 @@
-import type { TranslationDictionary } from '../../i18n/types';
+import { getLocalizedPath, t } from '../../i18n/index';
+import type { Locale, TranslationDictionary } from '../../i18n/types';
 
 interface Props {
   dict: TranslationDictionary;
+  locale: Locale;
+  faqParams: Record<string, string | number>;
 }
 
-export function SeoFaqSection({ dict }: Props) {
+export function SeoFaqSection({ dict, locale, faqParams }: Props) {
   const indices = [1, 2, 3, 4];
   const triggers = [
     { num: '01', text: dict.footer.trigger1 },
@@ -18,8 +21,8 @@ export function SeoFaqSection({ dict }: Props) {
           <h2 className="closing-title">{dict.faq.title}</h2>
           {indices.map((n) => (
             <details key={n} className="faq">
-              <summary>{dict.faq[`q${n}` as 'q1']}</summary>
-              <p>{dict.faq[`a${n}` as 'a1']}</p>
+              <summary>{t(locale, dict.faq[`q${n}` as 'q1'], faqParams)}</summary>
+              <p>{t(locale, dict.faq[`a${n}` as 'a1'], faqParams)}</p>
             </details>
           ))}
         </div>
@@ -41,6 +44,10 @@ export function SeoFaqSection({ dict }: Props) {
         {dict.footer.sources}
         <br />
         {dict.footer.disclaimer}
+        <br />
+        <a href={getLocalizedPath('/privacy', locale)}>{dict.footer.privacy}</a>
+        {' · '}
+        <a href={getLocalizedPath('/terms', locale)}>{dict.footer.terms}</a>
       </p>
     </section>
   );

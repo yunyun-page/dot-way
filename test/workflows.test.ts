@@ -27,11 +27,12 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(raw).toContain('secrets.CLOUDFLARE_ACCOUNT_ID');
   });
 
-  it('sync-6h-data.yml is scheduled every 6h and redeploys in-workflow after committing', () => {
+  it('sync-6h-data.yml is scheduled every 6h off-peak with a timeout and redeploys in-workflow after committing', () => {
     const raw = readFileSync('.github/workflows/sync-6h-data.yml', 'utf8');
     const wf = loadWorkflow('.github/workflows/sync-6h-data.yml');
     const schedules = wf.on?.schedule as Array<{ cron: string }>;
-    expect(schedules?.map((s) => s.cron)).toContain('0 */6 * * *');
+    expect(schedules?.map((s) => s.cron)).toContain('17 */6 * * *');
+    expect(wf.jobs.sync['timeout-minutes']).toBe(20);
     expect(raw).toContain('npm run sync');
     expect(raw).toContain('git push');
     expect(raw).toContain('wrangler pages deploy dist --project-name=dot-way');
@@ -49,14 +50,17 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(raw).toContain("object-src 'none'");
     expect(raw).toContain("frame-ancestors 'none'");
     expect(raw).toContain('X-Content-Type-Options: nosniff');
-    expect(raw).toContain('Strict-Transport-Security:');
+    expect(raw).toContain('max-age=15552000; includeSubDomains');
     expect(raw).toContain('/_astro/*');
     expect(raw).toContain('max-age=31536000, immutable');
-    // script/style need unsafe-inline for Astro's inline island loader + React style attrs;
-    // external origins must still be blocked.
-    expect(raw).not.toMatch(/script-src[^;]*https?:/);
+    // Narrow allow-list for the fonts + Cloudflare Web Analytics the site actually loads.
+    expect(raw).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com");
+    expect(raw).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
+    expect(raw).toContain("font-src 'self' data: https://fonts.gstatic.com");
+    expect(raw).toContain("connect-src 'self' https://cloudflareinsights.com");
     expect(raw).not.toMatch(/default-src[^;]*\*/);
-    // hub dual-logo images load from yunyun.page; scripts from external origins stay blocked above
+    expect(raw).not.toMatch(/script-src[^;]*\*/);
+    // hub dual-logo images load from yunyun.page
     expect(raw).toContain("img-src 'self' data: https://yunyun.page");
   });
 

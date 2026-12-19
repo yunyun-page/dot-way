@@ -26,8 +26,10 @@ gh repo create dot-way --source=. --push
 |---|---|---|
 | `CLOUDFLARE_API_TOKEN` | ✅ 등록 완료 (토큰 `dotway-github-actions`, Pages Read/Write) | Actions 배포 전용. 회전 시 Cloudflare에서 토큰 재발급 후 `gh secret set CLOUDFLARE_API_TOKEN` |
 | `CLOUDFLARE_ACCOUNT_ID` | ✅ 등록 완료 | Pages 프로젝트 계정 ID |
-| `FRED_API_KEY` | ⏳ 등록 필요 | https://fred.stlouisfed.org/docs/api/fred/ (무료). 없으면 `fallback_cached`로 동작 |
+| `FRED_API_KEY` | ✅ 등록 완료 | https://fred.stlouisfed.org/docs/api/fred/ (무료). 없으면 `fallback_cached`로 동작 |
 | `GEMINI_API_KEY` | ✅ 등록 완료 | Google AI Studio (무료 티어). Gemini 폴백 체인: `gemini-4-hydrogen`(RPD 20) → `gemini-3.8-flash`(RPD 20) → `gemini-3.6-flash`(RPD 20) → `gemini-3.5-flash-lite`(RPD 500). 일일 쿼터(`quota_exceeded`)를 받으면 그 모델은 태평양 시간(자정 리셋) 기준 그날 사용 금지로 KV에 저장되고 다음 모델로 즉시 폴백. 분당 제한(429)은 지수 백오프로 같은 모델 재시도 |
+
+동기화는 FRED에서 기준금리 상·하한(`DFEDTARU`/`DFEDTARL`), 점도표 중앙값(`FEDTARMD`), 장기 중립금리(`FEDTARMDLR`), SEP PCE·근원 PCE·GDP 중앙값(`PCECTPIMD`/`JCXFEMD`/`GDPC1MD`), 국채 금리(`DGS2`/`DGS10`/`DGS20`), S&P 500·VIX를 함께 갱신합니다.
 
 남은 등록 명령 (값은 본인 키로 교체):
 
@@ -54,7 +56,7 @@ gh secret set GEMINI_API_KEY      --repo yunyun-page/dot-way
 4. Actions `Sync macro data & AI brief (6h)` → **Run workflow** (키 등록 후 `live`/`gemini:hydrogen` 태그 확인)
    - 키가 있으면 FRED `live` + AI 모델 태그(`gemini:hydrogen`/`gemini:3.8-flash`/`gemini:3.6-flash`/`gemini:3.5-flash-lite`)가 스냅샷/브리프에 기록됨
    - 키가 없어도 `fallback_cached` + `rule_fallback`으로 커밋되고 재배포까지 진행됨
-5. 이후 6시간 크론(`0 */6 * * *`)이 자동 커밋 + 같은 워크플로 내 재배포를 수행
+5. 이후 6시간 크론(`17 */6 * * *`, 정각 혼잡 회피 오프셋, `timeout-minutes: 20`)이 자동 커밋 + 같은 워크플로 내 재배포를 수행
 
 ## 5. 참고: 왜 동기화 워크플로가 직접 배포하나
 

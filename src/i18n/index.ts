@@ -28,14 +28,29 @@ export function t(
   return out;
 }
 
+function stripTrailingSlash(path: string): string {
+  const withLeading = path.startsWith('/') ? path : `/${path}`;
+  const stripped = withLeading.replace(/\/+$/, '');
+  return stripped === '' ? '/' : stripped;
+}
+
+/** Canonical route form served by Cloudflare Pages (directory URLs end in `/`). */
+export function normalizePathname(path: string): string {
+  const clean = stripTrailingSlash(path);
+  return clean === '/' ? '/' : `${clean}/`;
+}
+
 export function getLocalizedPath(path: string, locale: Locale): string {
-  const clean = path.startsWith('/') ? path : `/${path}`;
+  const clean = stripTrailingSlash(path);
   if (locale === 'en') {
-    return clean === '/ko' || clean === '/ko/' ? '/' : clean.replace(/^\/ko(?=\/|$)/, '') || '/';
+    if (clean === '/ko') return '/';
+    const withoutKo = clean.replace(/^\/ko(?=\/)/, '');
+    return normalizePathname(withoutKo || '/');
   }
-  if (clean === '/') return '/ko/';
-  if (clean === '/ko' || clean === '/ko/') return '/ko/';
-  return `/ko${clean.startsWith('/') ? '' : '/'}${clean}`;
+  if (clean === '/' || clean === '/ko') return '/ko/';
+  // Idempotent: /ko/... inputs must not become /ko/ko/... on nested KO pages.
+  const withoutKo = clean.replace(/^\/ko(?=\/)/, '');
+  return normalizePathname(withoutKo === '' ? '/ko' : `/ko${withoutKo}`);
 }
 
 export function formatUsd(value: number, locale: Locale): string {
@@ -67,17 +82,27 @@ export function formatSignedPp(value: number): string {
   return `${sign}${Math.abs(value).toFixed(0)}%p`;
 }
 
-export function buildFaqJsonLd(locale: Locale, dict: TranslationDictionary): Record<string, unknown> {
+/** Deterministic UTC display for AI brief timestamps (no SSR/client TZ drift). */
+export function formatUtcTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+}
+
+export function buildFaqJsonLd(
+  locale: Locale,
+  dict: TranslationDictionary,
+  params: Record<string, string | number> = {},
+): Record<string, unknown> {
   const faq = dict.faq;
   const items = [1, 2, 3, 4].map((n) => ({
     '@type': 'Question',
-    name: faq[`q${n}` as 'q1'],
+    name: t(locale, faq[`q${n}` as 'q1'], params),
     acceptedAnswer: {
       '@type': 'Answer',
-      text: faq[`a${n}` as 'a1'],
+      text: t(locale, faq[`a${n}` as 'a1'], params),
     },
   }));
-  void locale;
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

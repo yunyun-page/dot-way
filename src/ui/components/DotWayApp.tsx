@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatIndexValue, formatPct, formatSignedPct, formatSignedPp, formatUsd, getDictionary, t } from '../../i18n/index';
+import {
+  formatIndexValue,
+  formatPct,
+  formatSignedPct,
+  formatSignedPp,
+  formatUsd,
+  formatUtcTimestamp,
+  getDictionary,
+  getLocalizedPath,
+  t,
+} from '../../i18n/index';
 import type { Locale } from '../../i18n/types';
 import { buildAllocationViewModel, effectiveRates } from '../../services/allocationService';
 import { buildBondComparison } from '../../services/bondDecisionService';
@@ -40,14 +50,19 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
 
 export function DotWayApp(props: DotWayAppProps) {
   const dict = getDictionary(props.locale);
+  const officialDot = useMemo(
+    () => ({ y2027: props.snapshot.dotPlot.y2027, y2028: props.snapshot.dotPlot.y2028 }),
+    [props.snapshot.dotPlot.y2027, props.snapshot.dotPlot.y2028],
+  );
   const initial = useMemo(
     () =>
       createInitialState(
         props.locale,
         props.snapshot.fedFunds.mid,
         props.initialBond ? { selectedBond: props.initialBond } : {},
+        officialDot,
       ),
-    [props.locale, props.initialBond, props.snapshot.fedFunds.mid],
+    [props.locale, props.initialBond, props.snapshot.fedFunds.mid, officialDot],
   );
   const [state, setState] = useState<AppState>(initial);
   const dispatch = (action: Parameters<typeof transitionState>[1]) =>
@@ -74,11 +89,11 @@ export function DotWayApp(props: DotWayAppProps) {
   }, []);
 
   useEffect(() => {
-    const qs = serializeScenario(state);
+    const qs = serializeScenario(state, officialDot);
     const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     const current = `${window.location.pathname}${window.location.search}`;
     if (url !== current) window.history.replaceState(null, '', url);
-  }, [state]);
+  }, [state, officialDot]);
 
   useEffect(() => {
     // First run: adopt the theme the pre-paint script already applied (storage / system),
@@ -92,6 +107,9 @@ export function DotWayApp(props: DotWayAppProps) {
       }
     }
     document.documentElement.setAttribute('data-theme', state.theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', state.theme === 'dark' ? '#0B1220' : '#F6F8FA');
     try {
       localStorage.setItem('dotway-theme', state.theme);
     } catch {
@@ -116,8 +134,9 @@ export function DotWayApp(props: DotWayAppProps) {
         r2027: eff.r2027,
         r2028: eff.r2028,
         currentFedMid: props.snapshot.fedFunds.mid,
+        baselineDot2027: props.snapshot.dotPlot.y2027,
       }),
-    [state.selectedBond, state.switchDest, state.currentLossPct, state.customSellPct, state.bondYieldDelta2YBp, state.bondShockBp, eff.r2027, eff.r2028, props.snapshot.fedFunds.mid],
+    [state.selectedBond, state.switchDest, state.currentLossPct, state.customSellPct, state.bondYieldDelta2YBp, state.bondShockBp, eff.r2027, eff.r2028, props.snapshot.fedFunds.mid, props.snapshot.dotPlot.y2027],
   );
 
   const [prevWeights, setPrevWeights] = useState(allocationVM.weights);
@@ -195,9 +214,29 @@ export function DotWayApp(props: DotWayAppProps) {
   );
 
   const briefCopy = props.brief.locales[props.locale];
-  const briefMeta = `${t(props.locale, dict.brief.updatedAt, { time: props.brief.updatedAt })} · ${
+  const briefMeta = `${t(props.locale, dict.brief.updatedAt, { time: formatUtcTimestamp(props.brief.updatedAt) })} · ${
     props.brief.modelUsed === 'rule_fallback' ? dict.brief.modelRule : dict.brief.modelAi
   }`;
+  const officialSummary = useMemo(
+    () =>
+      buildAllocationViewModel(
+        props.snapshot.dotPlot.y2027,
+        props.snapshot.dotPlot.y2028,
+        10000,
+        props.snapshot.fedFunds.mid,
+      ).summary,
+    [props.snapshot.fedFunds.mid, props.snapshot.dotPlot.y2027, props.snapshot.dotPlot.y2028],
+  );
+  const faqParams = useMemo(
+    () => ({
+      r2027: props.snapshot.dotPlot.y2027.toFixed(2),
+      r2028: props.snapshot.dotPlot.y2028.toFixed(2),
+      cash: officialSummary.cash,
+      equities: officialSummary.equities,
+      hedgesBonds: officialSummary.hedgesBonds,
+    }),
+    [props.snapshot.dotPlot.y2027, props.snapshot.dotPlot.y2028, officialSummary],
+  );
 
   const copyText = async (text: string, message: string) => {
     try {
@@ -224,7 +263,7 @@ export function DotWayApp(props: DotWayAppProps) {
   };
 
   const handleShare = () => {
-    const qs = serializeScenario(state);
+    const qs = serializeScenario(state, officialDot);
     const url = `${window.location.origin}${window.location.pathname}${qs ? '?' : ''}${qs}`;
     void copyText(url, dict.nav.linkCopied);
   };
@@ -255,7 +294,7 @@ export function DotWayApp(props: DotWayAppProps) {
     <main className="dw-wrap">
       <header className="dw-header">
         <span className="dw-brand-dual">
-          <a className="dw-service-link" href="/" draggable={false}>
+          <a className="dw-service-link" href={getLocalizedPath('/', props.locale)} draggable={false}>
             <img
               className="dw-service-logo"
               src="/favicon.svg"
@@ -358,7 +397,7 @@ export function DotWayApp(props: DotWayAppProps) {
 
       <MacroCharts dict={dict} dotChart={dotChart} compareChart={compareChart} theme={state.theme} />
 
-      <SeoFaqSection dict={dict} />
+      <SeoFaqSection dict={dict} locale={props.locale} faqParams={faqParams} />
 
       {toast ? <div className="toast" role="status">{toast}</div> : null}
     </main>

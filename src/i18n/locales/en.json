@@ -129,6 +129,10 @@
     "bondYtm": "Yield (YTM)",
     "bondDuration": "Duration"
   },
+  "bondSeo": {
+    "title": "{ticker} Hold vs Switch Calculator — {ytm}% Yield, {duration} Duration | DotWay",
+    "description": "Underwater on {ticker}? Compare holding {ticker} ({ytm}% yield, {duration} yr duration) against switching to US value stocks (SCHD) or T-Bills (SGOV) over 2 years."
+  },
   "charts": {
     "dotTitle": "FOMC Official Dot Plot Path",
     "compareTitle": "Traditional 60/40 vs DotWay USD Allocation",
@@ -146,11 +150,13 @@
     "q2": "Should I sell underwater TLT/IEF bonds now and switch to US value stocks (SCHD) or SGOV?",
     "a2": "It depends on how deep the loss is and where yields go next. If 2-year-ahead yields stay 50bp or more higher, selling 55–70% and switching avoids further duration losses. If cuts are coming, TLT rebounds sharply and holding often wins, while IEF/AGG can still benefit from a partial 25–40% switch. Run both paths in the simulator above — it shows the 2-year value, today's locked-in loss, and a stress drawdown side by side.",
     "q3": "How does the Fed FOMC Dot Plot determine DotWay's ETF weights?",
-    "a3": "DotWay converts the 2027 and 2028 year-end Dot Plot medians into a hike-pressure index. Higher expected rates cut the long-bond weight, raise T-Bill cash, and tilt equities toward value; expected cuts restore duration. The current official path (2027: 4.625%, 2028: 4.125%) produces Cash 34% · Equities 39% · Hedges/Bonds 27%.",
+    "a3": "DotWay converts the 2027 and 2028 year-end Dot Plot medians into a hike-pressure index. Higher expected rates cut the long-bond weight, raise T-Bill cash, and tilt equities toward value; expected cuts restore duration. The current official path (2027: {r2027}%, 2028: {r2028}%) produces Cash {cash}% · Equities {equities}% · Hedges/Bonds {hedgesBonds}%.",
     "q4": "When is the right macro trigger to rebuild long-duration Treasury (TLT/IEF) exposure?",
     "a4": "Rebuild when the Dot Plot median for the following year falls below the current fed funds mid — the first expected cut — and inflation (core PCE) is trending toward target. In DotWay's model that is when the long-bond weight automatically climbs back toward its 42% cap and the recommended TLT sell percentage drops to 0%."
   },
   "footer": {
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
     "disclaimer": "Informational & Educational Only — Not Financial Advice. DotWay shows scenario math based on public macro data; it is not a recommendation to buy or sell any security. Past performance and modeled projections do not guarantee future results.",
     "sources": "Sources: Federal Reserve FOMC Summary of Economic Projections, U.S. Treasury daily yields, FRED (Federal Reserve Economic Data).",
     "triggersTitle": "What flips the verdict?",

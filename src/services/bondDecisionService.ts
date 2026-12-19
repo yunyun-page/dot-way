@@ -37,6 +37,8 @@ export interface BondDecisionInput {
   r2028: number;
   /** Live snapshot fedFunds.mid (single source for the policy-rate baseline). */
   currentFedMid: number;
+  /** Live snapshot dotPlot.y2027 (baseline for equity rate sensitivity). */
+  baselineDot2027: number;
   principal?: number;
 }
 
@@ -59,6 +61,7 @@ export function buildBondComparison(input: BondDecisionInput): BondComparisonVie
       r2027: input.r2027,
       r2028: input.r2028,
       currentFedMid: input.currentFedMid,
+      baselineDot2027: input.baselineDot2027,
     }),
   });
 

@@ -21,6 +21,8 @@ export interface SplitInput {
   r2028: number;
   /** Live snapshot fedFunds.mid — single source for the current policy-rate baseline. */
   currentFedMid: number;
+  /** Live snapshot dotPlot.y2027 — neutral baseline for equity rate sensitivity. */
+  baselineDot2027: number;
 }
 
 export interface SplitResult {
@@ -57,8 +59,8 @@ export function simulateSplit(input: SplitInput): SplitResult {
     destReturn2Y = calcSgovReturns(input.r2027, input.r2028, input.currentFedMid).return2Y;
     destReturnShock = calcSgovShockReturn(input.r2027, input.bondShockBp, input.currentFedMid);
   } else {
-    destReturn2Y = calcEquityReturns(input.r2027).return2Y;
-    destReturnShock = calcEquityShockReturn(input.r2027);
+    destReturn2Y = calcEquityReturns(input.r2027, input.baselineDot2027).return2Y;
+    destReturnShock = calcEquityShockReturn(input.r2027, input.baselineDot2027);
   }
 
   const value2Y = keepValue * (1 + bondReturn2Y) + sellValue * (1 + destReturn2Y);

@@ -51,16 +51,12 @@ export const QUANT_PARAMS = {
 export type BondKey = keyof typeof QUANT_PARAMS.bonds;
 export type DestKey = 'stock' | 'sgov';
 
-// No CURRENT_FED_MID constant: the live snapshot's fedFunds.mid is the single
-// source for the current policy-rate baseline and is threaded through the
-// quant functions as an explicit `currentFedMid` parameter.
-export const OFFICIAL_DOT_2027 = 4.625;
-export const OFFICIAL_DOT_2028 = 4.125;
-
+// Fallback defaults only: the live official Dot Plot path is read from the
+// committed macro snapshot and threaded through the app/store explicitly.
 export const STATE_DEFAULTS = {
   rateMode: 'dotplot',
-  custom2027: OFFICIAL_DOT_2027,
-  custom2028: OFFICIAL_DOT_2028,
+  custom2027: 4.6,
+  custom2028: 4.1,
   bondYieldDelta2YBp: -35,
   bondShockBp: 50,
   investBudgetUsd: 10000,
@@ -70,9 +66,11 @@ export const STATE_DEFAULTS = {
   switchDest: 'stock',
 } as const;
 
+// 0.025 grid represents both FRED SEP medians (e.g. 4.6/4.1) and quarter-point
+// values (4.625/4.125) without the browser snapping the initial slider thumb.
 export const RANGES = {
-  r2027: { min: 1.125, max: 7.625, step: 0.25 },
-  r2028: { min: 0.625, max: 7.625, step: 0.25 },
+  r2027: { min: 1.125, max: 7.625, step: 0.025 },
+  r2028: { min: 0.625, max: 7.625, step: 0.025 },
   bondYieldDelta2YBp: { min: -250, max: 250, step: 25 },
   bondShockBp: { min: 25, max: 250, step: 25 },
   currentLossPct: { min: 0, max: 80, step: 1 },

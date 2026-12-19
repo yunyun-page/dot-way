@@ -2,7 +2,8 @@ name: Sync macro data & AI brief (6h)
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    # Offset from :00 to avoid the top-of-hour GitHub Actions scheduler spike.
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       SITE_URL: https://dotway.yunyun.page
     steps:

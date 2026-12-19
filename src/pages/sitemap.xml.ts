@@ -15,6 +15,8 @@ const ROUTES: Array<{ path: string; lastmod: string }> = [
   { path: '/bond/ief', lastmod: snapshot.asOfDate },
   { path: '/bond/agg', lastmod: snapshot.asOfDate },
   { path: `/brief/${BRIEF_DATE}`, lastmod: BRIEF_DATE },
+  { path: '/privacy', lastmod: snapshot.asOfDate },
+  { path: '/terms', lastmod: snapshot.asOfDate },
 ];
 
 function escapeXml(value: string): string {

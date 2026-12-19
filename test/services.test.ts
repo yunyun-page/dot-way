@@ -12,8 +12,8 @@ const CALIBRATION_MID = 3.875;
 
 const defaultState: ScenarioState = {
   rateMode: 'dotplot',
-  custom2027: 4.625,
-  custom2028: 4.125,
+  custom2027: 4.6,
+  custom2028: 4.1,
   bondYieldDelta2YBp: -35,
   bondShockBp: 50,
   bondSliderManual: false,
@@ -93,6 +93,7 @@ describe('bond decision service', () => {
       r2027: 4.625,
       r2028: 4.125,
       currentFedMid: SNAPSHOT_MID,
+      baselineDot2027: 4.625,
     });
     expect(vm.scenarios.map((s) => s.kind)).toEqual(['recommended', 'custom', 'full']);
     expect(vm.recommendedPct).toBe(0);
@@ -129,8 +130,19 @@ describe('TC-15 url scenario round-trip and clamping', () => {
     expect(serializeScenario(defaultState)).toBe('');
   });
 
+  it('only custom mode emits rate overrides; dotplot ignores cached custom rates', () => {
+    const official = { y2027: latest.dotPlot.y2027, y2028: latest.dotPlot.y2028 };
+    expect(serializeScenario({ ...defaultState, rateMode: 'dotplot', custom2027: 5.625 }, official)).toBe('');
+    expect(serializeScenario({ ...defaultState, rateMode: 'custom', custom2027: official.y2027, custom2028: official.y2028 }, official)).toBe('mode=custom');
+    const custom = serializeScenario({ ...defaultState, rateMode: 'custom', custom2027: 5.125 }, official);
+    expect(custom).toContain('r27=5.125');
+    expect(custom).not.toContain('r28=');
+    expect(parseScenario(`?${custom}`).rateMode).toBe('custom');
+    expect(parseScenario(`?${custom}`).custom2027).toBe(5.125);
+  });
+
   it('clampScenarioNumber falls back to field default for non-finite input (no NaN poisoning)', () => {
-    expect(clampScenarioNumber('custom2027', Number.NaN)).toBe(4.625);
+    expect(clampScenarioNumber('custom2027', Number.NaN)).toBe(4.6);
     expect(clampScenarioNumber('investBudgetUsd', Number.POSITIVE_INFINITY)).toBe(10000);
     expect(clampScenarioNumber('customSellPct', 37)).toBe(37);
     expect(clampScenarioNumber('currentLossPct', 999)).toBe(80);

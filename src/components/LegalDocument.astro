@@ -1,0 +1,205 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import { getLocalizedPath } from '../i18n/index';
+import type { Locale } from '../config/siteConfig';
+
+interface Props {
+  locale: Locale;
+  kind: 'privacy' | 'terms';
+  path: string;
+}
+
+const { locale, kind, path } = Astro.props as Props;
+const isKo = locale === 'ko';
+const copy = isKo
+  ? {
+      privacy: {
+        title: '개인정보처리방침 — DotWay',
+        description: 'DotWay가 처리하는 기술적 접속 정보, 브라우저 저장소, 제3자 서비스(Cloudflare·Google Fonts)에 관한 안내입니다.',
+        heading: '개인정보처리방침',
+        effective: '시행일: 2026년 12월 19일',
+        sections: [
+          {
+            h: '1. 개요 및 운영자',
+            p: [
+              'DotWay(이하 "서비스")는 윤윤(YunYun)이 운영하는 무료 정보·교육용 계산기입니다. 회원가입, 로그인, 결제 기능이 없으며, 서비스는 이용자의 이름·이메일·전화번호 같은 계정 정보를 직접 수집하지 않습니다.',
+              '문의: contact@yunyun.page',
+            ],
+          },
+          {
+            h: '2. 처리될 수 있는 정보',
+            p: [
+              '서비스는 Cloudflare Pages를 통해 제공되며, Cloudflare의 웹 보안·트래픽 제공 및 Cloudflare Web Analytics를 위해 IP 주소, 브라우저/기기 정보(User-Agent), 요청 시각, 요청 경로와 같은 표준 기술 정보가 처리될 수 있습니다.',
+              '금액·금리·채권 선택 등 시나리오 값은 공유와 새로고침을 위해 페이지 주소(URL)에만 담기며, 이용자 기기에 저장되거나 별도 프로필로 전송되지 않습니다.',
+            ],
+          },
+          {
+            h: '3. 기기 내 저장소 및 제3자 요청',
+            p: [
+              '라이트/다크 테마 설정을 기억하기 위해 브라우저 localStorage에 dotway-theme 값만 저장합니다. DotWay 자체는 광고 쿠키를 사용하지 않습니다.',
+              '웹 폰트 표시를 위해 Google Fonts(fonts.googleapis.com, fonts.gstatic.com)에 요청이 전송되며, 이 과정에서 Google이 IP 주소·브라우저 정보 등 표준 요청 정보를 처리할 수 있습니다.',
+            ],
+          },
+          {
+            h: '4. 보유·제3자 제공·이용자 권리',
+            p: [
+              '운영자는 수집한 정보를 판매하거나 대여하지 않습니다. Cloudflare 및 Google이 처리하는 정보의 보유 기간과 방식은 각 사업자의 정책과 설정에 따릅니다.',
+              '개인정보 처리에 관한 문의, 열람·정정·삭제 요청은 contact@yunyun.page로 보내 주시면 관련 법령에 따라 성실히 대응합니다. 본 방침이 변경되면 이 페이지에 시행일과 함께 게시합니다.',
+            ],
+          },
+        ],
+      },
+      terms: {
+        title: '이용약관 — DotWay',
+        description: 'DotWay 무료 계산기의 정보 제공 목적, 데이터·AI 브리프 한계, 면책 및 이용 조건을 안내합니다.',
+        heading: '이용약관',
+        effective: '시행일: 2026년 12월 19일',
+        sections: [
+          {
+            h: '1. 서비스의 성격',
+            p: [
+              'DotWay는 연준 FOMC 점도표와 미국 국채 금리 등 공개 거시 데이터를 바탕으로 자산 배분·채권 전환 시나리오를 계산해 보여주는 무료 정보·교육용 도구입니다.',
+              '서비스의 모든 내용은 투자·법률·세무 자문이나 매수·매도 권유가 아니며, 운영자는 투자자문업자 또는 수탁자로서의 의무를 부담하지 않습니다. 투자 판단과 그 결과는 전적으로 이용자 본인의 책임입니다.',
+            ],
+          },
+          {
+            h: '2. 데이터와 AI 브리프',
+            p: [
+              '거시 수치는 FRED(세인트루이스 연방준비은행), 연준 경제전망요약(SEP), 미국 재무부 공개 자료 등을 기반으로 하지만 지연·누락·오류가 있을 수 있습니다. 공식 원문을 함께 확인해 주세요.',
+              '시장 브리프는 생성형 AI 또는 규칙 기반 대체 문구로 작성될 수 있으며, 사실과 다르거나 최신 정보를 반영하지 못할 수 있습니다. 서비스 화면에 표시된 기준일과 데이터 상태를 확인해 주세요.',
+            ],
+          },
+          {
+            h: '3. 모델 결과의 한계',
+            p: [
+              '배분 비중, 2년 후 예상 가치, 손실·스트레스 시나리오는 명시된 가정과 과거·전망 데이터에 기반한 가상 계산입니다. 실제 세금, 거래 비용, 유동성, 환율, 개별 상품 운용보수 등은 반영되지 않았으며 미래 수익을 보장하지 않습니다.',
+              'SGOV·SCHD·GLD·TLT 등 종목명은 설명을 위한 식별자로만 사용되며, 해당 발행사·운용사와 제휴하거나 보증하지 않습니다.',
+            ],
+          },
+          {
+            h: '4. 이용 제한 및 면책',
+            p: [
+              '서비스는 "있는 그대로(as is)" 제공됩니다. 운영자는 서비스의 지속성, 정확성, 무중단·무오류를 보장하지 않으며, 관련 법령이 허용하는 범위에서 서비스 이용으로 발생한 간접·특별·결과적 손해에 대해 책임을 지지 않습니다.',
+              '서비스나 외부 링크(윤윤 허브 yunyun.page, GitHub 저장소 등)를 통해 제공되는 제3자 콘텐츠의 내용에 대해서는 운영자가 책임지지 않습니다. 서비스는 사전 고지 없이 변경·중단될 수 있으며, 변경된 약관은 이 페이지에 게시됩니다.',
+            ],
+          },
+          {
+            h: '5. 문의',
+            p: ['이용약관에 관한 문의는 contact@yunyun.page로 보내 주세요.'],
+          },
+        ],
+      },
+    }
+  : {
+      privacy: {
+        title: 'Privacy Policy — DotWay',
+        description: 'How DotWay handles technical access data, browser storage, and third-party services such as Cloudflare and Google Fonts.',
+        heading: 'Privacy Policy',
+        effective: 'Effective date: December 19, 2026',
+        sections: [
+          {
+            h: '1. Overview & Operator',
+            p: [
+              'DotWay (the "Service") is a free informational and educational calculator operated by YunYun. It has no sign-up, login, or payment features, and we do not directly collect account information such as your name, email address, or phone number.',
+              'Contact: contact@yunyun.page',
+            ],
+          },
+          {
+            h: '2. Information That May Be Processed',
+            p: [
+              'The Service is delivered through Cloudflare Pages. Cloudflare may process standard technical data such as IP address, browser/device information (User-Agent), request time, and request path to deliver traffic, protect the site, and provide Cloudflare Web Analytics.',
+              'Scenario inputs such as budget, rates, and bond selection are encoded only in the page URL so you can share or reload them. They stay in your browser and are not sent as a separate profile.',
+            ],
+          },
+          {
+            h: '3. On-Device Storage & Third-Party Requests',
+            p: [
+              'We store only the dotway-theme value in your browser localStorage to remember your light/dark theme choice. DotWay itself does not use advertising cookies.',
+              'To render web fonts, your browser requests files from Google Fonts (fonts.googleapis.com, fonts.gstatic.com). Google may process standard request data such as IP address and browser information as part of that request.',
+            ],
+          },
+          {
+            h: '4. Retention, Sharing & Your Rights',
+            p: [
+              'We do not sell or rent information. Retention and processing by Cloudflare and Google follow their respective policies and settings.',
+              'For privacy questions or requests to access, correct, or delete information, email contact@yunyun.page and we will respond in accordance with applicable law. Any changes to this policy will be posted on this page with a new effective date.',
+            ],
+          },
+        ],
+      },
+      terms: {
+        title: 'Terms of Use — DotWay',
+        description: 'Terms for DotWay: informational purpose, data and AI brief limitations, disclaimers, and acceptable use.',
+        heading: 'Terms of Use',
+        effective: 'Effective date: December 19, 2026',
+        sections: [
+          {
+            h: '1. What DotWay Is',
+            p: [
+              'DotWay is a free informational and educational tool that models asset-allocation and bond-switch scenarios using public macro data such as the FOMC Dot Plot and US Treasury yields.',
+              'Nothing on the Service is investment, legal, or tax advice, or a solicitation to buy or sell any security. We do not act as an investment adviser or fiduciary. Every investment decision and its outcome is solely your responsibility.',
+            ],
+          },
+          {
+            h: '2. Data and AI Briefs',
+            p: [
+              'Macro figures are based on public sources including FRED (Federal Reserve Bank of St. Louis), the FOMC Summary of Economic Projections, and US Treasury data, but may be delayed, incomplete, or contain errors. Verify against official releases.',
+              'The market brief may be generated by a large language model or by rule-based fallback copy and may be inaccurate or out of date. Check the as-of date and data status shown on the page.',
+            ],
+          },
+          {
+            h: '3. Limits of Model Outputs',
+            p: [
+              'Allocation weights, projected two-year values, and loss or stress scenarios are hypothetical calculations based on stated assumptions. They do not reflect taxes, transaction costs, liquidity, currency effects, or individual fund fees, and do not guarantee future results.',
+              'Ticker symbols such as SGOV, SCHD, GLD, TLT, IEF, and AGG are used for identification only. DotWay is not affiliated with or endorsed by their issuers or sponsors.',
+            ],
+          },
+          {
+            h: '4. Acceptable Use & Disclaimers',
+            p: [
+              'The Service is provided "as is." We do not warrant availability, accuracy, or freedom from errors, and to the extent permitted by law we are not liable for indirect, special, or consequential losses arising from use of the Service.',
+              'We are not responsible for third-party content reached through external links such as the YunYun hub (yunyun.page) or GitHub. The Service may change or be discontinued without notice; updated terms will be posted on this page.',
+            ],
+          },
+          {
+            h: '5. Contact',
+            p: ['Questions about these terms can be sent to contact@yunyun.page.'],
+          },
+        ],
+      },
+    };
+
+const doc = copy[kind];
+const homeHref = getLocalizedPath('/', locale);
+const otherLocale: Locale = isKo ? 'en' : 'ko';
+const otherHref = getLocalizedPath(path, otherLocale);
+---
+
+<Layout locale={locale} path={path} title={doc.title} description={doc.description} hubCorner>
+  <main class="dw-wrap">
+    <article class="card legal-card">
+      <p class="neu legal-effective">{doc.effective}</p>
+      <h1>{doc.heading}</h1>
+      {doc.sections.map((section) => (
+        <section>
+          <h2>{section.h}</h2>
+          {section.p.map((paragraph) => <p>{paragraph}</p>)}
+        </section>
+      ))}
+      <p class="legal-links">
+        <a href={homeHref}>{isKo ? '← 오늘의 판정으로 돌아가기' : '← Back to today’s verdict'}</a>
+        {' · '}
+        <a href={otherHref} hrefLang={otherLocale}>{isKo ? 'English' : '한국어'}</a>
+      </p>
+    </article>
+  </main>
+</Layout>
+
+<style>
+  .legal-card h1 { margin: 6px 0 22px; font-size: 30px; letter-spacing: -0.02em; }
+  .legal-card section { margin: 22px 0; }
+  .legal-card h2 { font-size: 17px; }
+  .legal-card p { color: var(--muted); line-height: 1.7; margin: 8px 0; }
+  .legal-effective { font-size: 12.5px; margin: 0; }
+  .legal-links { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-weight: 600; }
+</style>

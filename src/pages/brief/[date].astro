@@ -2,7 +2,7 @@
 import Layout from '../../layouts/BaseLayout.astro';
 import brief from '../../config/macroSnapshots/latestBrief.json';
 import en from '../../i18n/locales/en.json';
-import { t } from '../../i18n/index';
+import { formatUtcTimestamp, t } from '../../i18n/index';
 
 export function getStaticPaths() {
   return [{ params: { date: brief.updatedAt.slice(0, 10) } }];
@@ -18,7 +18,7 @@ const copy = brief.locales.en;
       <p>{copy.marketMove}</p>
       <p>{copy.verdictImpact}</p>
       <p>{copy.watchToday}</p>
-      <p class="neu">{brief.updatedAt} · {brief.modelUsed}</p>
+      <p class="neu">{formatUtcTimestamp(brief.updatedAt)} · {brief.modelUsed}</p>
       <p><a href="/">{en.archive.backHome}</a></p>
     </section>
   </main>

@@ -3,7 +3,9 @@ import Layout from '../../layouts/BaseLayout.astro';
 import { DotWayApp } from '../../ui/components/DotWayApp';
 import snapshot from '../../config/macroSnapshots/latest.json';
 import brief from '../../config/macroSnapshots/latestBrief.json';
-import { RANGES, type BondKey } from '../../config/quantParams';
+import { RANGES, QUANT_PARAMS, type BondKey } from '../../config/quantParams';
+import en from '../../i18n/locales/en.json';
+import { t } from '../../i18n/index';
 
 export function getStaticPaths() {
   return [
@@ -14,7 +16,11 @@ export function getStaticPaths() {
 }
 const { ticker } = Astro.params;
 const { bond } = Astro.props as { bond: BondKey };
+const spec = QUANT_PARAMS.bonds[bond];
+const params = { ticker: bond, ytm: (spec.ytm * 100).toFixed(2), duration: spec.duration.toFixed(1) };
+const title = t('en', en.bondSeo.title, params);
+const description = t('en', en.bondSeo.description, params);
 ---
-<Layout locale="en" path={`/bond/${ticker}`}>
+<Layout locale="en" path={`/bond/${ticker}`} title={title} description={description}>
   <DotWayApp client:load locale="en" currentPath={`/bond/${ticker}`} snapshot={snapshot} brief={brief} ranges={RANGES} initialBond={bond} />
 </Layout>
