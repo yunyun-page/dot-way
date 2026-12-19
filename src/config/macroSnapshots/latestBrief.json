@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-18T21:38:41Z",
-  "updatedAt": "2026-12-18T21:38:41.895Z",
+  "briefId": "2026-12-19T04:02:10Z",
+  "updatedAt": "2026-12-19T04:02:10.689Z",
   "locales": {
     "en": {
-      "headline": "Fed Holds Rates at 4-4.25% as 2026 Dot Plot Rises to 4.1%",
-      "marketMove": "Treasury yields steepened with 10Y at 4.99% and 2Y at 4.81% while the S&P 500 held at 7196.6 and VIX rose to 20.38.",
-      "verdictImpact": "Higher projected path for rates raises borrowing costs while sticky inflation projections keep pressure on valuations.",
-      "watchToday": "Monitor further Treasury yield movements across the curve and equity volatility following the updated dot plot."
+      "headline": "Dot Plot Shifts Upward as 10-Year Yield Approaches 5%",
+      "marketMove": "The 10-year Treasury yield sits at 4.99% and the 2-year at 4.81%, while the S&P 500 stands at 7196.6 with VIX at 20.38.",
+      "verdictImpact": "The 2027 dot plot projection rose to 4.6% from 4.1% alongside a 2026 core PCE forecast of 3.3% and GDP growth of 2.9%.",
+      "watchToday": "Track pressure on the 10-year yield near 4.99% relative to the 4.00% to 4.25% target fed funds range."
     },
     "ko": {
-      "headline": "연준, 금리 4~4.25% 동결 및 2026년 점도표 4.1% 상향",
-      "marketMove": "국채 10년물 4.99%, 2년물 4.81%로 상승한 가운데 S&P 500은 7196.6, VIX는 20.38을 기록함.",
-      "verdictImpact": "상향된 금리 전망은 차입 비용을 높이고 물가 압력을 지속시켜 밸류에이션에 부담을 줌.",
-      "watchToday": "업데이트된 점도표 이후 국채 수익률 곡선 변화와 증시 변동성에 주목할 것."
+      "headline": "점도표 상향과 10년물 국채금리 4.99% 기록",
+      "marketMove": "미국 10년물 국채금리가 4.99%, 2년물이 4.81%를 기록한 가운데 S&P 500은 7196.6, VIX는 20.38을 나타냈습니다.",
+      "verdictImpact": "2027년 점도표 중앙값이 4.6%로 상향된 가운데 2026년 근원 PCE 전망치는 3.3%, GDP 전망치는 2.9%로 집계되었습니다.",
+      "watchToday": "4.00%~4.25% 연방기금금리 목표 범위와 5% 선에 근접한 10년물 국채금리 흐름을 주시해야 합니다."
     }
   },
-  "modelUsed": "gemini:3.5-flash-lite"
+  "modelUsed": "gemini:3.8-flash"
 }
