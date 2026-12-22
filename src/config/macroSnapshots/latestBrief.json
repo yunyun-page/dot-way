@@ -1,18 +1,18 @@
 {
-  "briefId": "2026-12-22T14:47:27Z",
-  "updatedAt": "2026-12-22T14:47:27.376Z",
+  "briefId": "2026-12-22T23:03:45Z",
+  "updatedAt": "2026-12-22T23:03:45.572Z",
   "locales": {
     "en": {
-      "headline": "Hawkish Dot Plot Lifts 2027 Path to 4.6% Amid 4.98% 10Y Yield",
-      "marketMove": "As of 2026-12-22, S&P 500 stands at 7,301.33 with VIX at 17, while 2Y, 10Y, and 20Y Treasury yields sit at 4.81%, 4.98%, and 5.41%.",
-      "verdictImpact": "The dot plot shifted higher across all horizons, moving 2027 from 4.1% to 4.6% above the 4.00%-4.25% Fed funds target range.",
-      "watchToday": "Monitor how markets price 2027 core PCE at 2.7% and GDP at 2.5% against the higher 3.4% longer-run dot."
+      "headline": "Dot Plot Shifts Higher; 10Y Yield at 5.02%, S&P 500 at 7,349.16",
+      "marketMove": "As of 2026-12-22, the S&P 500 sits at 7,349.16 with VIX at 17, while 2Y, 10Y, and 20Y Treasury yields stand at 4.86%, 5.02%, and 5.44%.",
+      "verdictImpact": "The Fed funds range is 4%–4.25% (4.125% mid), while the 2027 dot plot rises to 4.6% from 4.1% previously and 2026 PCE is projected at 3.7%.",
+      "watchToday": "Watch 2Y–20Y yields (4.86%–5.44%), VIX at 17, and projected moderation from 2026 core PCE of 3.3% and GDP of 2.9% to 2.7% and 2.5% in 2027."
     },
     "ko": {
-      "headline": "점도표 상향, 2027년 4.6%·10년물 금리 4.98%",
-      "marketMove": "2026-12-22 기준 S&P 500은 7,301.33, VIX는 17이며 국채 금리는 2년물 4.81%, 10년물 4.98%, 20년물 5.41%입니다.",
-      "verdictImpact": "점도표가 전 구간 상향되며 2027년 전망치가 4.1%에서 4.6%로 높아져 현 기준금리 4.00%~4.25%를 상회합니다.",
-      "watchToday": "장기 점도표(3.4%) 상향 속에서 2027년 근원 PCE 2.7% 및 GDP 2.5% 전망과 국채 금리 흐름을 주시하세요."
+      "headline": "점도표 상향 속 10년물 5.02%·S&P 500 7,349.16",
+      "marketMove": "2026-12-22 기준 S&P 500은 7,349.16, VIX는 17이며 미 국채 금리는 2년물 4.86%, 10년물 5.02%, 20년물 5.44%입니다.",
+      "verdictImpact": "기준금리는 4%~4.25%(중간값 4.125%)인 가운데 2027년 점도표가 기존 4.1%에서 4.6%로 상향됐고 2026년 PCE 전망치는 3.7%입니다.",
+      "watchToday": "2~20년물 국채 금리(4.86%~5.44%)와 VIX 17, 그리고 2026년 근원 PCE 3.3%·GDP 2.9%에서 2027년 2.7%·2.5%로의 흐름을 주시해야 합니다."
     }
   },
   "modelUsed": "gemini:hydrogen"
