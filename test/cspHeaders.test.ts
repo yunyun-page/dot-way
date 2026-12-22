@@ -77,6 +77,20 @@ describe('CSP script-src hash generation', () => {
     expect(once).toContain('Cache-Control: public, max-age=31536000, immutable');
   });
 
+  it('rewrites CRLF (_headers) content from Windows checkouts without losing the CSP line', () => {
+    const headers = [
+      '/*',
+      '  X-Frame-Options: DENY',
+      "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; object-src 'none'",
+      '',
+    ].join('\r\n');
+
+    const rewritten = rewriteHeadersCsp(headers, [sha256Token('a')]);
+    expect(rewritten).not.toContain('unsafe-inline');
+    expect(rewritten).toContain(sha256Token('a'));
+    expect(rewritten).toContain('object-src \'none\'');
+  });
+
   it('throws if Content-Security-Policy or script-src is missing or exceeds 2000 chars', () => {
     expect(() => rewriteHeadersCsp('/*\n  X-Frame-Options: DENY\n', [])).toThrow(
       /No Content-Security-Policy/,

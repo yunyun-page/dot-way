@@ -1,0 +1,6 @@
+# Line-ending-sensitive files: tooling parses these line-by-line with
+# line-anchored regexes (scripts/csp-headers.mjs, test/workflows.test.ts),
+# so CRLF checkouts break CSP hash injection and workflow pin tests on Windows.
+public/_headers text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

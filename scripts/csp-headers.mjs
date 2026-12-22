@@ -90,7 +90,9 @@ export function collectInlineScriptHashes(distDir) {
  */
 export function rewriteHeadersCsp(headersContent, hashes) {
   let updatedCount = 0;
-  const lines = headersContent.split('\n');
+  // Normalize CRLF (e.g. Windows checkouts of `public/_headers`) so the
+  // line-anchored CSP regex matches; output keeps LF line endings.
+  const lines = headersContent.replace(/\r\n/g, '\n').split('\n');
   const nextLines = lines.map((line) => {
     const cspMatch = line.match(/^(\s*Content-Security-Policy:\s*)(.+)$/);
     if (!cspMatch) return line;
