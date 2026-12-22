@@ -141,7 +141,14 @@
     "officialSep": "Sep 2026",
     "customPath": "Your scenario",
     "dotway": "DotWay",
-    "traditional": "Traditional 60/40"
+    "traditional": "Traditional 60/40",
+    "dotTableToggle": "View Dot Plot data table",
+    "compareTableToggle": "View comparison data table",
+    "dotTableCaption": "FOMC Dot Plot projected federal funds rates by period",
+    "compareTableCaption": "DotWay vs Traditional 60/40 portfolio weights by asset class",
+    "colPeriod": "Period",
+    "colCategory": "Asset class",
+    "vsSeparator": "vs"
   },
   "faq": {
     "title": "Frequently Asked Questions",
