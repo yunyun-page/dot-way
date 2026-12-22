@@ -1,5 +1,5 @@
 {
-  "asOfDate": "2026-12-21",
+  "asOfDate": "2026-12-22",
   "fedFunds": {
     "lower": 4,
     "upper": 4.25,
@@ -21,11 +21,11 @@
   },
   "treasuryYields": {
     "y2": 4.81,
-    "y10": 4.99,
+    "y10": 4.98,
     "y20": 5.41
   },
   "marketIndices": {
-    "sp500": 7196.6,
+    "sp500": 7301.33,
     "vix": 17.39
   },
   "macro": {
