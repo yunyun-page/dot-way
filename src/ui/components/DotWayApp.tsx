@@ -71,14 +71,40 @@ export function DotWayApp(props: DotWayAppProps) {
 
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastFrame = useRef<number | null>(null);
+  const toastVisible = useRef(false);
   const hydrated = useRef(false);
   const themeSynced = useRef(false);
 
   const showToast = (message: string) => {
-    setToast(message);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2200);
+    if (toastFrame.current !== null) {
+      cancelAnimationFrame(toastFrame.current);
+      toastFrame.current = null;
+    }
+    if (toastVisible.current) {
+      setToast(null);
+      toastFrame.current = requestAnimationFrame(() => {
+        toastFrame.current = null;
+        toastVisible.current = true;
+        setToast(message);
+      });
+    } else {
+      toastVisible.current = true;
+      setToast(message);
+    }
+    toastTimer.current = setTimeout(() => {
+      toastVisible.current = false;
+      setToast(null);
+    }, 2200);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      if (toastFrame.current !== null) cancelAnimationFrame(toastFrame.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (hydrated.current) return;
@@ -321,6 +347,7 @@ export function DotWayApp(props: DotWayAppProps) {
             type="button"
             className="btn theme-toggle-btn"
             onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
+            aria-pressed={state.theme === 'dark'}
             aria-label={dict.nav.themeToggle}
             title={dict.nav.themeToggle}
           >
@@ -407,7 +434,9 @@ export function DotWayApp(props: DotWayAppProps) {
 
       <SeoFaqSection dict={dict} locale={props.locale} faqParams={faqParams} />
 
-      {toast ? <div className="toast" role="status">{toast}</div> : null}
+      <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
+        {toast ? <div className="toast">{toast}</div> : null}
+      </div>
     </main>
   );
 }

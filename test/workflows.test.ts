@@ -43,6 +43,24 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(raw).not.toContain('PROVIDER_B_API_KEY');
   });
 
+  it('sync-6h-data.yml isolates Cloudflare Pages redeploy from contents:write and uses lockfile-pinned wrangler', () => {
+    const raw = readFileSync('.github/workflows/sync-6h-data.yml', 'utf8');
+    const wf = loadWorkflow('.github/workflows/sync-6h-data.yml');
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { devDependencies?: Record<string, string> };
+
+    expect(pkg.devDependencies?.wrangler).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(wf.permissions?.contents).toBe('read');
+    expect(wf.jobs.sync.permissions?.contents).toBe('write');
+    expect(wf.jobs.redeploy.needs).toBe('sync');
+    expect(wf.jobs.redeploy.if).toBe("needs.sync.outputs.changed == 'true'");
+    expect(wf.jobs.redeploy.permissions?.contents).toBe('read');
+
+    const checkoutStep = wf.jobs.redeploy.steps.find((s: any) => String(s.uses ?? '').startsWith('actions/checkout@'));
+    expect(checkoutStep?.with?.['persist-credentials']).toBe(false);
+    expect(checkoutStep?.with?.ref).toBe('${{ needs.sync.outputs.sha }}');
+    expect(raw).toContain('npx --no-install wrangler pages deploy dist --project-name=dot-way');
+  });
+
   it('public/_headers ships CSP + hardened response headers and immutable asset caching', () => {
     const raw = readFileSync('public/_headers', 'utf8');
     expect(raw).toContain("Content-Security-Policy:");
@@ -93,11 +111,15 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
       }
 
       const wf = loadWorkflow(path);
-      for (const job of Object.values(wf.jobs) as Array<{ steps: Array<Record<string, any>> }>) {
+      for (const [jobName, job] of Object.entries(wf.jobs) as Array<[string, { steps: Array<Record<string, any>> }]>) {
         const checkoutSteps = job.steps.filter((s) => typeof s.uses === 'string' && s.uses.startsWith('actions/checkout@'));
         expect(checkoutSteps).toHaveLength(1);
         if (path.endsWith('sync-6h-data.yml')) {
-          expect(checkoutSteps[0].with?.['persist-credentials']).not.toBe(false);
+          if (jobName === 'redeploy') {
+            expect(checkoutSteps[0].with?.['persist-credentials']).toBe(false);
+          } else {
+            expect(checkoutSteps[0].with?.['persist-credentials']).not.toBe(false);
+          }
         } else {
           expect(checkoutSteps[0].with?.['persist-credentials']).toBe(false);
         }

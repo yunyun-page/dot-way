@@ -27,26 +27,22 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
   return (
     <>
       <section className="hero-band" aria-label={dict.hero.verdictRegionLabel}>
-        <div
-          className="ticker"
-          onClick={() => setExpanded(!expanded)}
-          role="button"
-          tabIndex={0}
-          aria-expanded={expanded}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setExpanded(!expanded);
-            }
-          }}
-        >
-          <span className="ticker-line">
-            <span className="chip">{dict.hero.tickerLabel}</span>
-            <strong>{brief.headline.replace(/·/g, ' · ')}</strong>
-            <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand} <svg className="glyph-icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
-          </span>
+        <div className="ticker">
+          <button
+            type="button"
+            className="ticker-trigger"
+            aria-expanded={expanded}
+            aria-controls="market-brief-detail"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <span className="ticker-line">
+              <span className="chip">{dict.hero.tickerLabel}</span>
+              <strong>{brief.headline.replace(/·/g, ' · ')}</strong>
+              <span className="neu">{expanded ? dict.hero.collapse : dict.hero.expand} <svg className="glyph-icon" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+            </span>
+          </button>
           {expanded ? (
-            <div className="ticker-detail">
+            <div id="market-brief-detail" className="ticker-detail">
               <div>{brief.marketMove}</div>
               <div>{brief.verdictImpact}</div>
               <div>{brief.watchToday}</div>
