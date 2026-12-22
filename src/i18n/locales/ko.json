@@ -9,6 +9,7 @@
   "nav": {
     "brandTagline": "점도표가 답하는 오늘의 달러 배분",
     "hubLabel": "윤윤 서비스 허브로 이동",
+    "languageLabel": "언어 선택",
     "shareScenario": "시나리오 공유",
     "copyUsdPlan": "USD 플랜 복사",
     "copied": "복사 완료!",
@@ -25,6 +26,7 @@
   },
   "hero": {
     "title": "FOMC 끝. 지금 내 달러, 채권 살까 주식 살까?",
+    "verdictRegionLabel": "오늘의 판정",
     "subtitle": "연준 점도표가 방금 투표했습니다. 새로 넣는 달러가 어디로 가야 하는지, 이미 물린 채권은 팔아야 하는지 바로 확인하세요.",
     "tickerLabel": "6시간 AI 시황",
     "expand": "자세히 보기",
@@ -53,6 +55,7 @@
     "hedgesBonds": "헤지/채권"
   },
   "macroStrip": {
+    "regionLabel": "거시경제 지표",
     "ffr": "기준금리 (중간값)",
     "dot2027": "2027년 점도표",
     "yields": "10년/20년 국채",
@@ -61,6 +64,7 @@
     "vix": "VIX"
   },
   "dock": {
+    "rateModeLabel": "금리 모드",
     "dotPlot": "연준 점도표 (자동)",
     "customSliders": "직접 슬라이더",
     "sliders": "슬라이더",
