@@ -97,8 +97,9 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 
 /* Editorial hero band: indigo depth, no inner boxes */
 .hero-band { background: radial-gradient(900px 480px at 88% -20%, rgba(99, 102, 241, 0.38), transparent 62%), radial-gradient(700px 420px at -12% 115%, rgba(29, 78, 216, 0.32), transparent 58%), linear-gradient(135deg, #0B1220 0%, #111827 58%, #0F172A 100%); color: var(--paper); border-radius: 20px; box-shadow: var(--shadow); padding: 28px 32px 32px; margin: 18px 0 0; }
-.hero-band .ticker { border: 0; background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 12px 16px; margin-bottom: 26px; cursor: pointer; font-size: 14px; }
-.hero-band .ticker:hover { background: rgba(255, 255, 255, 0.08); }
+.hero-band .ticker { border: 0; background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 0; margin-bottom: 26px; font-size: 14px; }
+.ticker-trigger { display: block; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 12px 16px; border-radius: 12px; cursor: pointer; }
+.hero-band .ticker-trigger:hover { background: rgba(255, 255, 255, 0.04); }
 .hero-band .ticker strong { color: #fff; }
 .hero-band .chip { background: rgba(255, 255, 255, 0.09); color: #C7D2FE; }
 .hero-band .neu { color: #E2E8F0; }
@@ -106,7 +107,7 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .ticker-line .chip { flex-shrink: 0; }
 .ticker-line strong { flex: 1 1 220px; min-width: 0; }
 .ticker-line .neu { white-space: nowrap; flex-shrink: 0; }
-.hero-band .ticker .ticker-detail { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #E2E8F0; font-size: 14px; line-height: 1.6; }
+.hero-band .ticker .ticker-detail { margin: 0 16px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); color: #E2E8F0; font-size: 14px; line-height: 1.6; }
 .hero-band .ticker-detail div + div { margin-top: 4px; }
 .hero-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 36px; align-items: center; }
 .hero-title { font-family: var(--font-display); font-size: clamp(38px, 5vw, 56px); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: #fff; margin: 0 0 18px; }
@@ -135,7 +136,7 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .macro-cell .stat-value { font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; }
 .macro-cell .stat-value.vix-caution { color: var(--loss); }
 
-.ticker { border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; background: var(--card); font-size: 14px; }
+.ticker { border: 0; border-radius: 12px; padding: 0; background: var(--card); font-size: 14px; }
 .ticker .ticker-detail { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table.alloc { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
@@ -236,7 +237,8 @@ details.faq:last-of-type { margin-bottom: 0; }
 [data-theme="dark"] .btn.soft { color: var(--brand-soft); }
 [data-theme="dark"] .bond-rec-badge { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
 .footer-note { color: var(--muted); font-size: 12.5px; line-height: 1.65; text-align: center; padding: 24px 0; margin-left: auto; margin-right: auto; max-width: 760px; text-wrap: balance; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; max-width: calc(100vw - 32px); text-align: center; background: var(--text); color: var(--card); padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; z-index: 60; box-shadow: var(--shadow); }
+.toast-region { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; max-width: calc(100vw - 32px); z-index: 60; pointer-events: none; }
+.toast { text-align: center; background: var(--text); color: var(--card); padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow); }
 .bottom-sheet-backdrop { display: none; }
 @media (max-width: 1100px) {
   .macro-cell .stat-value { font-size: 18px; }

@@ -1,0 +1,80 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { getDictionary } from '../src/i18n/index';
+import snapshot from '../src/config/macroSnapshots/latest.json';
+import brief from '../src/config/macroSnapshots/latestBrief.json';
+import { RANGES } from '../src/config/quantParams';
+import type { MacroSnapshot } from '../src/services/macroFeedService';
+import type { MarketBrief } from '../src/services/briefService';
+import { DotWayApp } from '../src/ui/components/DotWayApp';
+import { HeroVerdict } from '../src/ui/components/HeroVerdict';
+import { FloatingRateDock } from '../src/ui/components/FloatingRateDock';
+import { createInitialState } from '../src/ui/store/useDotWayStore';
+
+describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
+  it('HeroVerdict renders a native button disclosure instead of div[role="button"]', () => {
+    const dict = getDictionary('en');
+    const html = renderToStaticMarkup(
+      createElement(HeroVerdict, {
+        dict,
+        verdict: { badge: 'Caution', title: 'Test verdict', body: 'Test body', tone: 'caution' },
+        summary: { cash: 37, equities: 48, hedgesBonds: 15 },
+        macro: {
+          ffr: '4.375%',
+          dot2027: '3.375%',
+          yields1020: '4.2% / 4.5%',
+          pceGdp: '2.5% / 2.1%',
+          sp500: '5,800',
+          vix: '18.2',
+          vixCaution: false,
+        },
+        brief: brief.locales.en,
+        briefMeta: 'Updated recently',
+      }),
+    );
+
+    expect(html).not.toMatch(/<div[^>]*class="ticker"[^>]*role="button"/);
+    expect(html).toMatch(/<div class="ticker"><button type="button" class="ticker-trigger" aria-expanded="false" aria-controls="market-brief-detail">/);
+    expect(html).not.toContain('id="market-brief-detail"');
+  });
+
+  it('DotWayApp renders aria-pressed on theme toggle and mounts persistent role="status" live region', () => {
+    const html = renderToStaticMarkup(
+      createElement(DotWayApp, {
+        locale: 'en',
+        currentPath: '/',
+        snapshot: snapshot as MacroSnapshot,
+        brief: brief as MarketBrief,
+        ranges: RANGES,
+      }),
+    );
+
+    expect(html).toMatch(/<button[^>]*class="btn theme-toggle-btn"[^>]*aria-pressed="false"/);
+    expect(html).toMatch(/<div class="toast-region" role="status" aria-live="polite" aria-atomic="true"><\/div>/);
+  });
+
+  it('FloatingRateDock keeps desktop dialog inline without aria-modal when expanded in non-mobile SSR', () => {
+    const dict = getDictionary('en');
+    const state = {
+      ...createInitialState('en', snapshot.fedFunds.mid),
+      dockExpanded: true,
+    };
+    const html = renderToStaticMarkup(
+      createElement(FloatingRateDock, {
+        dict,
+        state,
+        ranges: RANGES,
+        summaryLine: 'Official Dot Plot',
+        onSetMode: () => {},
+        onRateChange: () => {},
+        onBondSliderChange: () => {},
+        onToggleDock: () => {},
+        onReset: () => {},
+      }),
+    );
+
+    expect(html).toMatch(/role="dialog"/);
+    expect(html).not.toMatch(/aria-modal="true"/);
+  });
+});
