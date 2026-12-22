@@ -34,27 +34,111 @@ interface ChartAreaContext {
   };
 }
 
-/* Soft blue area wash under the official dot path (scriptable gradient). */
-function dotAreaFill(context: ChartAreaContext): string | CanvasGradient {
-  const { ctx, chartArea } = context.chart;
-  if (!chartArea) return 'rgba(29, 78, 216, 0.08)';
-  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-  gradient.addColorStop(0, 'rgba(29, 78, 216, 0.20)');
-  gradient.addColorStop(1, 'rgba(29, 78, 216, 0.02)');
-  return gradient;
+export interface ChartPalette {
+  dec: string;
+  decAreaStart: string;
+  decAreaEnd: string;
+  decAreaFallback: string;
+  sep: string;
+  custom: string;
+  dotway: string;
+  traditional: string;
+  pointFill: string;
+  tick: string;
+  grid: string;
 }
 
-function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): Array<Record<string, unknown>> {
+/* Aligned with src/ui/tokens/theme.css tokens so every series meets >= 3:1
+   non-text contrast (WCAG 2.2 SC 1.4.11) against --card (#FFFFFF / #111827). */
+export function getChartColors(theme: 'light' | 'dark'): ChartPalette {
+  if (theme === 'dark') {
+    return {
+      dec: '#3B82F6', // --brand (4.82:1 on #111827)
+      decAreaStart: 'rgba(59, 130, 246, 0.24)',
+      decAreaEnd: 'rgba(59, 130, 246, 0.02)',
+      decAreaFallback: 'rgba(59, 130, 246, 0.10)',
+      sep: '#94A3B8', // --faint (6.92:1 on #111827)
+      custom: '#F87171', // --loss (6.41:1 on #111827)
+      dotway: '#3B82F6', // --brand (4.82:1 on #111827)
+      traditional: '#94A3B8', // --faint (6.92:1 on #111827)
+      pointFill: '#111827', // --card
+      tick: '#94A3B8',
+      grid: 'rgba(148, 163, 184, 0.16)',
+    };
+  }
+  return {
+    dec: '#1D4ED8', // --brand (6.70:1 on #FFFFFF)
+    decAreaStart: 'rgba(29, 78, 216, 0.20)',
+    decAreaEnd: 'rgba(29, 78, 216, 0.02)',
+    decAreaFallback: 'rgba(29, 78, 216, 0.08)',
+    sep: '#64748B', // --faint (4.76:1 on #FFFFFF)
+    custom: '#DC2626', // --loss-solid (4.83:1 on #FFFFFF)
+    dotway: '#1D4ED8', // --brand (6.70:1 on #FFFFFF)
+    traditional: '#64748B', // --seg-cash (4.76:1 on #FFFFFF)
+    pointFill: '#FFFFFF', // --card
+    tick: '#64748B',
+    grid: 'rgba(15, 23, 42, 0.06)',
+  };
+}
+
+function formatRatePct(value: number): string {
+  const fixed3 = value.toFixed(3);
+  return `${fixed3.endsWith('0') ? value.toFixed(2) : fixed3}%`;
+}
+
+function formatWeightPct(value: number): string {
+  return `${value}%`;
+}
+
+export function buildDotSummary(dict: TranslationDictionary, dotChart: DotChartData): string {
+  const formatSeries = (label: string, values: number[]) =>
+    `${label}: ${dotChart.labels.map((period, i) => `${period} ${formatRatePct(values[i] ?? 0)}`).join(', ')}`;
+  const parts = [
+    formatSeries(dict.charts.officialDec, dotChart.dec),
+    formatSeries(dict.charts.officialSep, dotChart.sep),
+  ];
+  if (dotChart.custom) {
+    parts.push(formatSeries(dict.charts.customPath, dotChart.custom));
+  }
+  return `${parts.join('. ')}.`;
+}
+
+export function buildCompareSummary(dict: TranslationDictionary, compareChart: CompareChartData): string {
+  const items = compareChart.labels.map(
+    (label, i) =>
+      `${label} ${formatWeightPct(compareChart.dotway[i] ?? 0)} ${dict.charts.vsSeparator} ${formatWeightPct(compareChart.traditional[i] ?? 0)}`,
+  );
+  return `${dict.charts.dotway} ${dict.charts.vsSeparator} ${dict.charts.traditional}: ${items.join(', ')}.`;
+}
+
+/* Soft blue area wash under the official dot path (scriptable gradient). */
+function createDotAreaFill(palette: ChartPalette) {
+  return (context: ChartAreaContext): string | CanvasGradient => {
+    const { ctx, chartArea } = context.chart;
+    if (!chartArea) return palette.decAreaFallback;
+    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    gradient.addColorStop(0, palette.decAreaStart);
+    gradient.addColorStop(1, palette.decAreaEnd);
+    return gradient;
+  };
+}
+
+export function buildDotDatasets(
+  dict: TranslationDictionary,
+  dotChart: DotChartData,
+  theme: 'light' | 'dark' = 'light',
+): Array<Record<string, unknown>> {
+  const palette = getChartColors(theme);
   const datasets: Array<Record<string, unknown>> = [
     {
       label: dict.charts.officialDec,
       data: dotChart.dec,
-      borderColor: '#1D4ED8',
-      backgroundColor: dotAreaFill,
+      borderColor: palette.dec,
+      backgroundColor: createDotAreaFill(palette),
       fill: true,
       borderWidth: 2.5,
-      pointBackgroundColor: '#FFFFFF',
-      pointBorderColor: '#1D4ED8',
+      pointBackgroundColor: palette.pointFill,
+      pointBorderColor: palette.dec,
       pointBorderWidth: 2.5,
       pointRadius: 4.5,
       pointHoverRadius: 6,
@@ -63,10 +147,10 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
     {
       label: dict.charts.officialSep,
       data: dotChart.sep,
-      borderColor: '#94A3B8',
+      borderColor: palette.sep,
       borderDash: [6, 5],
       backgroundColor: 'rgba(148, 163, 184, 0)',
-      pointBackgroundColor: '#94A3B8',
+      pointBackgroundColor: palette.sep,
       pointRadius: 3,
       tension: 0.3,
     },
@@ -75,10 +159,10 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
     datasets.push({
       label: dict.charts.customPath,
       data: dotChart.custom,
-      borderColor: '#DC2626',
-      backgroundColor: '#DC2626',
-      pointBackgroundColor: '#FFFFFF',
-      pointBorderColor: '#DC2626',
+      borderColor: palette.custom,
+      backgroundColor: palette.custom,
+      pointBackgroundColor: palette.pointFill,
+      pointBorderColor: palette.custom,
       pointBorderWidth: 2.5,
       pointRadius: 4.5,
       tension: 0.3,
@@ -87,17 +171,25 @@ function buildDotDatasets(dict: TranslationDictionary, dotChart: DotChartData): 
   return datasets;
 }
 
-function buildCompareDatasets(
+export function buildCompareDatasets(
   dict: TranslationDictionary,
   compareChart: CompareChartData,
-  theme: 'light' | 'dark',
+  theme: 'light' | 'dark' = 'light',
 ): Array<Record<string, unknown>> {
+  const palette = getChartColors(theme);
   return [
-    { label: dict.charts.dotway, data: compareChart.dotway, backgroundColor: '#1D4ED8', borderRadius: 6, borderSkipped: 'start', maxBarThickness: 34 },
+    {
+      label: dict.charts.dotway,
+      data: compareChart.dotway,
+      backgroundColor: palette.dotway,
+      borderRadius: 6,
+      borderSkipped: 'start',
+      maxBarThickness: 34,
+    },
     {
       label: dict.charts.traditional,
       data: compareChart.traditional,
-      backgroundColor: theme === 'dark' ? '#64748B' : '#C3CAD6',
+      backgroundColor: palette.traditional,
       borderRadius: 6,
       borderSkipped: 'start',
       maxBarThickness: 34,
@@ -161,8 +253,9 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         Legend,
         Tooltip,
       );
-      const tickColor = theme === 'dark' ? '#94A3B8' : '#64748B';
-      const gridColor = theme === 'dark' ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.06)';
+      const palette = getChartColors(theme);
+      const tickColor = palette.tick;
+      const gridColor = palette.grid;
       Chart.defaults.color = tickColor;
       Chart.defaults.plugins.legend.position = 'top';
       Chart.defaults.plugins.legend.align = 'end';
@@ -175,7 +268,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       const latest = latestRef.current;
       const dot = new Chart(dotRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'line',
-        data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart) as never },
+        data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart, theme) as never },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -242,30 +335,97 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
     const { dot, compare } = instancesRef.current;
     if (!dot || !compare) return;
     dot.data.labels = dotChart.labels;
-    dot.data.datasets = buildDotDatasets(dict, dotChart);
+    dot.data.datasets = buildDotDatasets(dict, dotChart, theme);
     dot.update();
     compare.data.labels = compareChart.labels;
     compare.data.datasets = buildCompareDatasets(dict, compareChart, theme);
     compare.update();
   }, [dict, dotChart, compareChart, theme]);
 
+  const dotSummaryId = 'dw-dot-chart-summary';
+  const compareSummaryId = 'dw-compare-chart-summary';
+  const dotSummary = buildDotSummary(dict, dotChart);
+  const compareSummary = buildCompareSummary(dict, compareChart);
+
   return (
     <div className="chart-grid">
       <section className="card chart-card" aria-label={dict.charts.dotTitle}>
         <h2>{dict.charts.dotTitle}</h2>
         <div className="chart-box">
-          <canvas ref={dotRef} role="img" aria-label={dict.charts.dotTitle}>
-            {dict.charts.dotTitle}: {dotChart.dec.join(', ')}
-          </canvas>
+          <canvas
+            ref={dotRef}
+            role="img"
+            aria-label={dict.charts.dotTitle}
+            aria-describedby={dotSummaryId}
+          />
         </div>
+        <p id={dotSummaryId} className="sr-only">
+          {dotSummary}
+        </p>
+        <details className="faq chart-disclosure">
+          <summary>{dict.charts.dotTableToggle}</summary>
+          <div className="table-scroll">
+            <table className="chart-data-table">
+              <caption className="sr-only">{dict.charts.dotTableCaption}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{dict.charts.colPeriod}</th>
+                  <th scope="col">{dict.charts.officialDec}</th>
+                  <th scope="col">{dict.charts.officialSep}</th>
+                  {dotChart.custom ? <th scope="col">{dict.charts.customPath}</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {dotChart.labels.map((period, index) => (
+                  <tr key={period}>
+                    <th scope="row">{period}</th>
+                    <td className="num">{formatRatePct(dotChart.dec[index] ?? 0)}</td>
+                    <td className="num">{formatRatePct(dotChart.sep[index] ?? 0)}</td>
+                    {dotChart.custom ? <td className="num">{formatRatePct(dotChart.custom[index] ?? 0)}</td> : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
       <section className="card chart-card" aria-label={dict.charts.compareTitle}>
         <h2>{dict.charts.compareTitle}</h2>
         <div className="chart-box">
-          <canvas ref={compareRef} role="img" aria-label={dict.charts.compareTitle}>
-            {dict.charts.compareTitle}: {compareChart.dotway.join(', ')}
-          </canvas>
+          <canvas
+            ref={compareRef}
+            role="img"
+            aria-label={dict.charts.compareTitle}
+            aria-describedby={compareSummaryId}
+          />
         </div>
+        <p id={compareSummaryId} className="sr-only">
+          {compareSummary}
+        </p>
+        <details className="faq chart-disclosure">
+          <summary>{dict.charts.compareTableToggle}</summary>
+          <div className="table-scroll">
+            <table className="chart-data-table">
+              <caption className="sr-only">{dict.charts.compareTableCaption}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{dict.charts.colCategory}</th>
+                  <th scope="col">{dict.charts.dotway}</th>
+                  <th scope="col">{dict.charts.traditional}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {compareChart.labels.map((category, index) => (
+                  <tr key={category}>
+                    <th scope="row">{category}</th>
+                    <td className="num">{formatWeightPct(compareChart.dotway[index] ?? 0)}</td>
+                    <td className="num">{formatWeightPct(compareChart.traditional[index] ?? 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </section>
     </div>
   );

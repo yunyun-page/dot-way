@@ -145,7 +145,14 @@
     "officialSep": "2026년 9월",
     "customPath": "내 시나리오",
     "dotway": "DotWay",
-    "traditional": "전통 60/40"
+    "traditional": "전통 60/40",
+    "dotTableToggle": "점도표 데이터 표 보기",
+    "compareTableToggle": "배분 비교 데이터 표 보기",
+    "dotTableCaption": "시점별 연준 FOMC 점도표 예상 기준금리",
+    "compareTableCaption": "자산군별 DotWay 대 전통 60/40 포트폴리오 비중",
+    "colPeriod": "시점",
+    "colCategory": "자산군",
+    "vsSeparator": "대"
   },
   "faq": {
     "title": "자주 묻는 질문",
