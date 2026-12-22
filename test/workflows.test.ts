@@ -54,7 +54,9 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(raw).toContain('/_astro/*');
     expect(raw).toContain('max-age=31536000, immutable');
     // Narrow allow-list for the fonts + Cloudflare Web Analytics the site actually loads.
-    expect(raw).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com");
+    // Inline script hashes are injected into dist/_headers at build time.
+    expect(raw).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(raw).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(raw).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(raw).toContain("font-src 'self' data: https://fonts.gstatic.com");
     expect(raw).toContain("connect-src 'self' https://cloudflareinsights.com");
