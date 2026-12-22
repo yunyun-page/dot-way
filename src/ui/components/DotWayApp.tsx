@@ -21,6 +21,7 @@ import { createInitialState, transitionState, type AppState } from '../store/use
 import { AllocationTable, type AllocationRow } from './AllocationTable';
 import { BondComparePanel, type BondScenarioRow } from './BondComparePanel';
 import { FloatingRateDock, type DockRanges } from './FloatingRateDock';
+import { HeaderActionBar } from './HeaderActionBar';
 import { HeroVerdict } from './HeroVerdict';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { MacroCharts } from './MacroCharts';
@@ -290,52 +291,59 @@ export function DotWayApp(props: DotWayAppProps) {
     void copyText(report, dict.nav.copied);
   };
 
+  const freshnessLabel = `${t(props.locale, dict.freshness.updatedAgo, { date: props.snapshot.asOfDate })} · ${
+    props.snapshot.sourceStatus === 'live' ? dict.freshness.live : dict.freshness.cached
+  }`;
+
   return (
     <main className="dw-wrap">
-      <header className="dw-header">
-        <span className="dw-brand-dual">
-          <a className="dw-service-link" href={getLocalizedPath('/', props.locale)} draggable={false}>
-            <img
-              className="dw-service-logo"
-              src="/favicon.svg"
-              width={32}
-              height={32}
-              alt=""
-              draggable={false}
-            />
-            <span className="dw-logo">
-              Dot<span>Way</span>
-            </span>
-          </a>
-        </span>
-        <span className="neu hide-mobile" style={{ fontSize: 12, fontWeight: 600 }}>{dict.nav.brandTagline}</span>
-        <span className="spacer" />
-        <span className="chip hide-mobile num">
-          {t(props.locale, dict.freshness.updatedAgo, { date: props.snapshot.asOfDate })} ·{' '}
-          {props.snapshot.sourceStatus === 'live' ? dict.freshness.live : dict.freshness.cached}
-        </span>
-        <LocaleSwitcher locale={props.locale} currentPath={props.currentPath} />
-        <button type="button" className="btn hide-mobile" onClick={handleShare}>{dict.nav.shareScenario}</button>
-        <button type="button" className="btn primary hide-mobile" onClick={handleCopyPlan}>{dict.nav.copyUsdPlan}</button>
-        <button
-          type="button"
-          className="btn theme-toggle-btn"
-          onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
-          aria-label={dict.nav.themeToggle}
-          title={dict.nav.themeToggle}
-        >
-          {state.theme === 'light' ? (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-          )}
-        </button>
-      </header>
+      <div className="dw-topbar">
+        <header className="dw-header">
+          <span className="dw-brand-dual">
+            <a className="dw-service-link" href={getLocalizedPath('/', props.locale)} draggable={false}>
+              <img
+                className="dw-service-logo"
+                src="/favicon.svg"
+                width={32}
+                height={32}
+                alt=""
+                draggable={false}
+              />
+              <span className="dw-logo">
+                Dot<span>Way</span>
+              </span>
+            </a>
+          </span>
+          <span className="neu" style={{ fontSize: 12, fontWeight: 600 }}>{dict.nav.brandTagline}</span>
+          <span className="spacer" />
+          <LocaleSwitcher locale={props.locale} currentPath={props.currentPath} />
+          <button
+            type="button"
+            className="btn theme-toggle-btn"
+            onClick={() => dispatch({ type: 'TOGGLE_THEME' })}
+            aria-label={dict.nav.themeToggle}
+            title={dict.nav.themeToggle}
+          >
+            {state.theme === 'light' ? (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            )}
+          </button>
+        </header>
+        <HeaderActionBar
+          freshnessLabel={freshnessLabel}
+          shareLabel={dict.nav.shareScenario}
+          copyPlanLabel={dict.nav.copyUsdPlan}
+          onShare={handleShare}
+          onCopyPlan={handleCopyPlan}
+        />
+      </div>
 
       <FloatingRateDock
         dict={dict}

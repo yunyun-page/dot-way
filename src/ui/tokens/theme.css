@@ -43,8 +43,11 @@ button, input, select, textarea, summary, output { font-family: inherit; }
 a { color: var(--brand); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .dw-wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 96px; }
-.dw-header { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 4px; }
+.dw-topbar { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 4px; }
+.dw-header { flex: 1; min-width: 0; height: 100%; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; }
 .dw-header .spacer { flex: 1; min-width: 0; }
+.dw-action-bar { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 12px; flex-shrink: 0; }
+.dw-action-buttons { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 12px; flex-shrink: 0; }
 .dw-brand-dual { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; min-width: 0; }
 .dw-brand-dual, .dw-brand-dual a, .dw-brand-dual img { user-select: none; -webkit-user-drag: none; }
 .dw-service-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; line-height: 1; color: inherit; text-decoration: none; border-radius: 8px; }
@@ -70,7 +73,7 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .btn:disabled:hover { background: var(--track); }
 .btn.soft:disabled:hover { background: var(--tint-blue); }
 .btn.active { background: var(--tint-blue); border-color: transparent; color: var(--brand); }
-.dw-header .chip { white-space: nowrap; height: var(--control-h); }
+.dw-action-bar .chip { white-space: nowrap; height: var(--control-h); }
 .theme-toggle-btn { padding: 0; width: var(--control-h); height: var(--control-h); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .theme-toggle-btn svg { width: var(--icon-size); height: var(--icon-size); display: block; }
 /* Segment tracks: one light-gray rail, white active segment with a whisper of shadow. */
@@ -82,7 +85,7 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .seg-btn.active, .mode-toggle button.active, .locale-switch a.active { background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); }
 .locale-switch { height: var(--control-h); }
 .locale-switch a { height: 34px; font-weight: 700; }
-.dw-header .btn, .dw-header .chip { flex-shrink: 0; }
+.dw-header .btn, .dw-action-bar .btn, .dw-action-bar .chip { flex-shrink: 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 32px; margin: 24px 0; scroll-margin-top: 140px; }
 .card h2 { margin: 0 0 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.015em; }
 .card h2::before, .closing-title::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-right: 10px; vertical-align: 2px; }
@@ -116,7 +119,7 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .summary-bar div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; min-width: 0; white-space: nowrap; overflow: hidden; border-radius: 7px; }
 .seg-cash { background: var(--seg-cash); } .seg-eq { background: var(--seg-eq); } .seg-hedge { background: var(--seg-hedge); }
 .ledger-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.ledger-stat { border-top: 2px solid var(--cash); padding-top: 10px; }
+.ledger-stat { border-top: 2px solid var(--cash); padding-top: 10px; min-width: 0; overflow-wrap: anywhere; }
 .ledger-stat .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #CBD5E1; }
 .ledger-stat .val { font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: #fff; margin-top: 2px; }
 
@@ -229,7 +232,12 @@ details.faq:last-of-type { margin-bottom: 0; }
   .dw-header .neu { display: none; }
 }
 @media (max-width: 900px) {
-  .dw-header .chip { display: none; }
+  .dw-topbar { display: contents; position: static; height: auto; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; padding: 0; }
+  .dw-header { position: sticky; top: 0; z-index: 30; height: 64px; flex: none; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 4px; }
+  .dw-action-bar { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  .dw-action-bar .chip { white-space: normal; height: auto; min-height: 32px; max-width: 100%; margin-right: auto; }
+  .dw-action-buttons { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+  .dw-action-bar .btn { flex-shrink: 1; max-width: 100%; white-space: normal; text-align: center; }
   .dock-summary-line { display: none; }
   .hero-grid { grid-template-columns: 1fr; gap: 26px; }
   .hero-ledger { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); padding: 22px 0 2px; }
@@ -243,8 +251,8 @@ details.faq:last-of-type { margin-bottom: 0; }
   .bond-cards { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .dw-header { height: 52px; gap: 8px; padding: 0 2px; }
-  .dw-header .hide-mobile { display: none; }
+  .dw-header { min-height: 52px; height: auto; gap: 8px; padding: 6px 2px; }
+  .dw-action-bar { padding: 8px 2px; }
   .hero-band { padding: 22px 20px 24px; border-radius: 18px; }
   .ticker-line strong { flex-basis: 100%; order: 3; }
   .ticker-line .neu { margin-left: auto; }
