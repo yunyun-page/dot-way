@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import type { AppState } from '../store/useDotWayStore';
 import type { TranslationDictionary } from '../../i18n/types';
 
@@ -102,6 +103,7 @@ export function FloatingRateDock(props: Props) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const desktopToggleRef = useRef<HTMLButtonElement | null>(null);
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  const restoreFocusRef = useRef(false);
   const mobileDockRef = useRef<HTMLDivElement | null>(null);
   // The mobile bottom sheet is the only modal layout (backdrop + focus trap);
   // the desktop panel is inline, so aria-modal must follow that split.
@@ -116,6 +118,31 @@ export function FloatingRateDock(props: Props) {
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  // Isolate background content while the mobile bottom sheet is open so screen
+  // readers and keyboard navigation stay confined to the portaled modal dialog.
+  useEffect(() => {
+    if (!state.dockExpanded || !isMobileLayout) return;
+    const appRoot = mobileToggleRef.current?.closest('main') ?? document.querySelector<HTMLElement>('main.dw-wrap');
+    if (!appRoot) return;
+    const prevInert = appRoot.hasAttribute('inert');
+    const prevAriaHidden = appRoot.getAttribute('aria-hidden');
+    appRoot.setAttribute('inert', '');
+    appRoot.setAttribute('aria-hidden', 'true');
+    return () => {
+      if (!prevInert) appRoot.removeAttribute('inert');
+      if (prevAriaHidden === null) appRoot.removeAttribute('aria-hidden');
+      else appRoot.setAttribute('aria-hidden', prevAriaHidden);
+    };
+  }, [state.dockExpanded, isMobileLayout]);
+
+  // Restore focus after closing (and after inert cleanup above has run).
+  useEffect(() => {
+    if (state.dockExpanded || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    const trigger = isMobileLayout ? mobileToggleRef.current : desktopToggleRef.current;
+    trigger?.focus();
+  }, [state.dockExpanded, isMobileLayout]);
 
   useEffect(() => {
     const rootStyle = document.documentElement.style;
@@ -152,10 +179,14 @@ export function FloatingRateDock(props: Props) {
   // keyboard users are not dropped on <body>. Escape works from anywhere
   // (not only while focus is inside the panel), handled below.
   const handleClose = useCallback(() => {
+    restoreFocusRef.current = true;
     props.onToggleDock();
-    const trigger = isMobileLayout ? mobileToggleRef.current : desktopToggleRef.current;
-    trigger?.focus();
-  }, [props.onToggleDock, isMobileLayout]);
+  }, [props.onToggleDock]);
+
+  const handleReset = useCallback(() => {
+    restoreFocusRef.current = true;
+    props.onReset();
+  }, [props.onReset]);
 
   useEffect(() => {
     if (!state.dockExpanded) return;
@@ -186,6 +217,48 @@ export function FloatingRateDock(props: Props) {
     </span>
   );
 
+  const dockDialog = state.dockExpanded ? (
+    <>
+      <div className="bottom-sheet-backdrop" onClick={handleClose} />
+      <div
+        ref={panelRef}
+        className="dock-panel bottom-sheet"
+        role="dialog"
+        aria-modal={isMobileLayout ? true : undefined}
+        aria-label={dict.dock.customSliders}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            handleClose();
+            return;
+          }
+          // Focus trap only in the mobile bottom-sheet layout, where the
+          // backdrop blocks pointer access to the page behind the dialog.
+          if (e.key !== 'Tab' || !isMobileLayout) return;
+          const focusables = [...(panelRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+          ) ?? [])].filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0]!;
+          const last = focusables[focusables.length - 1]!;
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <strong>{dict.dock.customSliders}</strong>
+          <button type="button" className="btn" autoFocus onClick={handleClose}>{dict.dock.close}</button>
+        </div>
+        <SliderRows {...props} onReset={handleReset} />
+      </div>
+    </>
+  ) : null;
+
   return (
     <>
       <div className="dock-desktop">
@@ -206,47 +279,9 @@ export function FloatingRateDock(props: Props) {
         </button>
       </div>
 
-      {state.dockExpanded ? (
-        <>
-          <div className="bottom-sheet-backdrop" onClick={handleClose} />
-          <div
-            ref={panelRef}
-            className="dock-panel bottom-sheet"
-            role="dialog"
-            aria-modal={isMobileLayout ? true : undefined}
-            aria-label={dict.dock.customSliders}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                e.stopPropagation();
-                handleClose();
-                return;
-              }
-              // Focus trap only in the mobile bottom-sheet layout, where the
-              // backdrop blocks pointer access to the page behind the dialog.
-              if (e.key !== 'Tab' || !isMobileLayout) return;
-              const focusables = [...(panelRef.current?.querySelectorAll<HTMLElement>(
-                'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-              ) ?? [])].filter((el) => el.offsetParent !== null);
-              if (focusables.length === 0) return;
-              const first = focusables[0]!;
-              const last = focusables[focusables.length - 1]!;
-              if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-              } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-              }
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong>{dict.dock.customSliders}</strong>
-              <button type="button" className="btn" autoFocus onClick={handleClose}>{dict.dock.close}</button>
-            </div>
-            <SliderRows {...props} />
-          </div>
-        </>
-      ) : null}
+      {dockDialog && isMobileLayout && typeof document !== 'undefined'
+        ? createPortal(dockDialog, document.body)
+        : dockDialog}
     </>
   );
 }
