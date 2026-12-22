@@ -102,6 +102,7 @@ export function FloatingRateDock(props: Props) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const desktopToggleRef = useRef<HTMLButtonElement | null>(null);
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDockRef = useRef<HTMLDivElement | null>(null);
   // The mobile bottom sheet is the only modal layout (backdrop + focus trap);
   // the desktop panel is inline, so aria-modal must follow that split.
   const [isMobileLayout, setIsMobileLayout] = useState(
@@ -115,6 +116,37 @@ export function FloatingRateDock(props: Props) {
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  useEffect(() => {
+    const rootStyle = document.documentElement.style;
+    const dockEl = mobileDockRef.current;
+    if (!isMobileLayout || !dockEl) {
+      rootStyle.removeProperty('--mobile-dock-h');
+      return;
+    }
+
+    const syncHeight = () => {
+      const height = dockEl.getBoundingClientRect().height;
+      if (height > 0) {
+        rootStyle.setProperty('--mobile-dock-h', `${height.toFixed(1)}px`);
+      } else {
+        rootStyle.removeProperty('--mobile-dock-h');
+      }
+    };
+
+    syncHeight();
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => rootStyle.removeProperty('--mobile-dock-h');
+    }
+
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(dockEl);
+    return () => {
+      observer.disconnect();
+      rootStyle.removeProperty('--mobile-dock-h');
+    };
+  }, [isMobileLayout]);
 
   // Closing returns focus to the Details trigger that opened the panel, so
   // keyboard users are not dropped on <body>. Escape works from anywhere
@@ -167,7 +199,7 @@ export function FloatingRateDock(props: Props) {
         </div>
       </div>
 
-      <div className="mobile-dock-bar">
+      <div ref={mobileDockRef} className="mobile-dock-bar">
         {toggle}
         <button type="button" ref={mobileToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
           {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
