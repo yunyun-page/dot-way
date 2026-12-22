@@ -111,11 +111,15 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
       }
 
       const wf = loadWorkflow(path);
-      for (const job of Object.values(wf.jobs) as Array<{ steps: Array<Record<string, any>> }>) {
+      for (const [jobName, job] of Object.entries(wf.jobs) as Array<[string, { steps: Array<Record<string, any>> }]>) {
         const checkoutSteps = job.steps.filter((s) => typeof s.uses === 'string' && s.uses.startsWith('actions/checkout@'));
         expect(checkoutSteps).toHaveLength(1);
         if (path.endsWith('sync-6h-data.yml')) {
-          expect(checkoutSteps[0].with?.['persist-credentials']).not.toBe(false);
+          if (jobName === 'redeploy') {
+            expect(checkoutSteps[0].with?.['persist-credentials']).toBe(false);
+          } else {
+            expect(checkoutSteps[0].with?.['persist-credentials']).not.toBe(false);
+          }
         } else {
           expect(checkoutSteps[0].with?.['persist-credentials']).toBe(false);
         }
