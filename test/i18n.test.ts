@@ -51,4 +51,26 @@ describe('TC-13 i18n key parity and localized paths', () => {
     expect(JSON.stringify(enLd)).toContain('2027: 4.60%');
     expect(JSON.stringify(enLd)).not.toContain('{r2027}');
   });
+
+  it('localized ARIA label keys exist, are non-empty, and use Korean in ko.json', () => {
+    const enLabels = [
+      en.hero.verdictRegionLabel,
+      en.macroStrip.regionLabel,
+      en.dock.rateModeLabel,
+      en.nav.languageLabel,
+    ];
+    const koLabels = [
+      ko.hero.verdictRegionLabel,
+      ko.macroStrip.regionLabel,
+      ko.dock.rateModeLabel,
+      ko.nav.languageLabel,
+    ];
+
+    for (let i = 0; i < enLabels.length; i++) {
+      expect(enLabels[i].trim().length).toBeGreaterThan(0);
+      expect(koLabels[i].trim().length).toBeGreaterThan(0);
+      expect(koLabels[i]).not.toBe(enLabels[i]);
+      expect(koLabels[i]).toMatch(/[\uAC00-\uD7A3]/);
+    }
+  });
 });

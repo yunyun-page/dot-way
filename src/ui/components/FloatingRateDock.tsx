@@ -134,7 +134,7 @@ export function FloatingRateDock(props: Props) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [state.dockExpanded, handleClose]);
   const toggle = (
-    <span className="mode-toggle" role="group" aria-label="Rate mode">
+    <span className="mode-toggle" role="group" aria-label={dict.dock.rateModeLabel}>
       <button
         type="button"
         className={state.rateMode === 'dotplot' ? 'active' : undefined}

@@ -9,6 +9,7 @@
   "nav": {
     "brandTagline": "Your USD allocation, the Dot Way.",
     "hubLabel": "Go to the Yunyun service hub",
+    "languageLabel": "Language",
     "shareScenario": "Share Scenario",
     "copyUsdPlan": "Copy USD Plan",
     "copied": "Copied!",
@@ -25,6 +26,7 @@
   },
   "hero": {
     "title": "FOMC Done. Bonds or Stocks With Your USD Today?",
+    "verdictRegionLabel": "Verdict",
     "subtitle": "The Fed's Dot Plot just voted. See exactly where your new USD should go — and whether to sell the bonds you already own.",
     "tickerLabel": "6h Market Brief",
     "expand": "Show more",
@@ -53,6 +55,7 @@
     "hedgesBonds": "Hedges/Bonds"
   },
   "macroStrip": {
+    "regionLabel": "Macro indicators",
     "ffr": "Fed Funds (mid)",
     "dot2027": "2027 Dot",
     "yields": "10Y / 20Y Treasury",
@@ -61,6 +64,7 @@
     "vix": "VIX"
   },
   "dock": {
+    "rateModeLabel": "Rate mode",
     "dotPlot": "Fed Dot Plot (Auto)",
     "customSliders": "Custom Sliders",
     "sliders": "Sliders",
