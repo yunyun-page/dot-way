@@ -84,11 +84,14 @@ const faqParams = {
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(buildWebAppJsonLd(locale, canonical))} />}
   </head>
   <body>
+    <a class="skip-link" href="#main-content">{dict.nav.skipToMain}</a>
     <slot />
     {hubCorner && (
-      <a class="dw-hub-corner" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} title={dict.nav.hubLabel}>
-        <img src={YUNYUN_HUB_LOGO_LIGHT} width="28" height="28" alt="" />
-      </a>
+      <nav aria-label={dict.nav.hubLabel}>
+        <a class="dw-hub-corner" href={YUNYUN_HUB_URL} aria-label={dict.nav.hubLabel} title={dict.nav.hubLabel}>
+          <img src={YUNYUN_HUB_LOGO_LIGHT} width="28" height="28" alt="" />
+        </a>
+      </nav>
     )}
     <noscript><p class="footer-note">{dict.seo.noJs}</p></noscript>
   </body>

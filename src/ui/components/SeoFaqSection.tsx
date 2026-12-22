@@ -1,4 +1,4 @@
-import { getLocalizedPath, t } from '../../i18n/index';
+import { t } from '../../i18n/index';
 import type { Locale, TranslationDictionary } from '../../i18n/types';
 
 interface Props {
@@ -28,7 +28,7 @@ export function SeoFaqSection({ dict, locale, faqParams }: Props) {
         </div>
 
         <div className="closing-col">
-          <h3 className="closing-title" aria-label={dict.footer.triggersTitle}>{dict.footer.triggersTitle}</h3>
+          <h2 className="closing-title">{dict.footer.triggersTitle}</h2>
           <aside className="flips-card">
             {triggers.map((trigger) => (
               <div key={trigger.num} className="flip-row">
@@ -39,16 +39,6 @@ export function SeoFaqSection({ dict, locale, faqParams }: Props) {
           </aside>
         </div>
       </div>
-
-      <p className="footer-note">
-        {dict.footer.sources}
-        <br />
-        {dict.footer.disclaimer}
-        <br />
-        <a href={getLocalizedPath('/privacy', locale)}>{dict.footer.privacy}</a>
-        {' · '}
-        <a href={getLocalizedPath('/terms', locale)}>{dict.footer.terms}</a>
-      </p>
     </section>
   );
 }
