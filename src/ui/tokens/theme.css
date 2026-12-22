@@ -2,9 +2,9 @@
    Flat hierarchy: page -> card (1 level) -> light tile / segment track (no nested boxes). */
 :root {
   --bg: #F6F8FA; --card: #FFFFFF; --surface-low: #F1F5F9;
-  --track: #EDF1F5; --track-hover: #E2E8F0;
+  --track: #EDF1F5; --track-hover: #E2E8F0; --slider-track: #768396;
   --tile: #F8FAFC; --tint-blue: #EFF6FF; --tint-blue-hover: #DBEAFE;
-  --border: rgba(15, 23, 42, 0.06); --border-strong: rgba(15, 23, 42, 0.12);
+  --border: rgba(15, 23, 42, 0.06); --border-strong: #768396;
   --text: #0F172A; --muted: #52627A; --faint: #64748B;
   --gold: #D97706; --paper: #F6F8FA; --cash: #94A3B8;
   --seg-cash: #64748B; --seg-eq: #1D4ED8; --seg-hedge: #B45309;
@@ -21,9 +21,9 @@
 }
 [data-theme="dark"] {
   --bg: #0B1220; --card: #111827; --surface-low: #1E293B;
-  --track: #1E293B; --track-hover: #273549;
+  --track: #1E293B; --track-hover: #273549; --slider-track: #64748B;
   --tile: #16213A; --tint-blue: rgba(59, 130, 246, 0.16); --tint-blue-hover: rgba(59, 130, 246, 0.24);
-  --border: rgba(148, 163, 184, 0.14); --border-strong: rgba(148, 163, 184, 0.28);
+  --border: rgba(148, 163, 184, 0.14); --border-strong: #64748B;
   --text: #F8FAFC; --muted: #94A3B8; --faint: #94A3B8;
   --tint-blue-old: #16233F;
   --brand: #3B82F6; --brand-hover: #60A5FA; --brand-soft: #93C5FD;
@@ -159,14 +159,14 @@ td.cell-changed, span.cell-changed { animation: dw-highlight 250ms ease-out; bor
 .slider-row output { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Custom sliders: thin track with filled portion (--p set inline), plain round thumb.
    The input keeps a 20px hit area while only the 4px rail is painted. */
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; border-radius: 999px; background: linear-gradient(to right, var(--text) var(--p, 50%), var(--track) var(--p, 50%)) center / 100% 4px no-repeat; outline-offset: 2px; cursor: pointer; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; border-radius: 999px; background: linear-gradient(to right, var(--text) var(--p, 50%), var(--slider-track) var(--p, 50%)) center / 100% 4px no-repeat; outline-offset: 2px; cursor: pointer; }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--card); border: 2px solid var(--text); box-shadow: var(--shadow-sm); cursor: grab; }
 input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
-input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--slider-track); }
 input[type="range"]::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--text); }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--text); box-shadow: var(--shadow-sm); cursor: grab; }
 input[type="number"], input[type="text"] { border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card); color: var(--text); padding: 9px 12px; min-height: var(--control-h); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-input[type="number"]:focus, input[type="text"]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
+input[type="number"]:focus, input[type="text"]:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
 .field-unit { position: relative; display: inline-flex; align-items: center; }
 .field-unit input { text-align: right; }
 .field-unit .unit-suffix { position: absolute; right: 11px; color: var(--muted); font-size: 13px; font-weight: 600; pointer-events: none; }
@@ -299,6 +299,16 @@ details.faq:last-of-type { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   td.cell-changed, span.cell-changed { animation: none; }
   svg.glyph-icon, .dw-hub-corner, details.faq summary::after { transition: none; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  input[type="number"], input[type="text"] { border-color: ButtonBorder; }
+  input[type="range"] { background: none; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: CanvasText; border: 1px solid ButtonBorder; }
+  input[type="range"]::-webkit-slider-thumb { background: Canvas; border: 2px solid ButtonText; margin-top: -8px; }
+  input[type="range"]::-moz-range-track { background: CanvasText; border: 1px solid ButtonBorder; }
+  input[type="range"]::-moz-range-progress { background: Highlight; }
+  input[type="range"]::-moz-range-thumb { background: Canvas; border: 2px solid ButtonText; }
 }
 /* Brand lockup Compact below 640px; the header layout breakpoint above (640px) is unchanged. */
 @media (max-width: 639px) {
