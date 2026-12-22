@@ -1,5 +1,6 @@
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { collectInlineScriptHashes } from './csp-headers.mjs';
 
 const failures = [];
 
@@ -40,13 +41,53 @@ expectIncludes(en, 'SGOV', 'en default tickers in SSR HTML');
 expectIncludes(ko, 'SGOV', 'ko default tickers in SSR HTML');
 expectRegex(en, /37%/, 'en default cash weight 37% in SSR HTML (dotplot rates vs snapshot mid baseline)');
 
-// security headers (public/_headers ships verbatim to Cloudflare Pages)
+// security headers (public/_headers + build-generated script-src hashes ship to Cloudflare Pages)
 expectIncludes('dist/_headers', 'Content-Security-Policy:', 'CSP header');
 expectIncludes('dist/_headers', "default-src 'self'", 'CSP default-src self');
 expectIncludes('dist/_headers', "object-src 'none'", 'CSP object-src none');
+expectIncludes('dist/_headers', "base-uri 'self'", 'CSP base-uri self');
+expectIncludes('dist/_headers', "form-action 'self'", 'CSP form-action self');
 expectIncludes('dist/_headers', "frame-ancestors 'none'", 'CSP frame-ancestors none');
 expectIncludes('dist/_headers', 'X-Content-Type-Options: nosniff', 'nosniff header');
 expectIncludes('dist/_headers', 'Cache-Control: public, max-age=31536000, immutable', 'immutable _astro cache');
+
+if (existsSync('dist/_headers')) {
+  const headersRaw = readFileSync('dist/_headers', 'utf8');
+  const cspLineMatch = headersRaw.match(/^\s*Content-Security-Policy:\s*(.+)$/m);
+  if (!cspLineMatch) {
+    failures.push('dist/_headers: missing Content-Security-Policy value');
+  } else {
+    const cspValue = cspLineMatch[1].trim();
+    if (cspValue.length > 2000) {
+      failures.push(`dist/_headers: Content-Security-Policy exceeds Cloudflare Pages 2000-char limit (${cspValue.length})`);
+    }
+    const scriptSrcMatch = cspValue.match(/(?:^|;\s*)script-src\s+([^;]+)/i);
+    if (!scriptSrcMatch) {
+      failures.push('dist/_headers: Content-Security-Policy missing script-src directive');
+    } else {
+      const scriptSrcTokens = scriptSrcMatch[1].trim().split(/\s+/);
+      if (scriptSrcTokens.includes("'unsafe-inline'")) {
+        failures.push("dist/_headers: script-src must not contain 'unsafe-inline'");
+      }
+      if (!scriptSrcTokens.includes("'self'")) {
+        failures.push("dist/_headers: script-src must include 'self'");
+      }
+      if (!scriptSrcTokens.includes('https://static.cloudflareinsights.com')) {
+        failures.push('dist/_headers: script-src must include https://static.cloudflareinsights.com');
+      }
+      const headerHashes = scriptSrcTokens.filter((token) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(token));
+      const builtHashes = existsSync('dist') ? collectInlineScriptHashes('dist') : [];
+      if (builtHashes.length > 0 && headerHashes.length === 0) {
+        failures.push("dist/_headers: script-src must include at least one 'sha256-...' hash for inline scripts");
+      }
+      for (const hash of builtHashes) {
+        if (!scriptSrcTokens.includes(hash)) {
+          failures.push(`dist/_headers: script-src missing build inline script hash ${hash}`);
+        }
+      }
+    }
+  }
+}
 
 // no source maps in production output
 if (globSync('dist/**/*.map').length > 0) failures.push('dist: source maps must not ship to production');

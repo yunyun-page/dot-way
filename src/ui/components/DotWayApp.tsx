@@ -314,7 +314,7 @@ export function DotWayApp(props: DotWayAppProps) {
           {t(props.locale, dict.freshness.updatedAgo, { date: props.snapshot.asOfDate })} ·{' '}
           {props.snapshot.sourceStatus === 'live' ? dict.freshness.live : dict.freshness.cached}
         </span>
-        <LocaleSwitcher locale={props.locale} currentPath={props.currentPath} />
+        <LocaleSwitcher dict={dict} locale={props.locale} currentPath={props.currentPath} />
         <button type="button" className="btn hide-mobile" onClick={handleShare}>{dict.nav.shareScenario}</button>
         <button type="button" className="btn primary hide-mobile" onClick={handleCopyPlan}>{dict.nav.copyUsdPlan}</button>
         <button
