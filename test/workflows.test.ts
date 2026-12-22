@@ -54,7 +54,9 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
     expect(raw).toContain('/_astro/*');
     expect(raw).toContain('max-age=31536000, immutable');
     // Narrow allow-list for the fonts + Cloudflare Web Analytics the site actually loads.
-    expect(raw).toContain("script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com");
+    // Inline script hashes are injected into dist/_headers at build time.
+    expect(raw).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(raw).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(raw).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(raw).toContain("font-src 'self' data: https://fonts.gstatic.com");
     expect(raw).toContain("connect-src 'self' https://cloudflareinsights.com");
@@ -78,5 +80,40 @@ describe('TC-12 GitHub Actions pipeline structure (mock/no-key validation)', () 
       expect(raw).not.toMatch(/(NEXT_PUBLIC_|VITE_|PUBLIC_)[A-Z_]*(KEY|TOKEN|SECRET)/);
       expect(raw).not.toMatch(/sk-[A-Za-z0-9]|AIza[0-9A-Za-z_-]{10,}/);
     }
+  });
+
+  it('all workflows pin GitHub Actions to 40-char commit SHAs, disable persist-credentials where unused, and configure Dependabot', () => {
+    const usesLineRegex = /^\s*-?\s*uses:\s+\S+@[0-9a-f]{40}\s+#\s+v\d+(?:\.\d+)*\s*$/;
+    for (const path of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/sync-6h-data.yml']) {
+      const raw = readFileSync(path, 'utf8');
+      const usesLines = raw.split('\n').filter((line) => line.includes('uses:'));
+      expect(usesLines.length).toBeGreaterThan(0);
+      for (const line of usesLines) {
+        expect(line).toMatch(usesLineRegex);
+      }
+
+      const wf = loadWorkflow(path);
+      for (const job of Object.values(wf.jobs) as Array<{ steps: Array<Record<string, any>> }>) {
+        const checkoutSteps = job.steps.filter((s) => typeof s.uses === 'string' && s.uses.startsWith('actions/checkout@'));
+        expect(checkoutSteps).toHaveLength(1);
+        if (path.endsWith('sync-6h-data.yml')) {
+          expect(checkoutSteps[0].with?.['persist-credentials']).not.toBe(false);
+        } else {
+          expect(checkoutSteps[0].with?.['persist-credentials']).toBe(false);
+        }
+      }
+    }
+
+    const dependabot = loadWorkflow('.github/dependabot.yml');
+    expect(dependabot.version).toBe(2);
+    expect(dependabot.updates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          'package-ecosystem': 'github-actions',
+          directory: '/',
+          schedule: expect.objectContaining({ interval: 'weekly' }),
+        }),
+      ]),
+    );
   });
 });

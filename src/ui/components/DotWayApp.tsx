@@ -316,7 +316,7 @@ export function DotWayApp(props: DotWayAppProps) {
           </span>
           <span className="neu" style={{ fontSize: 12, fontWeight: 600 }}>{dict.nav.brandTagline}</span>
           <span className="spacer" />
-          <LocaleSwitcher locale={props.locale} currentPath={props.currentPath} />
+          <LocaleSwitcher dict={dict} locale={props.locale} currentPath={props.currentPath} />
           <button
             type="button"
             className="btn theme-toggle-btn"
