@@ -26,7 +26,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
   const hedgeColor = 'var(--seg-hedge)';
   return (
     <>
-      <section className="hero-band" aria-label="Verdict">
+      <section className="hero-band" aria-label={dict.hero.verdictRegionLabel}>
         <div className="ticker">
           <button
             type="button"
@@ -88,7 +88,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
         </div>
       </section>
 
-      <section className="macro-band" aria-label="Macro indicators">
+      <section className="macro-band" aria-label={dict.macroStrip.regionLabel}>
         <div className="macro-strip">
           <div className="macro-cell"><div className="label">{dict.macroStrip.ffr}</div><div className="stat-value num">{macro.ffr}</div></div>
           <div className="macro-cell"><div className="label">{dict.macroStrip.dot2027}</div><div className="stat-value num">{macro.dot2027}</div></div>
