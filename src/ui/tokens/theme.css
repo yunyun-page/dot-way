@@ -42,6 +42,9 @@ button, input, select, textarea, summary, output { font-family: inherit; }
 .num, td, .stat-value, input, select, output, b { font-variant-numeric: tabular-nums; }
 a { color: var(--brand); }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 100; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; border-radius: 10px; background: var(--cta); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: var(--shadow-sm); }
+.skip-link:focus-visible { width: auto; height: auto; margin: 0; overflow: visible; clip: auto; padding: 10px 16px; border: 2px solid var(--card); outline: 2px solid var(--brand); outline-offset: 2px; box-shadow: var(--shadow); }
+#main-content { scroll-margin-top: 72px; }
 .dw-wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 96px; }
 .dw-header { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 4px; }
 .dw-header .spacer { flex: 1; min-width: 0; }

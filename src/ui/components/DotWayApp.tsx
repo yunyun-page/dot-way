@@ -291,7 +291,7 @@ export function DotWayApp(props: DotWayAppProps) {
   };
 
   return (
-    <main className="dw-wrap">
+    <div className="dw-wrap">
       <header className="dw-header">
         <span className="dw-brand-dual">
           <a className="dw-service-link" href={getLocalizedPath('/', props.locale)} draggable={false}>
@@ -337,7 +337,8 @@ export function DotWayApp(props: DotWayAppProps) {
         </button>
       </header>
 
-      <FloatingRateDock
+      <main id="main-content" tabIndex={-1}>
+        <FloatingRateDock
         dict={dict}
         state={state}
         ranges={props.ranges}
@@ -400,6 +401,19 @@ export function DotWayApp(props: DotWayAppProps) {
       <SeoFaqSection dict={dict} locale={props.locale} faqParams={faqParams} />
 
       {toast ? <div className="toast" role="status">{toast}</div> : null}
-    </main>
+      </main>
+
+      <footer>
+        <p className="footer-note">
+          {dict.footer.sources}
+          <br />
+          {dict.footer.disclaimer}
+          <br />
+          <a href={getLocalizedPath('/privacy', props.locale)}>{dict.footer.privacy}</a>
+          {' · '}
+          <a href={getLocalizedPath('/terms', props.locale)}>{dict.footer.terms}</a>
+        </p>
+      </footer>
+    </div>
   );
 }

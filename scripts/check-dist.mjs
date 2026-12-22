@@ -99,6 +99,29 @@ expectIncludes('dist/404.html', 'dw-hub-corner', '404 corner hub link');
 expectIncludes(`dist/fomc/${fomcYm}/index.html`, 'dw-hub-corner', 'fomc archive corner hub link');
 expectIncludes(`dist/brief/${briefDate}/index.html`, 'dw-hub-corner', 'brief archive corner hub link');
 
+// accessibility landmarks and skip link across routes
+for (const file of [
+  en,
+  ko,
+  'dist/bond/tlt/index.html',
+  'dist/privacy/index.html',
+  'dist/ko/privacy/index.html',
+  `dist/fomc/${fomcYm}/index.html`,
+  `dist/ko/fomc/${fomcYm}/index.html`,
+  `dist/brief/${briefDate}/index.html`,
+  `dist/ko/brief/${briefDate}/index.html`,
+  'dist/404.html',
+]) {
+  expectIncludes(file, 'class="skip-link" href="#main-content"', 'skip link');
+  expectIncludes(file, 'id="main-content"', 'main-content target');
+}
+for (const file of [en, ko]) {
+  expectIncludes(file, '<footer>', 'top-level footer landmark');
+}
+for (const file of ['dist/404.html', 'dist/privacy/index.html', `dist/fomc/${fomcYm}/index.html`, `dist/brief/${briefDate}/index.html`]) {
+  expectIncludes(file, '<nav aria-label=', 'labeled nav landmark around hub corner link');
+}
+
 // sitemap + robots
 expectIncludes('dist/sitemap.xml', 'hreflang="ko"', 'sitemap hreflang ko');
 expectIncludes('dist/sitemap.xml', 'https://dotway.yunyun.page/ko/bond/tlt/', 'sitemap ko bond url');
