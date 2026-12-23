@@ -20,13 +20,13 @@
     "longerRun": 3.2
   },
   "treasuryYields": {
-    "y2": 4.86,
+    "y2": 4.85,
     "y10": 5.02,
     "y20": 5.44
   },
   "marketIndices": {
     "sp500": 7318.07,
-    "vix": 17
+    "vix": 17.35
   },
   "macro": {
     "pce2026": 3.7,

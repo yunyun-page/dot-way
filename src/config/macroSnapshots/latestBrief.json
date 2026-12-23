@@ -1,18 +1,18 @@
 {
-  "briefId": "2026-12-23T13:45:12Z",
-  "updatedAt": "2026-12-23T13:45:12.042Z",
+  "briefId": "2026-12-23T22:54:40Z",
+  "updatedAt": "2026-12-23T22:54:40.019Z",
   "locales": {
     "en": {
-      "headline": "Higher Fed Dot Plot Meets 5.02% 10Y Yield and 7,318.07 S&P 500",
-      "marketMove": "As of 2026-12-23, the S&P 500 stands at 7,318.07 with VIX at 17, while 2Y, 10Y, and 20Y Treasury yields sit at 4.86%, 5.02%, and 5.44%.",
-      "verdictImpact": "The Fed dot plot shifted higher across all horizons, including 4.6% for 2027 versus 4.1% previously and 3.4% longer-run versus 3.2%, keeping rate-path pressure elevated above the 4%-4.25% fed funds range.",
-      "watchToday": "Monitor how markets price 2027 core PCE at 2.7% and GDP growth at 2.5% against the 4.6% 2027 dot plot median and 5.02% 10Y yield."
+      "headline": "10Y yield at 5.02% as 2027 Fed dot plot rises to 4.6%",
+      "marketMove": "As of 2026-12-23, S&P 500 stands at 7,318.07 with VIX at 17.35, while Treasury yields sit at 4.85% (2Y), 5.02% (10Y), and 5.44% (20Y).",
+      "verdictImpact": "The Fed dot plot rose across all horizons, led by 2027 moving from 4.1% to 4.6% above the 4.00%-4.25% fed funds target, reinforcing higher-for-longer rate context.",
+      "watchToday": "Watch how elevated yields at 5.02% (10Y) align with 2026 PCE (3.7%) and 2027 PCE (2.4%) inflation projections alongside 2.9% 2026 GDP growth."
     },
     "ko": {
-      "headline": "점도표 상향 속 10년물 5.02%·S&P500 7,318.07",
-      "marketMove": "2026-12-23 기준 S&P 500은 7,318.07, VIX는 17이며 국채 금리는 2년물 4.86%, 10년물 5.02%, 20년물 5.44%입니다.",
-      "verdictImpact": "연준 점도표가 2027년 4.6%(기존 4.1%)와 장기 3.4%(기존 3.2%) 등 전 구간 상향되면서 기준금리 범위(4%~4.25%) 대비 긴축 경로 경계감이 유지되고 있습니다.",
-      "watchToday": "2027년 근원 PCE 2.7% 및 GDP 2.5% 전망과 2027년 점도표 4.6%, 10년물 금리 5.02% 간의 시장 반영 흐름을 주시하세요."
+      "headline": "2027 점도표 4.6% 상향 속 10년물 금리 5.02%",
+      "marketMove": "2026-12-23 기준 S&P 500은 7,318.07, VIX는 17.35이며 국채 금리는 2년물 4.85%, 10년물 5.02%, 20년물 5.44%입니다.",
+      "verdictImpact": "기준금리 4.00%~4.25% 대비 2027년 점도표가 기존 4.1%에서 4.6%로 오르는 등 전 구간 전망이 상향되어 고금리 장기화 여건을 시사합니다.",
+      "watchToday": "10년물 5.02% 수준의 금리 환경 속에서 2026년 PCE 3.7%(2027년 2.4%) 물가 전망과 2026년 GDP 2.9% 성장 전망을 주시하세요."
     }
   },
   "modelUsed": "gemini:hydrogen"
