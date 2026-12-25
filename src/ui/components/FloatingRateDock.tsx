@@ -98,9 +98,57 @@ function SliderRows(props: Props) {
   );
 }
 
+export interface IsolatableElement<T = never> {
+  hasAttribute(name: string): boolean;
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+  removeAttribute(name: string): void;
+  contains(other: T | null): boolean;
+}
+
+export interface IsolatableContainer<T extends IsolatableElement<T>> {
+  readonly children: ArrayLike<T>;
+}
+
+export function isolateBodySiblings<T extends IsolatableElement<T>>(
+  container: IsolatableContainer<T>,
+  excludedNodes: ReadonlyArray<T | null | undefined>,
+): () => void {
+  const excluded = excludedNodes.filter((node): node is T => node != null);
+  const records: Array<{
+    element: T;
+    prevInert: string | null;
+    prevAriaHidden: string | null;
+  }> = [];
+
+  for (let i = 0; i < container.children.length; i += 1) {
+    const child = container.children[i];
+    if (!child) continue;
+    if (excluded.some((node) => node === child || child.contains(node))) continue;
+
+    const prevInert = child.hasAttribute('inert') ? (child.getAttribute('inert') ?? '') : null;
+    const prevAriaHidden = child.getAttribute('aria-hidden');
+
+    child.setAttribute('inert', '');
+    child.setAttribute('aria-hidden', 'true');
+    records.push({ element: child, prevInert, prevAriaHidden });
+  }
+
+  return () => {
+    for (const { element, prevInert, prevAriaHidden } of records) {
+      if (prevInert === null) element.removeAttribute('inert');
+      else element.setAttribute('inert', prevInert);
+
+      if (prevAriaHidden === null) element.removeAttribute('aria-hidden');
+      else element.setAttribute('aria-hidden', prevAriaHidden);
+    }
+  };
+}
+
 export function FloatingRateDock(props: Props) {
   const { dict, state } = props;
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const desktopToggleRef = useRef<HTMLButtonElement | null>(null);
   const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef(false);
@@ -123,17 +171,8 @@ export function FloatingRateDock(props: Props) {
   // readers and keyboard navigation stay confined to the portaled modal dialog.
   useEffect(() => {
     if (!state.dockExpanded || !isMobileLayout) return;
-    const appRoot = mobileToggleRef.current?.closest('main') ?? document.querySelector<HTMLElement>('main.dw-wrap');
-    if (!appRoot) return;
-    const prevInert = appRoot.hasAttribute('inert');
-    const prevAriaHidden = appRoot.getAttribute('aria-hidden');
-    appRoot.setAttribute('inert', '');
-    appRoot.setAttribute('aria-hidden', 'true');
-    return () => {
-      if (!prevInert) appRoot.removeAttribute('inert');
-      if (prevAriaHidden === null) appRoot.removeAttribute('aria-hidden');
-      else appRoot.setAttribute('aria-hidden', prevAriaHidden);
-    };
+    if (typeof document === 'undefined' || !document.body) return;
+    return isolateBodySiblings(document.body, [panelRef.current, backdropRef.current]);
   }, [state.dockExpanded, isMobileLayout]);
 
   // Restore focus after closing (and after inert cleanup above has run).
@@ -219,7 +258,7 @@ export function FloatingRateDock(props: Props) {
 
   const dockDialog = state.dockExpanded ? (
     <>
-      <div className="bottom-sheet-backdrop" onClick={handleClose} />
+      <div ref={backdropRef} className="bottom-sheet-backdrop" onClick={handleClose} />
       <div
         ref={panelRef}
         className="dock-panel bottom-sheet"

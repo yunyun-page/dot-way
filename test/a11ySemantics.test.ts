@@ -9,7 +9,11 @@ import type { MacroSnapshot } from '../src/services/macroFeedService';
 import type { MarketBrief } from '../src/services/briefService';
 import { DotWayApp } from '../src/ui/components/DotWayApp';
 import { HeroVerdict } from '../src/ui/components/HeroVerdict';
-import { FloatingRateDock } from '../src/ui/components/FloatingRateDock';
+import {
+  FloatingRateDock,
+  isolateBodySiblings,
+  type IsolatableElement,
+} from '../src/ui/components/FloatingRateDock';
 import { createInitialState } from '../src/ui/store/useDotWayStore';
 
 describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
@@ -76,5 +80,100 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
 
     expect(html).toMatch(/role="dialog"/);
     expect(html).not.toMatch(/aria-modal="true"/);
+  });
+});
+
+interface MockElement extends IsolatableElement<MockElement> {}
+
+function createMockElement(
+  initialAttributes: Record<string, string> = {},
+  descendants: MockElement[] = [],
+): MockElement {
+  const attrs = new Map<string, string>(Object.entries(initialAttributes));
+  const element: MockElement = {
+    hasAttribute(name: string) {
+      return attrs.has(name);
+    },
+    getAttribute(name: string) {
+      return attrs.get(name) ?? null;
+    },
+    setAttribute(name: string, value: string) {
+      attrs.set(name, value);
+    },
+    removeAttribute(name: string) {
+      attrs.delete(name);
+    },
+    contains(other: MockElement | null) {
+      return other === element || descendants.some((child) => child === other || child.contains(other));
+    },
+  };
+  return element;
+}
+
+describe('isolateBodySiblings', () => {
+  it('marks background body siblings inert and aria-hidden while keeping backdrop, dialog, and ancestors active', () => {
+    const skipLink = createMockElement();
+    const appWrap = createMockElement();
+    const hubNav = createMockElement();
+    const backdrop = createMockElement();
+    const dialog = createMockElement();
+    const portalHost = createMockElement({}, [dialog]);
+
+    const body = {
+      children: [skipLink, appWrap, hubNav, backdrop, portalHost],
+    };
+
+    const cleanup = isolateBodySiblings(body, [dialog, backdrop]);
+
+    for (const bg of [skipLink, appWrap, hubNav]) {
+      expect(bg.hasAttribute('inert')).toBe(true);
+      expect(bg.getAttribute('inert')).toBe('');
+      expect(bg.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    for (const active of [backdrop, dialog, portalHost]) {
+      expect(active.hasAttribute('inert')).toBe(false);
+      expect(active.getAttribute('aria-hidden')).toBeNull();
+    }
+
+    cleanup();
+
+    for (const bg of [skipLink, appWrap, hubNav]) {
+      expect(bg.hasAttribute('inert')).toBe(false);
+      expect(bg.getAttribute('aria-hidden')).toBeNull();
+    }
+  });
+
+  it('restores pre-existing inert and aria-hidden attributes on cleanup', () => {
+    const preInert = createMockElement({ inert: '', 'aria-hidden': 'false' });
+    const preHidden = createMockElement({ 'aria-hidden': 'true' });
+    const cleanSibling = createMockElement();
+    const backdrop = createMockElement();
+    const dialog = createMockElement();
+
+    const body = {
+      children: [preInert, preHidden, cleanSibling, backdrop, dialog],
+    };
+
+    const cleanup = isolateBodySiblings(body, [dialog, backdrop]);
+
+    expect(preInert.getAttribute('inert')).toBe('');
+    expect(preInert.getAttribute('aria-hidden')).toBe('true');
+    expect(preHidden.getAttribute('inert')).toBe('');
+    expect(preHidden.getAttribute('aria-hidden')).toBe('true');
+    expect(cleanSibling.getAttribute('inert')).toBe('');
+    expect(cleanSibling.getAttribute('aria-hidden')).toBe('true');
+
+    cleanup();
+
+    expect(preInert.hasAttribute('inert')).toBe(true);
+    expect(preInert.getAttribute('inert')).toBe('');
+    expect(preInert.getAttribute('aria-hidden')).toBe('false');
+
+    expect(preHidden.hasAttribute('inert')).toBe(false);
+    expect(preHidden.getAttribute('aria-hidden')).toBe('true');
+
+    expect(cleanSibling.hasAttribute('inert')).toBe(false);
+    expect(cleanSibling.getAttribute('aria-hidden')).toBeNull();
   });
 });
