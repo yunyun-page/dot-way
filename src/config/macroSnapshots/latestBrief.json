@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-25T13:43:10Z",
-  "updatedAt": "2026-12-25T13:43:10.889Z",
+  "briefId": "2026-12-25T22:52:01Z",
+  "updatedAt": "2026-12-25T22:52:01.062Z",
   "locales": {
     "en": {
-      "headline": "Fed Dot Plot Signals Higher Rates as 10-Year Yield Hits 5.02%",
-      "marketMove": "S&P 500 stands at 7,378.44 with VIX at 15.68, while 10-year Treasury yields reached 5.02% and 2-year yields hit 4.85%.",
-      "verdictImpact": "Upward revision of the 2027 dot plot projection to 4.6% reflects persistent inflation expectations, with 2026 PCE projected at 3.7% and GDP at 2.9%.",
-      "watchToday": "Monitor rate-sensitive assets as Fed Funds target rate holds at 4.00%-4.25%."
+      "headline": "10Y Yield at 5.02% on Higher Fed Dot Plot; S&P 500 at 7,378.44",
+      "marketMove": "As of 2026-12-25, the S&P 500 stands at 7,378.44 with the VIX at 15.68, while Treasury yields sit at 4.85% (2Y), 5.02% (10Y), and 5.44% (20Y).",
+      "verdictImpact": "With the Fed funds range at 4% to 4.25%, the dot plot shifted higher across every horizon, led by 2027 rising from 4.1% to 4.6% alongside 3.3% 2026 core PCE.",
+      "watchToday": "Monitor how 5.02% 10Y Treasury yields and 3.7% 2026 PCE interact with expectations for 2027 GDP growth of 2.5% and core PCE of 2.7%."
     },
     "ko": {
-      "headline": "미 연준 점도표 상향 속 10년물 국채금리 5.02% 기록",
-      "marketMove": "S&P 500 지수는 7,378.44, VIX는 15.68을 기록한 가운데 10년물 국채금리는 5.02%, 2년물은 4.85%를 나타냈습니다.",
-      "verdictImpact": "2027년 점도표 중간값이 4.6%로 상향 조정되었으며, 2026년 PCE 3.7% 및 GDP 성장률 2.9% 전망이 이에 영향을 미쳤습니다.",
-      "watchToday": "기준금리가 4.00%~4.25% 범위로 설정된 가운데 금리 변동성에 따른 자산 시장 추이를 관망해야 합니다."
+      "headline": "상향된 점도표와 10년물 5.02%, S&P500 7,378.44",
+      "marketMove": "2026-12-25 기준 S&P 500은 7,378.44, VIX는 15.68이며 국채 금리는 2년물 4.85%, 10년물 5.02%, 20년물 5.44%를 기록하고 있습니다.",
+      "verdictImpact": "기준금리가 4~4.25%인 가운데 2026년 근원 PCE 3.3%와 함께 2027년 점도표가 4.1%에서 4.6%로 오르는 등 전 구간 점도표가 상향됐습니다.",
+      "watchToday": "3.7%인 2026년 PCE와 5.02%의 10년물 금리 수준이 2027년 GDP 2.5% 및 근원 PCE 2.7% 전망과 맞물려 금리 기대에 미치는 영향을 주시해야 합니다."
     }
   },
-  "modelUsed": "gemini:3.6-flash"
+  "modelUsed": "gemini:hydrogen"
 }
