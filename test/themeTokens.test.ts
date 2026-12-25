@@ -38,6 +38,12 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function blendRgbaOverHex(fg: [number, number, number], alpha: number, bgHex: string): string {
+  const bg = hexToRgb(bgHex);
+  const mixed = fg.map((channel, i) => Math.round(channel * alpha + bg[i]! * (1 - alpha)));
+  return `#${mixed.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 describe('theme.css WCAG control tokens and focus outlines', () => {
   const lightBlock = extractBlock(themeCss, ':root');
   const darkBlock = extractBlock(themeCss, '[data-theme="dark"]');
@@ -89,6 +95,27 @@ describe('theme.css WCAG control tokens and focus outlines', () => {
     expect(focusVisibleRule).toContain('outline: 2px solid var(--brand)');
   });
 
+  it('uses a high-contrast two-color focus ring for .hero-band :focus-visible across all hero surfaces', () => {
+    const heroFocusRule = extractBlock(themeCss, '.hero-band :focus-visible');
+    expect(heroFocusRule).toMatch(/outline:\s*2px\s+solid\s+(?:var\(--brand-soft\)|#93C5FD)/i);
+    expect(heroFocusRule).toContain('outline-offset: 2px');
+    expect(heroFocusRule).toMatch(/box-shadow:\s*0\s+0\s+0\s+2px\s+#0B1220/i);
+
+    const usesBrandSoft = heroFocusRule.includes('var(--brand-soft)');
+    const lightFocusColor = usesBrandSoft ? getToken(lightBlock, '--brand-soft') : '#93C5FD';
+    const darkFocusColor = usesBrandSoft ? getToken(darkBlock, '--brand-soft') : '#93C5FD';
+
+    const baseHeroStops = ['#0B1220', '#111827', '#0F172A'];
+    const tickerSurfaces = baseHeroStops.map((stop) => blendRgbaOverHex([255, 255, 255], 0.05, stop));
+    const indigoGlowPeaks = baseHeroStops.map((stop) => blendRgbaOverHex([99, 102, 241], 0.38, stop));
+    const allHeroSurfaces = [...baseHeroStops, ...tickerSurfaces, ...indigoGlowPeaks];
+
+    for (const surface of allHeroSurfaces) {
+      expect(contrastRatio(lightFocusColor, surface)).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(darkFocusColor, surface)).toBeGreaterThanOrEqual(3.0);
+    }
+  });
+
   it('defines forced-colors: active rules for focus outlines and range sliders', () => {
     const forcedColorsMatch = themeCss.match(/@media\s*\(forced-colors:\s*active\)\s*\{([\s\S]*?)\n\}/);
     expect(forcedColorsMatch).not.toBeNull();
@@ -98,5 +125,9 @@ describe('theme.css WCAG control tokens and focus outlines', () => {
     expect(forcedBlock).toMatch(/CanvasText|ButtonBorder/);
     expect(forcedBlock).toContain('ButtonText');
     expect(forcedBlock).toContain('Canvas');
+
+    const heroForcedRule = extractBlock(forcedBlock, '.hero-band :focus-visible');
+    expect(heroForcedRule).toContain('outline: 2px solid Highlight');
+    expect(heroForcedRule).toContain('outline-offset: 2px');
   });
 });
