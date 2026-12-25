@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-25T05:57:26Z",
-  "updatedAt": "2026-12-25T05:57:26.506Z",
+  "briefId": "2026-12-25T13:43:10Z",
+  "updatedAt": "2026-12-25T13:43:10.889Z",
   "locales": {
     "en": {
-      "headline": "Higher Dot Plot Meets 5.02% 10Y Yield; S&P 500 at 7,378.44",
-      "marketMove": "As of 2026-12-25, the S&P 500 stands at 7,378.44 with VIX at 15.68, while Treasury yields sit at 4.85% (2Y), 5.02% (10Y), and 5.44% (20Y).",
-      "verdictImpact": "Upward dot plot revisions—reaching 4.6% in 2027 from 4.1%—and 2026 core PCE at 3.3% reflect firmer rate expectations above the 4.0%–4.25% fed funds range.",
-      "watchToday": "Monitor 10Y yields near 5.02% alongside progress toward the 2027 forecasts of 2.7% core PCE and 2.5% GDP growth."
+      "headline": "Fed Dot Plot Signals Higher Rates as 10-Year Yield Hits 5.02%",
+      "marketMove": "S&P 500 stands at 7,378.44 with VIX at 15.68, while 10-year Treasury yields reached 5.02% and 2-year yields hit 4.85%.",
+      "verdictImpact": "Upward revision of the 2027 dot plot projection to 4.6% reflects persistent inflation expectations, with 2026 PCE projected at 3.7% and GDP at 2.9%.",
+      "watchToday": "Monitor rate-sensitive assets as Fed Funds target rate holds at 4.00%-4.25%."
     },
     "ko": {
-      "headline": "점도표 상향·10년물 5.02% 속 S&P500 7,378",
-      "marketMove": "2026-12-25 기준 S&P 500은 7,378.44, VIX는 15.68을 기록 중이며 국채 금리는 2년물 4.85%, 10년물 5.02%, 20년물 5.44%입니다.",
-      "verdictImpact": "기준금리 4.0%~4.25% 속에서 2027년 점도표가 4.1%에서 4.6%로 상향되고 2026년 근원 PCE가 3.3%로 제시되며 높은 금리 경로가 반영되고 있습니다.",
-      "watchToday": "5.02% 수준인 10년물 국채 금리 흐름과 2027년 근원 PCE 2.7% 및 GDP 성장률 2.5% 전망치 추이를 주시해야 합니다."
+      "headline": "미 연준 점도표 상향 속 10년물 국채금리 5.02% 기록",
+      "marketMove": "S&P 500 지수는 7,378.44, VIX는 15.68을 기록한 가운데 10년물 국채금리는 5.02%, 2년물은 4.85%를 나타냈습니다.",
+      "verdictImpact": "2027년 점도표 중간값이 4.6%로 상향 조정되었으며, 2026년 PCE 3.7% 및 GDP 성장률 2.9% 전망이 이에 영향을 미쳤습니다.",
+      "watchToday": "기준금리가 4.00%~4.25% 범위로 설정된 가운데 금리 변동성에 따른 자산 시장 추이를 관망해야 합니다."
     }
   },
-  "modelUsed": "gemini:hydrogen"
+  "modelUsed": "gemini:3.6-flash"
 }
