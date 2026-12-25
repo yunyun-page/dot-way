@@ -189,7 +189,7 @@ const otherHref = getLocalizedPath(path, otherLocale);
       <p class="legal-links">
         <a href={homeHref}>{isKo ? '← 오늘의 판정으로 돌아가기' : '← Back to today’s verdict'}</a>
         {' · '}
-        <a href={otherHref} hrefLang={otherLocale}>{isKo ? 'English' : '한국어'}</a>
+        <a href={otherHref} hrefLang={otherLocale} lang={otherLocale}>{isKo ? 'English' : '한국어'}</a>
       </p>
     </article>
   </main>
