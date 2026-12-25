@@ -364,6 +364,7 @@ export function DotWayApp(props: DotWayAppProps) {
           </button>
         </header>
         <HeaderActionBar
+          regionLabel={dict.nav.actionBarLabel}
           freshnessLabel={freshnessLabel}
           shareLabel={dict.nav.shareScenario}
           copyPlanLabel={dict.nav.copyUsdPlan}

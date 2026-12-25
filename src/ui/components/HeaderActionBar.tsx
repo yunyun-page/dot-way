@@ -1,4 +1,5 @@
 export interface HeaderActionBarProps {
+  regionLabel: string;
   freshnessLabel: string;
   shareLabel: string;
   copyPlanLabel: string;
@@ -7,6 +8,7 @@ export interface HeaderActionBarProps {
 }
 
 export function HeaderActionBar({
+  regionLabel,
   freshnessLabel,
   shareLabel,
   copyPlanLabel,
@@ -14,7 +16,7 @@ export function HeaderActionBar({
   onCopyPlan,
 }: HeaderActionBarProps) {
   return (
-    <div className="dw-action-bar">
+    <section className="dw-action-bar" aria-label={regionLabel}>
       <span className="chip num">{freshnessLabel}</span>
       <div className="dw-action-buttons">
         <button type="button" className="btn" onClick={onShare}>
@@ -24,6 +26,6 @@ export function HeaderActionBar({
           {copyPlanLabel}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
