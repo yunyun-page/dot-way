@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:arch": "node scripts/check-arch.mjs",
@@ -24,6 +25,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.7",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

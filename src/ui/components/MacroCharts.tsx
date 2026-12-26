@@ -86,6 +86,25 @@ function formatRatePct(value: number): string {
   return `${fixed3.endsWith('0') ? value.toFixed(2) : fixed3}%`;
 }
 
+/* Chart.js decimation is wired for future large time series but is a no-op for
+   the current 5–19 point charts: it only processes line datasets with
+   parsing:false {x,y} data whose point count exceeds the threshold. Wiring it
+   conditionally keeps today's render path byte-identical while activating
+   automatically if a high-resolution series is ever added (benchmark 03d/C2). */
+export const DECIMATION_THRESHOLD = 2000;
+
+export function buildDecimationOptions(pointCount: number): { decimation: Record<string, unknown> } | undefined {
+  if (pointCount < DECIMATION_THRESHOLD) return undefined;
+  return {
+    decimation: {
+      enabled: true,
+      algorithm: 'min-max',
+      threshold: DECIMATION_THRESHOLD * 4,
+      samples: 500,
+    },
+  };
+}
+
 function formatWeightPct(value: number): string {
   return `${value}%`;
 }
@@ -239,6 +258,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         Filler,
         Legend,
         Tooltip,
+        Decimation,
       } = await import('chart.js');
       if (cancelled || !dotRef.current || !compareRef.current) return;
       Chart.register(
@@ -252,6 +272,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         Filler,
         Legend,
         Tooltip,
+        Decimation,
       );
       const palette = getChartColors(theme);
       const tickColor = palette.tick;
@@ -273,6 +294,9 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
           responsive: true,
           maintainAspectRatio: false,
           layout: { padding: { top: 10, right: 16, bottom: 12, left: 6 } },
+          // Conditional decimation (see buildDecimationOptions): undefined for
+          // the current small series, so the plugin stays inactive here.
+          plugins: buildDecimationOptions(latest.dotChart.dec.length),
           scales: {
             x: {
               ticks: { color: tickColor, font: { size: 11.5 }, maxRotation: 0, autoSkip: false, padding: 8 },

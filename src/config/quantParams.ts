@@ -64,6 +64,8 @@ export const STATE_DEFAULTS = {
   currentLossPct: 15,
   customSellPct: 30,
   switchDest: 'stock',
+  taxScope: 'taxable',
+  compareAll: false,
 } as const;
 
 // 0.025 grid represents both FRED SEP medians (e.g. 4.6/4.1) and quarter-point

@@ -46,6 +46,8 @@ export function createInitialState(
     currentLossPct: STATE_DEFAULTS.currentLossPct,
     customSellPct: STATE_DEFAULTS.customSellPct,
     switchDest: STATE_DEFAULTS.switchDest,
+    taxScope: STATE_DEFAULTS.taxScope,
+    compareAll: STATE_DEFAULTS.compareAll,
     ...overrides,
   };
 }
@@ -60,6 +62,8 @@ export type StoreAction =
   | { type: 'SET_LOSS'; value: number }
   | { type: 'SET_SELL'; value: number }
   | { type: 'SET_DEST'; dest: DestKey }
+  | { type: 'SET_TAX_SCOPE'; scope: 'taxable' | 'deferred' }
+  | { type: 'TOGGLE_COMPARE_ALL' }
   | { type: 'APPLY_RECOMMENDED'; recommendedPct: number }
   | { type: 'TOGGLE_THEME' }
   | { type: 'HYDRATE'; partial: Partial<ScenarioState> };
@@ -110,6 +114,10 @@ export function transitionState(state: AppState, action: StoreAction): AppState 
       return { ...state, customSellPct: clampScenarioNumber('customSellPct', action.value) };
     case 'SET_DEST':
       return { ...state, switchDest: action.dest };
+    case 'SET_TAX_SCOPE':
+      return { ...state, taxScope: action.scope };
+    case 'TOGGLE_COMPARE_ALL':
+      return { ...state, compareAll: !state.compareAll };
     case 'APPLY_RECOMMENDED':
       return { ...state, customSellPct: clampScenarioNumber('customSellPct', action.recommendedPct) };
     case 'TOGGLE_THEME':

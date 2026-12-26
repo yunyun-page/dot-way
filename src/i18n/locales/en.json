@@ -32,7 +32,8 @@
     "subtitle": "The Fed's Dot Plot just voted. See exactly where your new USD should go — and whether to sell the bonds you already own.",
     "tickerLabel": "6h Market Brief",
     "expand": "Show more",
-    "collapse": "Show less"
+    "collapse": "Show less",
+    "forecastCaveat": "Dot Plot medians are committee forecasts, not market prices — cross-check with live Treasury yields and Fed futures before acting."
   },
   "verdicts": {
     "replace_6040_high": {
@@ -60,7 +61,7 @@
     "regionLabel": "Macro indicators",
     "ffr": "Fed Funds (mid)",
     "dot2027": "2027 Dot",
-    "yields": "10Y / 20Y Treasury",
+    "yields": "Treasuries 2Y / 10Y / 20Y",
     "pceGdp": "PCE 2026 / GDP 2026",
     "sp500": "S&P 500",
     "vix": "VIX"
@@ -79,7 +80,12 @@
     "r2028": "2028 year-end fed funds",
     "bondDelta": "Bond yield change by 2028 (2Y)",
     "bondShock": "Shock: near-term yield spike",
-    "manualNote": "Bond sliders follow the top rates until you move them yourself."
+    "manualNote": "Bond sliders follow the top rates until you move them yourself.",
+    "saveScenario": "Save scenario",
+    "restoreScenario": "Restore saved",
+    "scenarioSaved": "Scenario saved in this browser",
+    "scenarioRestored": "Saved scenario restored",
+    "noSavedScenario": "No saved scenario found"
   },
   "controls": {
     "budgetLabel": "New USD to invest",
@@ -100,6 +106,18 @@
     "colAmount": "Amount",
     "colVs6040": "vs 60/40",
     "total": "Total",
+    "cashAltNote": "Cash alternative: 2Y Treasury yields {y2} — est. year-1 income on the cash bucket: {income} (SGOV · BIL track T-bill rates).",
+    "basisTitle": "How these weights are computed",
+    "basisInputs": "Inputs: 2027 median {r27}% · 2028 median {r28}% · current fed funds {ffr}% → hike pressure {pressure}/100",
+    "basisRuleHigh": "Pressure ≥ 70 → Replace 60/40 (cash-first, long bonds cut)",
+    "basisRuleMid": "Pressure 40–69 → Shift defensive (cash + value tilt)",
+    "basisRuleLow": "Pressure ≤ 39 → Rebuild bonds (duration restored)",
+    "ladderTitle": "Cash-yield ladder (snapshot rates)",
+    "ladderCaption": "Estimated annual income if the whole budget sat in that Treasury tenor at snapshot rates",
+    "ladderColTenor": "Tenor",
+    "ladderColYield": "Yield",
+    "ladderColIncome": "Est. annual income",
+    "ladderNote": "Treasury interest is exempt from state income tax; rates move daily and short ETFs (SGOV · BIL) do not hold to maturity.",
     "categories": {
       "shortCash": { "name": "US T-Bills / Money Market", "shortName": "T-Bills", "tickers": "SGOV · BIL · USFR" },
       "valueEquity": { "name": "US Value / Dividend Stocks", "shortName": "Value/Div", "tickers": "SCHD · VTV · XLF · XLP" },
@@ -133,7 +151,22 @@
     "stressDrawdown": "Stress Drawdown",
     "principalLabel": "Principal",
     "bondYtm": "Yield (YTM)",
-    "bondDuration": "Duration"
+    "bondDuration": "Duration",
+    "etfNote": "Bond ETFs never mature: TLT · IEF · AGG are funds repriced daily, so a price drop does not automatically recover at expiry the way an individual bond held to maturity does.",
+    "taxScopeLabel": "Account type",
+    "taxScopeTaxable": "Taxable",
+    "taxScopeDeferred": "Tax-advantaged",
+    "taxNoteTaxable": "Selling in a taxable account realizes the loss today; rebuying the same ETF within 30 days triggers wash-sale limits on the loss.",
+    "taxNoteDeferred": "In tax-advantaged accounts selling has no immediate tax event and wash-sale rules generally do not constrain rebuying.",
+    "compareToggle": "Compare all three",
+    "compareTitle": "TLT · IEF · AGG side by side",
+    "compareCaption": "Per-ETF recommended sale using the shared scenario inputs above",
+    "colTicker": "ETF",
+    "colYtm": "YTM",
+    "colDuration": "Duration",
+    "colRecSell": "Rec. sell",
+    "colNet2Y": "2Y net",
+    "colStress": "Stress"
   },
   "bondSeo": {
     "title": "{ticker} Hold vs Switch Calculator — {ytm}% Yield, {duration} Duration | DotWay",

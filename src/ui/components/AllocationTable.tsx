@@ -12,15 +12,31 @@ export interface AllocationRow {
   dotColor: string;
 }
 
+export interface LadderRow {
+  tenorLabel: string;
+  yieldFormatted: string;
+  incomeFormatted: string;
+}
+
 interface Props {
   dict: TranslationDictionary;
   rows: AllocationRow[];
   budget: number;
   presets: Array<{ value: number; label: string }>;
   onBudgetChange: (value: number) => void;
+  /** Pre-localized "cash alternative" note (2Y Treasury + est. income). */
+  cashAltNote?: string;
+  /** Pre-localized formula-basis lines for the weights disclosure. */
+  basisTitle?: string;
+  basisLines?: string[];
+  /** Cash-yield ladder (snapshot 2/10/20Y rates). */
+  ladderTitle?: string;
+  ladderCaption?: string;
+  ladderRows?: LadderRow[];
+  ladderNote?: string;
 }
 
-export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }: Props) {
+export function AllocationTable({ dict, rows, budget, presets, onBudgetChange, cashAltNote, basisTitle, basisLines, ladderTitle, ladderCaption, ladderRows, ladderNote }: Props) {
   // Keep the raw text while typing so clearing the field stays empty instead of
   // snapping to "0"; the allocation math receives 0 as the fallback meanwhile.
   const [budgetDraft, setBudgetDraft] = useState<string | null>(null);
@@ -97,6 +113,44 @@ export function AllocationTable({ dict, rows, budget, presets, onBudgetChange }:
           </tbody>
         </table>
       </div>
+      {cashAltNote ? <p className="cash-alt-note">{cashAltNote}</p> : null}
+      {basisTitle && basisLines && basisLines.length > 0 ? (
+        <details className="faq basis-details">
+          <summary>{basisTitle}</summary>
+          <ul className="basis-lines">
+            {basisLines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {ladderTitle && ladderRows && ladderRows.length > 0 ? (
+        <details className="faq basis-details">
+          <summary>{ladderTitle}</summary>
+          <div className="table-scroll">
+            <table className="chart-data-table">
+              <caption className="sr-only">{ladderCaption ?? ''}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{dict.allocation.ladderColTenor}</th>
+                  <th scope="col">{dict.allocation.ladderColYield}</th>
+                  <th scope="col">{dict.allocation.ladderColIncome}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ladderRows.map((row) => (
+                  <tr key={row.tenorLabel}>
+                    <th scope="row" className="num">{row.tenorLabel}</th>
+                    <td className="num">{row.yieldFormatted}</td>
+                    <td className="num">{row.incomeFormatted}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {ladderNote ? <p className="ladder-note">{ladderNote}</p> : null}
+        </details>
+      ) : null}
     </section>
   );
 }
