@@ -1,4 +1,4 @@
-import { calcAllocation, calcHikePressure, ALLOCATION_KEYS, type AllocationWeights, type AllocationKey } from '../core/quant/allocationFormulas';
+import { calcAllocation, calcHikePressure, clamp, ALLOCATION_KEYS, type AllocationWeights, type AllocationKey } from '../core/quant/allocationFormulas';
 
 export const TRADITIONAL_6040: AllocationWeights = {
   shortCash: 0,
@@ -16,6 +16,8 @@ export interface AllocationViewModel {
   amounts: Record<AllocationKey, number>;
   vs6040: Record<AllocationKey, number>;
   hikePressure: number;
+  /** Inputs the weights were derived from (for the on-page basis disclosure). */
+  basis: { diff27: number; diff28: number };
   verdictKey: VerdictKey;
   summary: { cash: number; equities: number; hedgesBonds: number };
   equityTotal: number;
@@ -89,12 +91,16 @@ export function buildAllocationViewModel(
     vs6040[key] = weights[key] - TRADITIONAL_6040[key];
   }
 
+  // Rounded to 3 decimals so displayed basis inputs match the slider grid
+  // exactly (no floating-point drift like 0.5000000000000001).
+  const round3 = (v: number) => Math.round(v * 1000) / 1000;
   const equities = weights.valueEquity + weights.growthEquity;
   return {
     weights,
     amounts,
     vs6040,
     hikePressure,
+    basis: { diff27: round3(r2027 - currentFedMid), diff28: round3(r2028 - r2027) },
     verdictKey: verdictKeyForPressure(hikePressure),
     summary: {
       cash: weights.shortCash,
@@ -109,4 +115,20 @@ export function buildAllocationViewModel(
       traditional: ALLOCATION_KEYS.map((k) => TRADITIONAL_6040[k]),
     },
   };
+}
+
+/**
+ * Year-1 interest income the cash bucket would earn at the given yield.
+ * Used for the "cash alternative" disclosure (2Y Treasury as the T-bill proxy
+ * from the committed snapshot); display-only, no allocation impact.
+ */
+export function estimateCashAnnualIncome(
+  budgetUsd: number,
+  cashWeightPct: number,
+  yieldPct: number,
+): number {
+  const budget = Math.max(0, budgetUsd);
+  const weight = clamp(cashWeightPct, 0, 100);
+  const yieldRate = clamp(yieldPct, 0, 20);
+  return Math.round((budget * weight) / 100 * (yieldRate / 100));
 }

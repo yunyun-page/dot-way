@@ -201,13 +201,17 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Write both committed files first, then mirror to KV. Both payloads are
+  // already validated in memory before this point (zod gates above), so a
+  // brief-generation failure can never leave a half-updated repo. Mirroring
+  // to KV only after both file writes keeps the edge cache from seeing a
+  // newer brief than the committed snapshot (or vice versa).
   if (snapshotChanged) {
     writeFileSync(
       join(root, 'src/config/macroSnapshots/latest.json'),
       `${JSON.stringify(snapshot, null, 2)}\n`,
       'utf8',
     );
-    await mirrorToKv('latest-macro', snapshot);
   }
   if (briefChanged) {
     writeFileSync(
@@ -215,8 +219,9 @@ async function main(): Promise<void> {
       `${JSON.stringify(brief, null, 2)}\n`,
       'utf8',
     );
-    await mirrorToKv('latest-brief', brief);
   }
+  if (snapshotChanged) await mirrorToKv('latest-macro', snapshot);
+  if (briefChanged) await mirrorToKv('latest-brief', brief);
   console.log(`[sync] wrote snapshotChanged=${snapshotChanged} briefChanged=${briefChanged}`);
 }
 

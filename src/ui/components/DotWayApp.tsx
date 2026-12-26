@@ -11,8 +11,9 @@ import {
   t,
 } from '../../i18n/index';
 import type { Locale } from '../../i18n/types';
-import { buildAllocationViewModel, effectiveRates } from '../../services/allocationService';
-import { buildBondComparison } from '../../services/bondDecisionService';
+import { buildAllocationViewModel, effectiveRates, estimateCashAnnualIncome } from '../../services/allocationService';
+import { buildBondComparison, buildBondComparisonRows } from '../../services/bondDecisionService';
+import { buildCashLadderViewModel } from '../../services/cashLadderService';
 import { buildCopyReport } from '../../services/exportService';
 import type { MacroSnapshot } from '../../services/macroFeedService';
 import type { MarketBrief } from '../../services/briefService';
@@ -38,6 +39,9 @@ export interface DotWayAppProps {
 
 const BUDGET_PRESETS = [1000, 10000, 50000, 100000];
 const LOSS_PRESETS = [5, 15, 25, 35];
+const COMPARE_BOND_KEYS = ['TLT', 'IEF', 'AGG'] as const;
+/** localStorage key for the save/restore scenario feature (Track B4). */
+const SCENARIO_STORAGE_KEY = 'dotway-scenario-v1';
 
 /* Table dots stay in the hero summary families: cash slate, equities blue, hedge gold. */
 const CATEGORY_DOT_COLORS: Record<string, string> = {
@@ -165,6 +169,23 @@ export function DotWayApp(props: DotWayAppProps) {
       }),
     [state.selectedBond, state.switchDest, state.currentLossPct, state.customSellPct, state.bondYieldDelta2YBp, state.bondShockBp, eff.r2027, eff.r2028, props.snapshot.fedFunds.mid, props.snapshot.dotPlot.y2027],
   );
+  // "Compare all three": each bond gets its own recommended sale under the
+  // shared scenario inputs; only computed while the toggle is on.
+  const bondCompareRows = useMemo(() => {
+    if (!state.compareAll) return [];
+    return buildBondComparisonRows({
+      destKey: state.switchDest,
+      lossPct: state.currentLossPct,
+      customSellPct: state.customSellPct,
+      bondYieldDelta2YBp: state.bondYieldDelta2YBp,
+      bondShockBp: state.bondShockBp,
+      r2027: eff.r2027,
+      r2028: eff.r2028,
+      currentFedMid: props.snapshot.fedFunds.mid,
+      baselineDot2027: props.snapshot.dotPlot.y2027,
+      bondKeys: COMPARE_BOND_KEYS,
+    });
+  }, [state.compareAll, state.switchDest, state.currentLossPct, state.bondYieldDelta2YBp, state.bondShockBp, eff.r2027, eff.r2028, props.snapshot.fedFunds.mid, props.snapshot.dotPlot.y2027]);
 
   const [prevWeights, setPrevWeights] = useState(allocationVM.weights);
   useEffect(() => {
@@ -206,6 +227,57 @@ export function DotWayApp(props: DotWayAppProps) {
     stressClass: scenario.result.netStressPct < 0 ? 'neg' : scenario.result.netStressPct > 0 ? 'pos' : 'neu',
     recommended: scenario.kind === 'recommended',
   }));
+
+  const bondCompareFormatted = bondCompareRows.map((row) => ({
+    bondKey: row.bondKey,
+    ytmFormatted: formatPct(row.ytmPct),
+    durationFormatted: row.duration.toFixed(1),
+    recSellFormatted: `${row.recommendedPct}%`,
+    net2YFormatted: formatSignedPct(row.net2YPct, 1),
+    net2YClass: (row.net2YPct >= 0 ? 'pos' : 'neg') as 'pos' | 'neg',
+    stressFormatted: `${row.netStressPct < 0 ? '▼' : '▲'} ${formatSignedPct(row.netStressPct, 1)}`,
+    stressClass: (row.netStressPct < 0 ? 'neg' : row.netStressPct > 0 ? 'pos' : 'neu') as 'pos' | 'neg' | 'neu',
+  }));
+
+  const taxNote = state.taxScope === 'taxable' ? dict.bond.taxNoteTaxable : dict.bond.taxNoteDeferred;
+
+  // Track A1: cash alternative disclosure (2Y Treasury as T-bill proxy).
+  const cashAltNote = t(props.locale, dict.allocation.cashAltNote, {
+    y2: formatPct(props.snapshot.treasuryYields.y2),
+    income: formatUsd(
+      estimateCashAnnualIncome(state.investBudgetUsd, allocationVM.weights.shortCash, props.snapshot.treasuryYields.y2),
+      props.locale,
+    ),
+  });
+
+  // Track A4: formula-basis disclosure (inputs → hike pressure → rules).
+  const basisLines = [
+    t(props.locale, dict.allocation.basisInputs, {
+      r27: eff.r2027.toFixed(3),
+      r28: eff.r2028.toFixed(3),
+      ffr: props.snapshot.fedFunds.mid.toFixed(3),
+      pressure: allocationVM.hikePressure,
+    }),
+    dict.allocation.basisRuleHigh,
+    dict.allocation.basisRuleMid,
+    dict.allocation.basisRuleLow,
+  ];
+
+  // Track B3: cash-yield ladder from the snapshot's actual 2/10/20Y rates.
+  const ladderRows = useMemo(
+    () =>
+      buildCashLadderViewModel({
+        y2: props.snapshot.treasuryYields.y2,
+        y10: props.snapshot.treasuryYields.y10,
+        y20: props.snapshot.treasuryYields.y20,
+        budgetUsd: state.investBudgetUsd,
+      }).rows.map((row) => ({
+        tenorLabel: row.tenorLabel,
+        yieldFormatted: formatPct(row.yieldPct),
+        incomeFormatted: formatUsd(row.incomeUsd, props.locale),
+      })),
+    [props.snapshot.treasuryYields.y2, props.snapshot.treasuryYields.y10, props.snapshot.treasuryYields.y20, state.investBudgetUsd, props.locale],
+  );
 
   const summaryLine =
     state.rateMode === 'custom'
@@ -293,6 +365,39 @@ export function DotWayApp(props: DotWayAppProps) {
     const qs = serializeScenario(state, officialDot);
     const url = `${window.location.origin}${window.location.pathname}${qs ? '?' : ''}${qs}`;
     void copyText(url, dict.nav.linkCopied);
+  };
+
+  // Track B4: local scenario save/restore (no network, browser-only storage).
+  const [hasSavedScenario, setHasSavedScenario] = useState(false);
+  useEffect(() => {
+    try {
+      setHasSavedScenario(window.localStorage.getItem(SCENARIO_STORAGE_KEY) !== null);
+    } catch {
+      setHasSavedScenario(false);
+    }
+  }, []);
+  const handleSaveScenario = () => {
+    try {
+      window.localStorage.setItem(SCENARIO_STORAGE_KEY, serializeScenario(state, officialDot));
+      setHasSavedScenario(true);
+      showToast(dict.dock.scenarioSaved);
+    } catch {
+      showToast(dict.nav.copyFailed);
+    }
+  };
+  const handleRestoreScenario = () => {
+    try {
+      const raw = window.localStorage.getItem(SCENARIO_STORAGE_KEY);
+      const partial = raw ? parseScenario(raw) : {};
+      if (!raw || Object.keys(partial).length === 0) {
+        showToast(dict.dock.noSavedScenario);
+        return;
+      }
+      setState((prev) => transitionState(prev, { type: 'HYDRATE', partial }));
+      showToast(dict.dock.scenarioRestored);
+    } catch {
+      showToast(dict.dock.noSavedScenario);
+    }
   };
 
   const handleCopyPlan = () => {
@@ -383,6 +488,9 @@ export function DotWayApp(props: DotWayAppProps) {
         onBondSliderChange={(field, value) => dispatch({ type: 'SET_BOND_SLIDER', field, value })}
         onToggleDock={() => dispatch({ type: 'TOGGLE_DOCK' })}
         onReset={() => dispatch({ type: 'SET_MODE', mode: 'dotplot' })}
+        onSaveScenario={handleSaveScenario}
+        onRestoreScenario={handleRestoreScenario}
+        hasSavedScenario={hasSavedScenario}
       />
 
       <HeroVerdict
@@ -392,7 +500,7 @@ export function DotWayApp(props: DotWayAppProps) {
         macro={{
           ffr: formatPct(props.snapshot.fedFunds.mid, 3),
           dot2027: formatPct(props.snapshot.dotPlot.y2027, 3),
-          yields1020: `${formatPct(props.snapshot.treasuryYields.y10)} / ${formatPct(props.snapshot.treasuryYields.y20)}`,
+          yields1020: `${formatPct(props.snapshot.treasuryYields.y2, 1)} / ${formatPct(props.snapshot.treasuryYields.y10, 1)} / ${formatPct(props.snapshot.treasuryYields.y20, 1)}`,
           pceGdp: `${formatPct(props.snapshot.macro.pce2026, 1)} / ${formatPct(props.snapshot.macro.gdp2026, 1)}`,
           sp500: formatIndexValue(props.snapshot.marketIndices.sp500, props.locale),
           vix: props.snapshot.marketIndices.vix.toFixed(1),
@@ -411,6 +519,13 @@ export function DotWayApp(props: DotWayAppProps) {
           label: [dict.controls.presets.k1, dict.controls.presets.k10, dict.controls.presets.k50, dict.controls.presets.k100][index] ?? String(value),
         }))}
         onBudgetChange={(value) => dispatch({ type: 'SET_BUDGET', value })}
+        cashAltNote={cashAltNote}
+        basisTitle={dict.allocation.basisTitle}
+        basisLines={basisLines}
+        ladderTitle={dict.allocation.ladderTitle}
+        ladderCaption={dict.allocation.ladderCaption}
+        ladderRows={ladderRows}
+        ladderNote={dict.allocation.ladderNote}
       />
 
       <BondComparePanel
@@ -422,6 +537,10 @@ export function DotWayApp(props: DotWayAppProps) {
         recommendedPct={bondVM.recommendedPct}
         ytmFormatted={formatPct(bondVM.ytmPct)}
         durationFormatted={bondVM.duration.toFixed(1)}
+        taxScope={state.taxScope}
+        taxNote={taxNote}
+        compareAll={state.compareAll}
+        compareRows={bondCompareFormatted}
         lossPresets={LOSS_PRESETS.map((value) => ({ value, label: `-${value}%` }))}
         scenarios={bondRows}
         onSelectBond={(bond) => dispatch({ type: 'SET_BOND', bond: bond as AppState['selectedBond'] })}
@@ -429,6 +548,8 @@ export function DotWayApp(props: DotWayAppProps) {
         onSellChange={(value) => dispatch({ type: 'SET_SELL', value })}
         onApplyRecommended={() => dispatch({ type: 'APPLY_RECOMMENDED', recommendedPct: bondVM.recommendedPct })}
         onSelectDest={(dest) => dispatch({ type: 'SET_DEST', dest })}
+        onTaxScopeChange={(scope) => dispatch({ type: 'SET_TAX_SCOPE', scope })}
+        onToggleCompareAll={() => dispatch({ type: 'TOGGLE_COMPARE_ALL' })}
       />
 
       <MacroCharts dict={dict} dotChart={dotChart} compareChart={compareChart} theme={state.theme} />

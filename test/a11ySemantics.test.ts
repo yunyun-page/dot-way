@@ -14,6 +14,7 @@ import {
   isolateBodySiblings,
   type IsolatableElement,
 } from '../src/ui/components/FloatingRateDock';
+import { BondComparePanel } from '../src/ui/components/BondComparePanel';
 import { createInitialState } from '../src/ui/store/useDotWayStore';
 
 describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
@@ -80,6 +81,59 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
 
     expect(html).toMatch(/role="dialog"/);
     expect(html).not.toMatch(/aria-modal="true"/);
+  });
+
+  it('BondComparePanel exposes labeled tax-scope group and the ETF≠bond note in SSR', () => {
+    const dict = getDictionary('en');
+    const html = renderToStaticMarkup(
+      createElement(BondComparePanel, {
+        dict,
+        bondKey: 'TLT',
+        destKey: 'stock',
+        lossPct: 15,
+        customSellPct: 30,
+        recommendedPct: 0,
+        ytmFormatted: '5.35%',
+        durationFormatted: '16.5',
+        taxScope: 'taxable',
+        taxNote: dict.bond.taxNoteTaxable,
+        compareAll: false,
+        compareRows: [],
+        lossPresets: [{ value: 15, label: '-15%' }],
+        scenarios: [],
+        onSelectBond: () => {},
+        onLossChange: () => {},
+        onSellChange: () => {},
+        onApplyRecommended: () => {},
+        onSelectDest: () => {},
+        onTaxScopeChange: () => {},
+        onToggleCompareAll: () => {},
+      }),
+    );
+    expect(html).toMatch(/role="group" aria-label="Account type"/);
+    expect(html).toContain(dict.bond.etfNote);
+    expect(html).toContain(dict.bond.taxNoteTaxable);
+    // The side-by-side table stays out of the DOM until the toggle is on.
+    expect(html).not.toContain(dict.bond.compareTitle);
+  });
+
+  it('DotWayApp SSR ships the forecast caveat, cash-alternative note, and basis disclosure', () => {
+    const dict = getDictionary('en');
+    const html = renderToStaticMarkup(
+      createElement(DotWayApp, {
+        locale: 'en',
+        currentPath: '/',
+        snapshot: snapshot as MacroSnapshot,
+        brief: brief as MarketBrief,
+        ranges: RANGES,
+      }),
+    );
+    expect(html).toContain(dict.hero.forecastCaveat);
+    expect(html).toContain('Cash alternative: 2Y Treasury yields');
+    expect(html).toContain('How these weights are computed');
+    expect(html).toContain('Cash-yield ladder (snapshot rates)');
+    // Mobile dock summary line is present for the fixed bottom bar (Track A6).
+    expect(html).toMatch(/mobile-dock-summary/);
   });
 });
 

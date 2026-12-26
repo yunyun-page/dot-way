@@ -16,6 +16,17 @@ export interface BondScenarioRow {
   recommended: boolean;
 }
 
+export interface BondCompareRow {
+  bondKey: string;
+  ytmFormatted: string;
+  durationFormatted: string;
+  recSellFormatted: string;
+  net2YFormatted: string;
+  net2YClass: 'pos' | 'neg' | 'neu';
+  stressFormatted: string;
+  stressClass: 'pos' | 'neg' | 'neu';
+}
+
 interface Props {
   dict: TranslationDictionary;
   bondKey: string;
@@ -25,6 +36,10 @@ interface Props {
   recommendedPct: number;
   ytmFormatted: string;
   durationFormatted: string;
+  taxScope: 'taxable' | 'deferred';
+  taxNote: string;
+  compareAll: boolean;
+  compareRows: BondCompareRow[];
   lossPresets: Array<{ value: number; label: string }>;
   scenarios: BondScenarioRow[];
   onSelectBond: (bond: string) => void;
@@ -32,6 +47,8 @@ interface Props {
   onSellChange: (value: number) => void;
   onApplyRecommended: () => void;
   onSelectDest: (dest: 'stock' | 'sgov') => void;
+  onTaxScopeChange: (scope: 'taxable' | 'deferred') => void;
+  onToggleCompareAll: () => void;
 }
 
 export function BondComparePanel(props: Props) {
@@ -49,6 +66,7 @@ export function BondComparePanel(props: Props) {
     <section className="card" aria-label={dict.bond.title}>
       <h2>{dict.bond.title}</h2>
       <p className="section-sub">{dict.bond.subtitle}</p>
+      <p className="bond-etf-note">{dict.bond.etfNote}</p>
 
       <div className="controls-row">
         <span className="seg-group" role="group" aria-label={dict.bond.selectBond}>
@@ -152,6 +170,40 @@ export function BondComparePanel(props: Props) {
         </span>
       </div>
 
+      <div className="controls-row bond-tax-row">
+        <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--muted)' }}>{dict.bond.taxScopeLabel}</span>
+        <span className="mode-toggle" role="group" aria-label={dict.bond.taxScopeLabel}>
+          <button
+            type="button"
+            className={props.taxScope === 'taxable' ? 'active' : undefined}
+            aria-pressed={props.taxScope === 'taxable'}
+            onClick={() => props.onTaxScopeChange('taxable')}
+          >
+            {dict.bond.taxScopeTaxable}
+          </button>
+          <button
+            type="button"
+            className={props.taxScope === 'deferred' ? 'active' : undefined}
+            aria-pressed={props.taxScope === 'deferred'}
+            onClick={() => props.onTaxScopeChange('deferred')}
+          >
+            {dict.bond.taxScopeDeferred}
+          </button>
+        </span>
+      </div>
+      <p className="bond-tax-note">{props.taxNote}</p>
+
+      <div className="controls-row bond-compare-row">
+        <button
+          type="button"
+          className={props.compareAll ? 'btn soft active' : 'btn soft'}
+          aria-pressed={props.compareAll}
+          onClick={props.onToggleCompareAll}
+        >
+          {dict.bond.compareToggle}
+        </button>
+      </div>
+
       <div className="bond-cards">
         {props.scenarios.map((row) => (
           <article key={row.kind} className={row.recommended ? 'bond-card recommended' : 'bond-card'}>
@@ -174,6 +226,39 @@ export function BondComparePanel(props: Props) {
           </article>
         ))}
       </div>
+
+      {props.compareAll && props.compareRows.length > 0 ? (
+        <div className="compare-table-wrap">
+          <h3 className="compare-table-title">{dict.bond.compareTitle}</h3>
+          <div className="table-scroll">
+            <table className="chart-data-table">
+              <caption className="sr-only">{dict.bond.compareCaption}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{dict.bond.colTicker}</th>
+                  <th scope="col">{dict.bond.colYtm}</th>
+                  <th scope="col">{dict.bond.colDuration}</th>
+                  <th scope="col">{dict.bond.colRecSell}</th>
+                  <th scope="col">{dict.bond.colNet2Y}</th>
+                  <th scope="col">{dict.bond.colStress}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {props.compareRows.map((row) => (
+                  <tr key={row.bondKey}>
+                    <th scope="row" className="num">{row.bondKey}</th>
+                    <td className="num">{row.ytmFormatted}</td>
+                    <td className="num">{row.durationFormatted}</td>
+                    <td className="num">{row.recSellFormatted}</td>
+                    <td className={`num ${row.net2YClass}`}>{row.net2YFormatted}</td>
+                    <td className={`num ${row.stressClass}`}>{row.stressFormatted}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

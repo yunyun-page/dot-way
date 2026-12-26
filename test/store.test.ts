@@ -54,3 +54,37 @@ describe('TC-07 mode toggle state machine', () => {
     expect(state.custom2028).toBe(latest.dotPlot.y2028);
   });
 });
+
+describe('Track B1/B2 state: tax scope and compare-all', () => {
+  it('tax scope defaults to taxable and switches between scopes', () => {
+    let state = createInitialState('en', SNAPSHOT_MID);
+    expect(state.taxScope).toBe('taxable');
+    state = transitionState(state, { type: 'SET_TAX_SCOPE', scope: 'deferred' });
+    expect(state.taxScope).toBe('deferred');
+    state = transitionState(state, { type: 'SET_TAX_SCOPE', scope: 'taxable' });
+    expect(state.taxScope).toBe('taxable');
+  });
+
+  it('compare-all toggles on and off without disturbing scenario fields', () => {
+    let state = createInitialState('en', SNAPSHOT_MID);
+    expect(state.compareAll).toBe(false);
+    state = transitionState(state, { type: 'SET_BOND', bond: 'IEF' });
+    state = transitionState(state, { type: 'TOGGLE_COMPARE_ALL' });
+    expect(state.compareAll).toBe(true);
+    expect(state.selectedBond).toBe('IEF');
+    state = transitionState(state, { type: 'TOGGLE_COMPARE_ALL' });
+    expect(state.compareAll).toBe(false);
+  });
+
+  it('HYDRATE adopts taxScope/compareAll/bondSliderManual from parsed scenario', () => {
+    let state = createInitialState('en', SNAPSHOT_MID);
+    state = transitionState(state, {
+      type: 'HYDRATE',
+      partial: { taxScope: 'deferred', compareAll: true, bondSliderManual: true, bondYieldDelta2YBp: 100 },
+    });
+    expect(state.taxScope).toBe('deferred');
+    expect(state.compareAll).toBe(true);
+    // Manual sliders are not re-synced after a manual restore.
+    expect(state.bondYieldDelta2YBp).toBe(100);
+  });
+});
