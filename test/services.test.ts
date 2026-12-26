@@ -191,6 +191,13 @@ describe('cash alternative and basis disclosure (Track A1/A4)', () => {
     expect(estimateCashAnnualIncome(-5, 34, 3.9)).toBe(0);
     expect(estimateCashAnnualIncome(10000, 120, 3.9)).toBe(390);
     expect(estimateCashAnnualIncome(10000, 34, 99)).toBe(680);
+    // NaN/Infinity corrupted-snapshot fields fall back to 0 income (no NaN
+    // propagation, no inflated display): any non-finite input zeroes the result.
+    expect(estimateCashAnnualIncome(Number.NaN, 34, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, Number.NaN, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, 34, Number.NaN)).toBe(0);
+    expect(estimateCashAnnualIncome(Number.POSITIVE_INFINITY, 34, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, 34, Number.POSITIVE_INFINITY)).toBe(0);
   });
 
   it('buildAllocationViewModel exposes rounded basis inputs for the disclosure', () => {
@@ -218,6 +225,21 @@ describe('cash-yield ladder (Track B3)', () => {
     const vm = buildCashLadderViewModel({ y2: -1, y10: 400, y20: 4.5, budgetUsd: -100 });
     expect(vm.rows.every((r) => r.yieldPct >= 0 && r.yieldPct <= 20)).toBe(true);
     expect(vm.rows.every((r) => r.incomeUsd === 0)).toBe(true);
+  });
+
+  it('falls back to 0%/0 income for NaN or Infinity snapshot fields (no NaN propagation)', () => {
+    const vm = buildCashLadderViewModel({
+      y2: Number.NaN,
+      y10: Number.POSITIVE_INFINITY,
+      y20: 4.98,
+      budgetUsd: 10000,
+    });
+    // Non-finite yields degrade to 0% rather than an inflated cap — the row
+    // stays finite and the income stays 0 for that tenor.
+    expect(vm.rows.map((r) => r.yieldPct)).toEqual([0, 0, 4.98]);
+    expect(vm.rows.map((r) => r.incomeUsd)).toEqual([0, 0, 498]);
+    const nanBudget = buildCashLadderViewModel({ y2: 4.85, y10: 5.02, y20: 5.44, budgetUsd: Number.NaN });
+    expect(nanBudget.rows.every((r) => r.incomeUsd === 0)).toBe(true);
   });
 });
 

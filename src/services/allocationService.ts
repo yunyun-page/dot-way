@@ -121,12 +121,18 @@ export function buildAllocationViewModel(
  * Year-1 interest income the cash bucket would earn at the given yield.
  * Used for the "cash alternative" disclosure (2Y Treasury as the T-bill proxy
  * from the committed snapshot); display-only, no allocation impact.
+ * NaN/Infinity inputs (e.g. a corrupted snapshot field) fall back to 0 income
+ * instead of propagating NaN — the zod gate stops bad snapshots upstream, but
+ * this keeps the display path safe even if one ever slips through.
  */
 export function estimateCashAnnualIncome(
   budgetUsd: number,
   cashWeightPct: number,
   yieldPct: number,
 ): number {
+  if (!Number.isFinite(budgetUsd) || !Number.isFinite(cashWeightPct) || !Number.isFinite(yieldPct)) {
+    return 0;
+  }
   const budget = Math.max(0, budgetUsd);
   const weight = clamp(cashWeightPct, 0, 100);
   const yieldRate = clamp(yieldPct, 0, 20);
