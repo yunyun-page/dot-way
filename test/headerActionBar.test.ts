@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { HeaderActionBar } from '../src/ui/components/HeaderActionBar';
 
 describe('HeaderActionBar', () => {
-  it('renders freshness chip and both action buttons once with design system classes', () => {
+  it('renders a named section landmark with freshness chip and both action buttons', () => {
     const html = renderToStaticMarkup(
       createElement(HeaderActionBar, {
+        regionLabel: 'Scenario actions',
         freshnessLabel: 'Updated 2026-03-19 · FRED Live',
         shareLabel: 'Share Scenario',
         copyPlanLabel: 'Copy USD Plan',
@@ -16,7 +17,9 @@ describe('HeaderActionBar', () => {
       }),
     );
 
+    expect(html).toMatch(/^<section\b[^>]*class="dw-action-bar"[^>]*aria-label="Scenario actions"[^>]*>.*<\/section>$/);
     expect(html).toContain('class="dw-action-bar"');
+    expect(html).toContain('aria-label="Scenario actions"');
     expect(html).toContain('class="chip num"');
     expect(html).toContain('Updated 2026-03-19 · FRED Live');
     expect(html).toContain('class="btn"');
