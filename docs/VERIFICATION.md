@@ -1,8 +1,8 @@
-# TC-01 ~ TC-15 검증 매트릭스
+# TC-01 ~ TC-20 검증 매트릭스
 
-자동 검증은 `npm test` + `check:i18n` + `check:arch` + `check:dist`로 수행.
-실시간 브라우저에서만 확인 가능한 항목(TC-07 차트 데이터셋, TC-15 모바일 시트)은
-스토어/빌드 산출물 단위 테스트와 체크로 대체하고, 프리뷰 서버 육안 확인을 병행했습니다.
+자동 검증은 `npm test` + `check:i18n` + `check:arch` + `check:dist` + `test:e2e`로 수행.
+실시간 브라우저에서만 확인 가능한 항목(TC-07 차트 데이터셋, TC-15 모바일 시트, TC-20 하이드레이션)은
+스토어/빌드 산출물 단위 테스트·체크와 Playwright E2E로 대체하고, 프리뷰 서버 육안 확인을 병행했습니다.
 
 | TC | 내용 | 검증 위치 | 결과 |
 |---|---|---|---|
@@ -21,6 +21,11 @@
 | TC-13 | en/ko 키 100% 일치, canonical/hreflang/lang | `scripts/check-i18n.mjs` + `test/i18n.test.ts` + `check-dist` | ✅ |
 | TC-14 | 이중언어 브리프 스키마·길이제한, rule_fallback 양언어 생성 | `test/brief.test.ts` | ✅ |
 | TC-15 | URL 시나리오 복원·클램프, 모바일 바텀시트, tabular-nums | `test/services.test.ts` + `check-dist` (bottom-sheet/tabular-nums 산출물 존재) + 프리뷰 육안 | ✅ |
+| TC-16 | Track A1/A4: 현금 대안 노트(2Y 금리·예상 수익)·산식 근거 공개 SSR 포함, 소득 추정 클램프 | `test/a11ySemantics.test.ts` + `test/services.test.ts` | ✅ |
+| TC-17 | Track A5/B1/B2: custom 모드 dy·shock 항상 emit + `manual`·`tax`·`all` URL 왕복 | `test/services.test.ts` | ✅ |
+| TC-18 | Track B1~B4: 세금 스코프 토글, 3종 동시 비교 행(단일 판정과 일치), 시나리오 저장/복원 | `test/store.test.ts` + `test/services.test.ts` + `e2e/app.spec.ts` | ✅ |
+| TC-19 | Track C2/C3: Chart.js decimation 임계 게이트 등록, 스냅샷·브리프 2파일 선쓰기 후 KV 미러 | `test/chartRegistration.test.ts` + `scripts/syncMacroAndBrief.ts` | ✅ |
+| TC-20 | Track C4: 실제 브라우저 하이드레이션(예산→금액, dock, IEF 전환, 테마 유지, KO 모바일 요약) | `e2e/app.spec.ts` (Playwright chromium, `npm run test:e2e`) | ✅ |
 
 ## 실행 게이트 (전부 통과 시에만 다음 페이즈 진행)
 
@@ -32,4 +37,5 @@ npm test             # TC-01~TC-15 Mock 포함 전체
 npm run build
 npm run check:dist   # SSR/hreflang/JSON-LD/sitemap 단언
 npm run sync:dry     # 키 없이 fallback 경로 확인
+npm run test:e2e     # Playwright chromium (build 후 실행, ci.yml 게이트에 포함)
 ```
