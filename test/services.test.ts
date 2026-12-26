@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildAllocationViewModel, largestRemainderAmounts } from '../src/services/allocationService';
-import { buildBondComparison } from '../src/services/bondDecisionService';
+import { buildAllocationViewModel, estimateCashAnnualIncome, largestRemainderAmounts } from '../src/services/allocationService';
+import { buildBondComparison, buildBondComparisonRows } from '../src/services/bondDecisionService';
+import { buildCashLadderViewModel } from '../src/services/cashLadderService';
 import { clampScenarioNumber, parseScenario, serializeScenario, type ScenarioState } from '../src/services/urlStateService';
 import { buildCopyReport } from '../src/services/exportService';
 import latest from '../src/config/macroSnapshots/latest.json';
@@ -22,6 +23,8 @@ const defaultState: ScenarioState = {
   currentLossPct: 15,
   customSellPct: 30,
   switchDest: 'stock',
+  taxScope: 'taxable',
+  compareAll: false,
 };
 
 describe('allocation service view model', () => {
@@ -133,7 +136,13 @@ describe('TC-15 url scenario round-trip and clamping', () => {
   it('only custom mode emits rate overrides; dotplot ignores cached custom rates', () => {
     const official = { y2027: latest.dotPlot.y2027, y2028: latest.dotPlot.y2028 };
     expect(serializeScenario({ ...defaultState, rateMode: 'dotplot', custom2027: 5.625 }, official)).toBe('');
-    expect(serializeScenario({ ...defaultState, rateMode: 'custom', custom2027: official.y2027, custom2028: official.y2028 }, official)).toBe('mode=custom');
+    // Custom mode always emits the bond sliders so a shared link restores the
+    // exact sliders seen by the sender (they would otherwise be re-synced and
+    // a coincidental default value would be dropped).
+    const atOfficial = serializeScenario({ ...defaultState, rateMode: 'custom', custom2027: official.y2027, custom2028: official.y2028 }, official);
+    expect(atOfficial).toContain('mode=custom');
+    expect(atOfficial).toContain('dy=-35');
+    expect(atOfficial).toContain('shock=50');
     const custom = serializeScenario({ ...defaultState, rateMode: 'custom', custom2027: 5.125 }, official);
     expect(custom).toContain('r27=5.125');
     expect(custom).not.toContain('r28=');
@@ -141,11 +150,107 @@ describe('TC-15 url scenario round-trip and clamping', () => {
     expect(parseScenario(`?${custom}`).custom2027).toBe(5.125);
   });
 
+  it('round-trips manual bond-slider flag, tax scope, and compare-all (Track A5/B1/B2)', () => {
+    const manual = { ...defaultState, bondSliderManual: true, taxScope: 'deferred', compareAll: true } as const;
+    const qs = serializeScenario(manual);
+    expect(qs).toContain('manual=1');
+    expect(qs).toContain('tax=deferred');
+    expect(qs).toContain('all=1');
+    const parsed = parseScenario(`?${qs}`);
+    expect(parsed.bondSliderManual).toBe(true);
+    expect(parsed.taxScope).toBe('deferred');
+    expect(parsed.compareAll).toBe(true);
+
+    // Defaults emit nothing; junk values are rejected.
+    expect(serializeScenario(defaultState)).toBe('');
+    const junk = parseScenario('?tax=offshore&all=yes&manual=0');
+    expect(junk.taxScope).toBeUndefined();
+    expect(junk.compareAll).toBeUndefined();
+    expect(junk.bondSliderManual).toBeUndefined();
+
+    // A manual flag alone (dy/shock back at defaults) still round-trips.
+    const manualOnly = parseScenario('?manual=1');
+    expect(manualOnly.bondSliderManual).toBe(true);
+  });
+
   it('clampScenarioNumber falls back to field default for non-finite input (no NaN poisoning)', () => {
     expect(clampScenarioNumber('custom2027', Number.NaN)).toBe(4.6);
     expect(clampScenarioNumber('investBudgetUsd', Number.POSITIVE_INFINITY)).toBe(10000);
     expect(clampScenarioNumber('customSellPct', 37)).toBe(37);
     expect(clampScenarioNumber('currentLossPct', 999)).toBe(80);
+  });
+});
+
+describe('cash alternative and basis disclosure (Track A1/A4)', () => {
+  it('estimateCashAnnualIncome scales budget × cash weight × yield and clamps inputs', () => {
+    expect(estimateCashAnnualIncome(10000, 34, 3.9)).toBe(133);
+    expect(estimateCashAnnualIncome(0, 34, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, 0, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, 34, 0)).toBe(0);
+    // Clamped: negative budget/yield yield 0, oversized yield caps at 20%.
+    expect(estimateCashAnnualIncome(-5, 34, 3.9)).toBe(0);
+    expect(estimateCashAnnualIncome(10000, 120, 3.9)).toBe(390);
+    expect(estimateCashAnnualIncome(10000, 34, 99)).toBe(680);
+  });
+
+  it('buildAllocationViewModel exposes rounded basis inputs for the disclosure', () => {
+    const vm = buildAllocationViewModel(4.625, 4.125, 10000, CALIBRATION_MID);
+    expect(vm.basis).toEqual({ diff27: 0.75, diff28: -0.5 });
+    // 56 + 0.75×52 + (−0.5)×8 = 91 at the calibration mid.
+    expect(vm.hikePressure).toBe(91);
+    // Official dot r2027=4.6 vs snapshot mid 4.125 → 56 + 0.475×52 − 4 = 77.
+    const live = buildAllocationViewModel(latest.dotPlot.y2027, latest.dotPlot.y2028, 10000, SNAPSHOT_MID);
+    expect(live.hikePressure).toBe(77);
+    // No floating-point drift in the rounded inputs.
+    expect(String(vm.basis.diff27)).not.toContain('000000');
+  });
+});
+
+describe('cash-yield ladder (Track B3)', () => {
+  it('mirrors snapshot tenors without interpolation and scales income to the budget', () => {
+    const vm = buildCashLadderViewModel({ y2: 3.88, y10: 4.2, y20: 4.98, budgetUsd: 10000 });
+    expect(vm.rows.map((r) => r.tenorLabel)).toEqual(['2Y', '10Y', '20Y']);
+    expect(vm.rows.map((r) => r.yieldPct)).toEqual([3.88, 4.2, 4.98]);
+    expect(vm.rows.map((r) => r.incomeUsd)).toEqual([388, 420, 498]);
+  });
+
+  it('guards negative budgets and out-of-range yields', () => {
+    const vm = buildCashLadderViewModel({ y2: -1, y10: 400, y20: 4.5, budgetUsd: -100 });
+    expect(vm.rows.every((r) => r.yieldPct >= 0 && r.yieldPct <= 20)).toBe(true);
+    expect(vm.rows.every((r) => r.incomeUsd === 0)).toBe(true);
+  });
+});
+
+describe('per-bond comparison rows (Track B2)', () => {
+  const shared = {
+    destKey: 'stock',
+    lossPct: 15,
+    customSellPct: 30,
+    bondYieldDelta2YBp: -35,
+    bondShockBp: 50,
+    r2027: 4.625,
+    r2028: 4.125,
+    currentFedMid: SNAPSHOT_MID,
+    baselineDot2027: 4.625,
+  } as const;
+
+  it('returns one row per bond with per-bond recommended sell and recommended-scenario results', () => {
+    const rows = buildBondComparisonRows({ ...shared, bondKeys: ['TLT', 'IEF', 'AGG'] });
+    expect(rows.map((r) => r.bondKey)).toEqual(['TLT', 'IEF', 'AGG']);
+    for (const row of rows) {
+      const single = buildBondComparison({ ...shared, bondKey: row.bondKey });
+      expect(row.recommendedPct).toBe(single.recommendedPct);
+      const recommended = single.scenarios.find((s) => s.kind === 'recommended');
+      expect(row.net2YPct).toBe(recommended?.result.net2YPct);
+      expect(row.netStressPct).toBe(recommended?.result.netStressPct);
+      expect(row.ytmPct).toBeCloseTo(single.ytmPct, 10);
+      expect(row.duration).toBe(single.duration);
+    }
+  });
+
+  it('keeps TLT recommended at 0 for the baseline scenario (cuts priced in)', () => {
+    const rows = buildBondComparisonRows({ ...shared, bondKeys: ['TLT'] });
+    expect(rows[0].recommendedPct).toBe(0);
   });
 });
 

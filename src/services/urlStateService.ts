@@ -13,6 +13,8 @@ export interface ScenarioState {
   currentLossPct: number;
   customSellPct: number;
   switchDest: DestKey;
+  taxScope: 'taxable' | 'deferred';
+  compareAll: boolean;
 }
 
 export interface OfficialDotRates {
@@ -82,14 +84,24 @@ export function serializeScenario(
   if (state.rateMode === 'custom') {
     set('r27', state.custom2027, officialDot.y2027);
     set('r28', state.custom2028, officialDot.y2028);
+    // Custom-mode links must restore the bond sliders exactly as seen. The
+    // synced values depend on the emitted rates, but when they coincide with
+    // the defaults the default-skip below would drop them and reload would
+    // re-sync (and drop an explicit manual flag) — so always emit them here.
+    params.set('dy', String(state.bondYieldDelta2YBp));
+    params.set('shock', String(state.bondShockBp));
+  } else {
+    set('dy', state.bondYieldDelta2YBp, STATE_DEFAULTS.bondYieldDelta2YBp);
+    set('shock', state.bondShockBp, STATE_DEFAULTS.bondShockBp);
   }
-  set('dy', state.bondYieldDelta2YBp, STATE_DEFAULTS.bondYieldDelta2YBp);
-  set('shock', state.bondShockBp, STATE_DEFAULTS.bondShockBp);
+  if (state.bondSliderManual) params.set('manual', '1');
   set('budget', state.investBudgetUsd, STATE_DEFAULTS.investBudgetUsd);
   set('bond', state.selectedBond, STATE_DEFAULTS.selectedBond);
   set('loss', state.currentLossPct, STATE_DEFAULTS.currentLossPct);
   set('sell', state.customSellPct, STATE_DEFAULTS.customSellPct);
   set('dest', state.switchDest, STATE_DEFAULTS.switchDest);
+  if (state.taxScope !== STATE_DEFAULTS.taxScope) params.set('tax', state.taxScope);
+  if (state.compareAll) params.set('all', '1');
   return params.toString();
 }
 
@@ -126,8 +138,12 @@ export function parseScenario(search: string | URLSearchParams): Partial<Scenari
   const dest = params.get('dest');
   if (dest === 'stock' || dest === 'sgov') out.switchDest = dest;
 
+  const tax = params.get('tax');
+  if (tax === 'taxable' || tax === 'deferred') out.taxScope = tax;
+  if (params.get('all') === '1') out.compareAll = true;
+
   if (!out.rateMode && (params.has('r27') || params.has('r28'))) out.rateMode = 'custom';
-  if (params.has('dy') || params.has('shock')) out.bondSliderManual = true;
+  if (params.has('dy') || params.has('shock') || params.get('manual') === '1') out.bondSliderManual = true;
 
   return out;
 }
