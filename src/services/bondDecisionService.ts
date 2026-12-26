@@ -85,4 +85,38 @@ export function syncBondSlidersForState(
   return syncBondSlidersFromTop({ rateMode, r2027, r2028, currentFedMid });
 }
 
+export interface BondComparisonRow {
+  bondKey: BondKey;
+  ytmPct: number;
+  duration: number;
+  recommendedPct: number;
+  /** Recommended-scenario net vs principal after 2 years (percent). */
+  net2YPct: number;
+  /** Recommended-scenario stress drawdown (percent). */
+  netStressPct: number;
+}
+
+/**
+ * One comparison row per requested bond, each with its own recommended sell
+ * percentage under the shared scenario inputs (dest, loss, sliders).
+ * Powers the "compare all three" table without touching the single-bond cards.
+ */
+export function buildBondComparisonRows(
+  input: Omit<BondDecisionInput, 'bondKey' | 'principal'> & { bondKeys: readonly BondKey[] },
+): BondComparisonRow[] {
+  const { bondKeys, ...shared } = input;
+  return bondKeys.map((bondKey) => {
+    const vm = buildBondComparison({ ...shared, bondKey });
+    const recommended = vm.scenarios.find((s) => s.kind === 'recommended');
+    return {
+      bondKey,
+      ytmPct: vm.ytmPct,
+      duration: vm.duration,
+      recommendedPct: vm.recommendedPct,
+      net2YPct: recommended?.result.net2YPct ?? 0,
+      netStressPct: recommended?.result.netStressPct ?? 0,
+    };
+  });
+}
+
 export { getRecommendedSellPct };

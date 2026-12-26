@@ -26,6 +26,10 @@ interface Props {
   onBondSliderChange: (field: 'bondYieldDelta2YBp' | 'bondShockBp', value: number) => void;
   onToggleDock: () => void;
   onReset: () => void;
+  /** Local-scenario save/restore (browser only; omitted during SSR). */
+  onSaveScenario?: () => void;
+  onRestoreScenario?: () => void;
+  hasSavedScenario?: boolean;
 }
 
 function sliderFill(value: number, min: number, max: number): CSSProperties {
@@ -93,7 +97,22 @@ function SliderRows(props: Props) {
         <output className="num">+{state.bondShockBp}bp</output>
       </div>
       <p className="neu" style={{ fontSize: 12 }}>{dict.dock.manualNote}</p>
-      <button type="button" className="btn" onClick={props.onReset}>{dict.dock.resetOfficial}</button>
+      <div className="dock-footer-row">
+        <button type="button" className="btn" onClick={props.onReset}>{dict.dock.resetOfficial}</button>
+        {props.onSaveScenario && props.onRestoreScenario ? (
+          <>
+            <button type="button" className="btn soft" onClick={props.onSaveScenario}>{dict.dock.saveScenario}</button>
+            <button
+              type="button"
+              className="btn soft"
+              onClick={props.onRestoreScenario}
+              disabled={!props.hasSavedScenario}
+            >
+              {dict.dock.restoreScenario}
+            </button>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -273,6 +292,7 @@ export function FloatingRateDock(props: Props) {
       </div>
 
       <div ref={mobileDockRef} className="mobile-dock-bar">
+        <span className="num mobile-dock-summary">{props.summaryLine}</span>
         {toggle}
         <button type="button" ref={mobileToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
           {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>

@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-25T05:57:26Z",
-  "updatedAt": "2026-12-25T05:57:26.506Z",
+  "briefId": "2026-12-26T12:59:02Z",
+  "updatedAt": "2026-12-26T12:59:02.705Z",
   "locales": {
     "en": {
-      "headline": "Higher Dot Plot Meets 5.02% 10Y Yield; S&P 500 at 7,378.44",
-      "marketMove": "As of 2026-12-25, the S&P 500 stands at 7,378.44 with VIX at 15.68, while Treasury yields sit at 4.85% (2Y), 5.02% (10Y), and 5.44% (20Y).",
-      "verdictImpact": "Upward dot plot revisions—reaching 4.6% in 2027 from 4.1%—and 2026 core PCE at 3.3% reflect firmer rate expectations above the 4.0%–4.25% fed funds range.",
-      "watchToday": "Monitor 10Y yields near 5.02% alongside progress toward the 2027 forecasts of 2.7% core PCE and 2.5% GDP growth."
+      "headline": "Treasury Yields Rise with 10Y at 5.02% as S&P 500 Hits 7378.44",
+      "marketMove": "S&P 500 stands at 7378.44 with VIX at 15.68 while 10-year Treasury yields reach 5.02%.",
+      "verdictImpact": "Higher dot plot projections for 2027 at 4.6% reflect elevated rate expectations alongside 2026 GDP growth at 2.9%.",
+      "watchToday": "Monitor interest rate trends as 2-year yields sit at 4.85% and 20-year yields hit 5.44%."
     },
     "ko": {
-      "headline": "점도표 상향·10년물 5.02% 속 S&P500 7,378",
-      "marketMove": "2026-12-25 기준 S&P 500은 7,378.44, VIX는 15.68을 기록 중이며 국채 금리는 2년물 4.85%, 10년물 5.02%, 20년물 5.44%입니다.",
-      "verdictImpact": "기준금리 4.0%~4.25% 속에서 2027년 점도표가 4.1%에서 4.6%로 상향되고 2026년 근원 PCE가 3.3%로 제시되며 높은 금리 경로가 반영되고 있습니다.",
-      "watchToday": "5.02% 수준인 10년물 국채 금리 흐름과 2027년 근원 PCE 2.7% 및 GDP 성장률 2.5% 전망치 추이를 주시해야 합니다."
+      "headline": "10년물 국채수익률 5.02% 기록, S&P 500 지수 7378.44",
+      "marketMove": "S&P 500 지수가 7378.44를 기록하고 VIX는 15.68을 나타내는 가운데 10년물 국채수익률은 5.02%를 기록했습니다.",
+      "verdictImpact": "2027년 점도표 전망치가 4.6%로 상향 조정된 점과 2026년 GDP 성장률 전망 2.9%가 시장 심리에 영향을 미치고 있습니다.",
+      "watchToday": "2년물 수익률 4.85% 및 20년물 수익률 5.44% 등 금리 향방을 주시할 필요가 있습니다."
     }
   },
-  "modelUsed": "gemini:hydrogen"
+  "modelUsed": "gemini:3.6-flash"
 }
