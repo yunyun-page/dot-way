@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -130,5 +131,28 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
     expect(html).toContain('Cash-yield ladder (snapshot rates)');
     // Mobile dock summary line is present for the fixed bottom bar (Track A6).
     expect(html).toMatch(/mobile-dock-summary/);
+  });
+});
+
+describe('Cross-locale link language attributes on legal and 404 pages', () => {
+  it('LegalDocument.astro sets lang and hrefLang on the cross-locale link only', () => {
+    const source = readFileSync('src/components/LegalDocument.astro', 'utf8');
+
+    expect(source).toContain("const otherLocale: Locale = isKo ? 'en' : 'ko';");
+    expect(source).toMatch(
+      /<a\s+href=\{otherHref\}\s+hrefLang=\{otherLocale\}\s+lang=\{otherLocale\}>\{isKo \? 'English' : '한국어'\}<\/a>/,
+    );
+    expect(source).toMatch(/<a\s+href=\{homeHref\}>/);
+    expect(source).not.toMatch(/<a[^>]*href=\{homeHref\}[^>]*\blang=/);
+  });
+
+  it('404.astro sets lang="ko" and hreflang="ko" on the Korean link only', () => {
+    const source = readFileSync('src/pages/404.astro', 'utf8');
+
+    expect(source).toMatch(
+      /<a\s+href="\/ko\/"\s+lang="ko"\s+hreflang="ko">한국어 페이지<\/a>/,
+    );
+    expect(source).toContain('<a href="/">Back to today\'s verdict</a>');
+    expect(source).not.toMatch(/<a[^>]*href="\/"[^>]*\blang=/);
   });
 });
