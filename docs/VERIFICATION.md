@@ -39,3 +39,8 @@ npm run check:dist   # SSR/hreflang/JSON-LD/sitemap 단언
 npm run sync:dry     # 키 없이 fallback 경로 확인
 npm run test:e2e     # Playwright chromium (build 후 실행, ci.yml 게이트에 포함)
 ```
+
+## 부록 — 설계 결정 기록
+
+- **C1 island 분할 스킵 근거**: 빌드 산출 기준 chart.js는 이미 별도 지연 청크(`chart.*.js` 65.39KB gzip, `useEffect` 내 동적 `import('chart.js')`)로 분리돼 있고, 초기 island는 `DotWayApp` 26.54KB gzip뿐이다. 추가 `client:visible` 분할은 SSR HTML의 no-JS 데이터 표·시나리오 카드·FAQ 콘텐츠를 상실시키므로 이득 대비 회귀가 크다.
+- **상태 복원 우선순위**: URL 파라미터는 마운트 시 1회 `HYDRATE`되고, `dotway-scenario-v1`(localStorage)은 사용자가 dock의 "저장본 복원" 버튼을 누를 때만 `HYDRATE`된다. 따라서 `tax`·`all`·`manual=1`·custom `dy`/`shock`이 포함된 URL 진입 시 저장값이 URL을 덮어쓰는 충돌은 구조적으로 발생하지 않는다.

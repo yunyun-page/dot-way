@@ -51,10 +51,14 @@ test.describe('DotWay core flows', () => {
   test('scenario save/restore round-trips the budget via localStorage (Track B4)', async ({ page }) => {
     await page.goto('/');
     await page.fill('#dw-budget', '42000');
+    await page.locator('#dw-budget').blur(); // commit the draft before saving
     await page.locator('.dock-desktop').getByRole('button', { name: 'Details' }).click();
     await page.getByRole('button', { name: 'Save scenario' }).click();
-    await expect(page.locator('.toast')).toContainText(/saved/i);
+    // Deterministic assertion: the saved query string carries the budget.
+    const saved = await page.evaluate(() => window.localStorage.getItem('dotway-scenario-v1'));
+    expect(saved).toContain('budget=42000');
     await page.fill('#dw-budget', '1000');
+    await page.locator('#dw-budget').blur();
     await page.getByRole('button', { name: 'Restore saved' }).click();
     await expect(page.locator('#dw-budget')).toHaveValue(/42,000/);
   });
