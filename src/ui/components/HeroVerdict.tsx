@@ -57,6 +57,7 @@ export function HeroVerdict({ dict, verdict, summary, macro, brief, briefMeta }:
             <span className={badgeClass}>{verdict.badge}</span>
             <h2 className="verdict-headline">{verdict.title}</h2>
             <p className="verdict-body">{verdict.body}</p>
+            <p className="verdict-caveat">{dict.hero.forecastCaveat}</p>
             <p className="hero-subtitle">{dict.hero.subtitle}</p>
           </div>
 
