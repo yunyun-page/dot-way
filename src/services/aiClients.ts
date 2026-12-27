@@ -168,17 +168,34 @@ export function extractGeminiError(bodyText: string, headers?: unknown): Extract
   return { message, details };
 }
 
+interface GeminiUsageMetadata {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+  thoughtsTokenCount?: number;
+  totalTokenCount?: number;
+}
+
 interface GeminiResponseJson {
   candidates?: Array<{
     finishReason?: string;
     content?: { parts?: Array<{ text?: string }> };
   }>;
+  usageMetadata?: GeminiUsageMetadata;
+}
+
+export interface GeminiUsageReport {
+  model: string;
+  latencyMs: number;
+  promptTokens?: number;
+  candidateTokens?: number;
+  thoughtTokens?: number;
 }
 
 export interface GeminiClientOptions {
   apiKey: string;
   fetchFn?: typeof fetch;
   baseURL?: string;
+  onUsage?: (usage: GeminiUsageReport) => void;
 }
 
 /**
@@ -191,6 +208,7 @@ export function createGeminiClient(options: GeminiClientOptions): ProviderClient
   const fetchFn = options.fetchFn ?? fetch;
   const baseURL = (options.baseURL ?? 'https://generativelanguage.googleapis.com/v1beta').replace(/\/$/, '');
   return async (request: ProviderRequest) => {
+    const startedAt = Date.now();
     const url = `${baseURL}/models/${encodeURIComponent(request.model)}:generateContent`;
     const res = await fetchFn(url, {
       method: 'POST',
@@ -224,6 +242,14 @@ export function createGeminiClient(options: GeminiClientOptions): ProviderClient
       throw new ProviderHttpError(res.status, `Gemini HTTP ${res.status}${suffix}`, details);
     }
     const json = (await res.json()) as GeminiResponseJson;
+    const latencyMs = Math.max(0, Date.now() - startedAt);
+    options.onUsage?.({
+      model: request.model,
+      latencyMs,
+      promptTokens: json.usageMetadata?.promptTokenCount,
+      candidateTokens: json.usageMetadata?.candidatesTokenCount,
+      thoughtTokens: json.usageMetadata?.thoughtsTokenCount,
+    });
     const candidate = json.candidates?.[0];
     const text = (candidate?.content?.parts ?? []).map((part) => part.text ?? '').join('');
     if (candidate?.finishReason === 'MAX_TOKENS') {

@@ -12,12 +12,15 @@ import {
   generateMarketBrief,
   pacificQuotaDate,
   parseMarketBrief,
+  shouldRegenerateBrief,
+  validateBriefNumberGrounding,
   type MarketBrief,
   type ProviderClient,
 } from '../src/services/briefService';
 import { createGeminiClient } from '../src/services/aiClients';
 
 const dryRun = process.argv.includes('--dry-run');
+const forceBrief = process.argv.includes('--force-brief');
 const root = process.cwd();
 
 function readJson<T>(relativePath: string): T {
@@ -138,6 +141,17 @@ async function main(): Promise<void> {
   });
   // Gate: validate the rotated snapshot before anything is written or mirrored.
   const snapshot = parseMacroSnapshot(rotatePreviousDotPlot(fetched, fallback));
+  const snapshotChanged = !snapshotsContentEqual(snapshot, fallback);
+  const regenerateBrief = shouldRegenerateBrief({ snapshotChanged, existingBrief, forceBrief });
+
+  console.log(`[sync] macro sourceStatus=${snapshot.sourceStatus} asOf=${snapshot.asOfDate}`);
+
+  if (!dryRun && !snapshotChanged && !regenerateBrief) {
+    console.log(
+      `[sync] macro snapshot unchanged (asOf=${snapshot.asOfDate}); skipping AI brief and file/KV writes`,
+    );
+    return;
+  }
 
   // Which Gemini models are already RPD-exhausted for today's Pacific
   // quota day? (KV-persisted; empty when KV is not configured.)
@@ -152,7 +166,14 @@ async function main(): Promise<void> {
 
   const clients: Partial<Record<string, ProviderClient>> = {};
   if (process.env.GEMINI_API_KEY) {
-    clients.gemini = createGeminiClient({ apiKey: process.env.GEMINI_API_KEY });
+    clients.gemini = createGeminiClient({
+      apiKey: process.env.GEMINI_API_KEY,
+      onUsage: (u) => {
+        console.log(
+          `[sync] gemini usage model=${u.model} latencyMs=${u.latencyMs} promptTokens=${u.promptTokens ?? 'n/a'} candidateTokens=${u.candidateTokens ?? 'n/a'} thoughtTokens=${u.thoughtTokens ?? 'n/a'}`,
+        );
+      },
+    });
   }
 
   console.log(`[sync] provider clients: gemini=${clients.gemini ? 'configured' : 'missing'}`);
@@ -181,8 +202,13 @@ async function main(): Promise<void> {
     },
   });
   const brief: MarketBrief = parseMarketBrief(generated);
+  const grounding = validateBriefNumberGrounding(brief.locales, snapshot);
+  if (!grounding.valid) {
+    console.log(
+      `[sync] brief grounding warning: ungrounded numbers [${grounding.ungroundedNumbers.join(', ')}]`,
+    );
+  }
 
-  console.log(`[sync] macro sourceStatus=${snapshot.sourceStatus} asOf=${snapshot.asOfDate}`);
   console.log(`[sync] brief modelUsed=${brief.modelUsed} briefId=${brief.briefId}`);
 
   if (dryRun) {
@@ -193,7 +219,6 @@ async function main(): Promise<void> {
 
   // Idempotent writes: skip files whose content did not change so the 6h job
   // does not churn commits/redeploys on timestamp-only differences.
-  const snapshotChanged = !snapshotsContentEqual(snapshot, fallback);
   const briefChanged = !briefContentEqual(brief, existingBrief);
 
   if (!snapshotChanged && !briefChanged) {

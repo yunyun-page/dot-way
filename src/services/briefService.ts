@@ -46,6 +46,88 @@ export function briefContentEqual(a: MarketBrief, b: MarketBrief): boolean {
   return a.modelUsed === b.modelUsed && JSON.stringify(a.locales) === JSON.stringify(b.locales);
 }
 
+/** Decide whether a sync run should call the AI brief generator. */
+export function shouldRegenerateBrief(options: {
+  snapshotChanged: boolean;
+  existingBrief: MarketBrief;
+  forceBrief?: boolean;
+}): boolean {
+  return Boolean(
+    options.forceBrief ||
+      options.snapshotChanged ||
+      options.existingBrief.modelUsed === 'rule_fallback',
+  );
+}
+
+const GROUNDING_DOMAIN_CONSTANTS = new Set([2, 10, 20, 40, 60, 500, 2026, 2027, 2028, 2029]);
+
+function collectNumericValues(input: unknown, out: number[]): void {
+  if (typeof input === 'number' && Number.isFinite(input)) {
+    out.push(Math.abs(input));
+  } else if (Array.isArray(input)) {
+    for (const item of input) collectNumericValues(item, out);
+  } else if (input && typeof input === 'object') {
+    for (const value of Object.values(input)) collectNumericValues(value, out);
+  }
+}
+
+export interface BriefGroundingResult {
+  valid: boolean;
+  ungroundedNumbers: string[];
+}
+
+/**
+ * Verify that numeric tokens mentioned in the generated brief trace back to
+ * the input macro snapshot (within 0.05 rounding tolerance) or known domain
+ * constants (tenors, S&P 500 label, 60/40, projection years).
+ */
+export function validateBriefNumberGrounding(
+  locales: { en: BriefCopy; ko: BriefCopy },
+  snapshot: MacroSnapshot,
+): BriefGroundingResult {
+  const snapshotNumbers: number[] = [];
+  const dateParts = snapshot.asOfDate.split('-').map((p) => Number(p));
+  for (const part of dateParts) {
+    if (Number.isFinite(part)) snapshotNumbers.push(part);
+  }
+  collectNumericValues(
+    {
+      fedFunds: snapshot.fedFunds,
+      dotPlot: snapshot.dotPlot,
+      previousDotPlot: snapshot.previousDotPlot,
+      treasuryYields: snapshot.treasuryYields,
+      marketIndices: snapshot.marketIndices,
+      macro: snapshot.macro,
+    },
+    snapshotNumbers,
+  );
+
+  const ungrounded = new Set<string>();
+  const numberTokenRegex = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
+  const strings = [
+    locales.en.headline,
+    locales.en.marketMove,
+    locales.en.verdictImpact,
+    locales.en.watchToday,
+    locales.ko.headline,
+    locales.ko.marketMove,
+    locales.ko.verdictImpact,
+    locales.ko.watchToday,
+  ];
+  for (const text of strings) {
+    for (const match of text.matchAll(numberTokenRegex)) {
+      const token = match[0];
+      const num = Number(token.replace(/,/g, ''));
+      if (!Number.isFinite(num)) continue;
+      if (GROUNDING_DOMAIN_CONSTANTS.has(num)) continue;
+      const matched = snapshotNumbers.some((allowed) => Math.abs(num - allowed) <= 0.05);
+      if (!matched) ungrounded.add(token);
+    }
+  }
+  const ungroundedNumbers = [...ungrounded];
+  return { valid: ungroundedNumbers.length === 0, ungroundedNumbers };
+}
+
 export interface ProviderRequest {
   provider: string;
   model: string;

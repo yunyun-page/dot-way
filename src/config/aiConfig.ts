@@ -4,7 +4,7 @@
 // The last step, Gemini 3.5 Flash Lite, has a 500-RPD budget and is the
 // final fallback before the rule-based template brief.
 export const AI_FALLBACK_CHAIN = [
-  { provider: 'gemini', model: 'gemini-4-hydrogen', tag: 'gemini:hydrogen', timeoutMs: 120000, rpd: 20 },
+  { provider: 'gemini', model: 'gemini-4-hydrogen', tag: 'gemini:hydrogen', timeoutMs: 60000, rpd: 20 },
   { provider: 'gemini', model: 'gemini-3.8-flash', tag: 'gemini:3.8-flash', timeoutMs: 60000, rpd: 20 },
   { provider: 'gemini', model: 'gemini-3.6-flash', tag: 'gemini:3.6-flash', timeoutMs: 60000, rpd: 20 },
   { provider: 'gemini', model: 'gemini-3.5-flash-lite', tag: 'gemini:3.5-flash-lite', timeoutMs: 60000, rpd: 500 },
