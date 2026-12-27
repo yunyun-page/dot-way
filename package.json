@@ -13,6 +13,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:arch": "node scripts/check-arch.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+    "verify": "npm run check:i18n && npm run check:arch && npm run typecheck && npm run test && npm run build && npm run check:dist",
     "sync": "tsx scripts/syncMacroAndBrief.ts",
     "sync:dry": "tsx scripts/syncMacroAndBrief.ts --dry-run"
   },

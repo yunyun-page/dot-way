@@ -3,7 +3,15 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'reports/**'
+      - '*.md'
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -21,19 +29,31 @@ jobs:
           cache: 'npm'
       - name: Install
         run: npm ci
-      - name: i18n key parity
-        run: npm run check:i18n
-      - name: Architecture boundaries
-        run: npm run check:arch
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Unit tests
-        run: npm run test
-      - name: Build check
-        run: npm run build
-      - name: Dist SSR assertions
-        run: npm run check:dist
+      - name: Quality checks (parallel)
+        run: |
+          npm run check:i18n & p1=$!
+          npm run check:arch & p2=$!
+          npm run typecheck & p3=$!
+          npm run test & p4=$!
+          status=0
+          wait $p1 || status=1
+          wait $p2 || status=1
+          wait $p3 || status=1
+          wait $p4 || status=1
+          exit $status
+      - name: Build & dist SSR assertions
+        run: npm run build && npm run check:dist
+      - name: Restore Playwright browser cache
+        id: pw-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+      - name: Install Playwright OS deps (cache hit)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - name: E2E tests
         run: npm run test:e2e

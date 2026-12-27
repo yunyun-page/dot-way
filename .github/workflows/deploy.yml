@@ -3,6 +3,10 @@ name: Deploy DotWay to Cloudflare Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'reports/**'
+      - '*.md'
   workflow_dispatch:
 
 permissions:

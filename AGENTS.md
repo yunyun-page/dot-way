@@ -25,11 +25,11 @@ DotWay(닷웨이)는 FOMC 점도표 기준 신규 USD 자금의 ETF 배분과 �
 | `.stitch/` | Stitch 디자인 export(읽기 전용) |
 
 ## 3. Core Entry Points
-- `src/pages/index.astro` / `src/pages/ko/index.astro` — EN/KO 홈; `DotWayApp client:load` 마운트
+- `src/pages/index.astro` / `src/pages/ko/index.astro` — EN/KO 홈; `DotWayAppEn`/`DotWayAppKo client:load` 마운트
 - `src/pages/bond/[ticker].astro` — 채권 계산 페이지(초기 `initialBond` prop)
 - `src/pages/sitemap.xml.ts` — sitemap 생성 엔드포인트
 - `src/layouts/BaseLayout.astro` — 모든 페이지 래퍼(head meta·JSON-LD·`/favicon.svg` icon link)
-- `src/ui/components/DotWayApp.tsx` — 주요 인터랙티브 island(헤더 브랜드 마크 포함)
+- `src/ui/components/DotWayApp.tsx` + `DotWayAppEn.tsx`/`DotWayAppKo.tsx` — 단일 로케일 사전 분리 인터랙티브 island(헤더 브랜드 마크 포함)
 - `scripts/syncMacroAndBrief.ts` — 6h FRED+AI 브리프 동기화 진입점(`--dry-run` 지원)
 - `scripts/csp-headers.mjs` + `astro.config.mjs` — 빌드 시 `dist/_headers` CSP sha256 해시 주입
 - `.github/workflows/ci.yml`, `deploy.yml`, `sync-6h-data.yml` — 파이프라인 정의
@@ -47,9 +47,11 @@ DotWay(닷웨이)는 FOMC 점도표 기준 신규 USD 자금의 ETF 배분과 �
 | `npm run check:i18n` | en/ko 사전 키 일치 검증 |
 | `npm run check:arch` | 4계층 경계 검증 |
 | `npm run check:dist` | `dist/` SSR 단언 검사(빌드 후 실행) |
+| `npm run verify` | 정적 검증+단위 테스트+빌드+`check:dist` 일괄 실행 |
+| `npm run test:e2e` | `playwright test` E2E 검증(빌드 후 실행) |
 | `npm run sync` / `npm run sync:dry` | FRED+AI 브리프 동기화(dry-run은 키 없이 fallback 확인) |
 
-CI 게이트 순서(PR/main push): `check:i18n` → `check:arch` → `typecheck` → `test` → `build` → `check:dist`.
+CI 게이트 순서(PR): `check:i18n`·`check:arch`·`typecheck`·`test`(병렬) → `build` → `check:dist` → `test:e2e`. (main push 배포: `check:i18n` → `check:arch` → `typecheck` → `test` → `build` → `check:dist`.)
 
 ## 5. Do Not Scan / Do Not Edit
 - 순회 금지(빌드·캐시·대용량): `node_modules/`, `.git/`, `dist/`, `build/`, `.next/`, `.astro/`, `target/`, `coverage/`, `.wrangler/`
