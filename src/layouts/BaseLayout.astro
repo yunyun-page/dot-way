@@ -2,9 +2,7 @@
 import '../ui/tokens/theme.css';
 import { SITE_URL, YUNYUN_HUB_LOGO_LIGHT, YUNYUN_HUB_URL, type Locale } from '../config/siteConfig';
 import snapshot from '../config/macroSnapshots/latest.json';
-import en from '../i18n/locales/en.json';
-import ko from '../i18n/locales/ko.json';
-import { getLocalizedPath, normalizePathname, buildFaqJsonLd, buildWebAppJsonLd } from '../i18n/index';
+import { getDictionary, getLocalizedPath, normalizePathname, buildFaqJsonLd, buildWebAppJsonLd } from '../i18n/index';
 import { buildAllocationViewModel } from '../services/allocationService';
 
 interface Props {
@@ -19,7 +17,7 @@ interface Props {
 }
 
 const { locale, path, noindex = false, hubCorner = false } = Astro.props as Props;
-const dict = locale === 'ko' ? ko : en;
+const dict = getDictionary(locale);
 const canonical = new URL(normalizePathname(path), SITE_URL).toString();
 const altEn = new URL(getLocalizedPath(path, 'en'), SITE_URL).toString();
 const altKo = new URL(getLocalizedPath(path, 'ko'), SITE_URL).toString();
@@ -27,19 +25,27 @@ const pageTitle = Astro.props.title ?? dict.seo.title;
 const pageDescription = Astro.props.description ?? dict.seo.description;
 const ogTitle = Astro.props.title ?? dict.seo.ogTitle;
 const ogDescription = Astro.props.description ?? dict.seo.ogDescription;
-const officialSummary = buildAllocationViewModel(
-  snapshot.dotPlot.y2027,
-  snapshot.dotPlot.y2028,
-  10000,
-  snapshot.fedFunds.mid,
-).summary;
-const faqParams = {
-  r2027: snapshot.dotPlot.y2027.toFixed(2),
-  r2028: snapshot.dotPlot.y2028.toFixed(2),
-  cash: officialSummary.cash,
-  equities: officialSummary.equities,
-  hedgesBonds: officialSummary.hedgesBonds,
-};
+const fontsHref =
+  locale === 'ko'
+    ? 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap';
+const faqParams = noindex
+  ? null
+  : (() => {
+      const officialSummary = buildAllocationViewModel(
+        snapshot.dotPlot.y2027,
+        snapshot.dotPlot.y2028,
+        10000,
+        snapshot.fedFunds.mid,
+      ).summary;
+      return {
+        r2027: snapshot.dotPlot.y2027.toFixed(2),
+        r2028: snapshot.dotPlot.y2028.toFixed(2),
+        cash: officialSummary.cash,
+        equities: officialSummary.equities,
+        hedgesBonds: officialSummary.hedgesBonds,
+      };
+    })();
 ---
 <!doctype html>
 <html lang={locale}>
@@ -64,7 +70,7 @@ const faqParams = {
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Noto+Sans+KR:wght@400;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+    <link href={fontsHref} rel="stylesheet" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={altEn} />
     <link rel="alternate" hreflang="ko" href={altKo} />
@@ -80,7 +86,7 @@ const faqParams = {
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(buildFaqJsonLd(locale, dict, faqParams))} />}
+    {!noindex && faqParams && <script type="application/ld+json" set:html={JSON.stringify(buildFaqJsonLd(locale, dict, faqParams))} />}
     {!noindex && <script type="application/ld+json" set:html={JSON.stringify(buildWebAppJsonLd(locale, canonical))} />}
   </head>
   <body>

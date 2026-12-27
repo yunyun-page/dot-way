@@ -1,4 +1,4 @@
-import { getLocalizedPath } from '../../i18n/index';
+import { getLocalizedPath } from '../../i18n/format';
 import type { Locale, TranslationDictionary } from '../../i18n/types';
 
 interface Props {

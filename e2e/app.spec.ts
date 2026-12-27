@@ -71,12 +71,36 @@ test.describe('DotWay core flows', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
-  test('KO mirror page renders Korean verdict content and mobile dock summary', async ({ page }) => {
+  test('KO mirror page renders Korean verdict content, mobile action bar, and mobile dock summary', async ({ page }) => {
     // The mobile dock summary only renders in the fixed bottom bar (≤640px).
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/ko/');
     await expect(page.locator('.verdict-badge')).toBeVisible();
     await expect(page.locator('.cash-alt-note')).toContainText(/현금 대안/);
     await expect(page.locator('.mobile-dock-summary')).toBeVisible();
+    await expect(page.locator('.dw-action-bar .chip')).toBeVisible();
+    await expect(page.locator('.dw-action-bar button')).toHaveCount(2);
+    await expect(page.locator('.dw-action-bar button').nth(0)).toBeVisible();
+    await expect(page.locator('.dw-action-bar button').nth(1)).toBeVisible();
+  });
+
+  test('charts initialize cleanly when scrolled into view', async ({ page }) => {
+    await page.goto('/');
+    const chartGrid = page.locator('.chart-grid');
+    await chartGrid.scrollIntoViewIfNeeded();
+    const canvases = chartGrid.locator('canvas');
+    await expect(canvases).toHaveCount(2);
+    await expect(canvases.nth(0)).toBeVisible();
+    await expect(canvases.nth(1)).toBeVisible();
+    await expect
+      .poll(async () => {
+        return canvases.evaluateAll((els) =>
+          els.every((el) => {
+            const c = el as HTMLCanvasElement;
+            return c.width > 0 && c.height > 0;
+          }),
+        );
+      })
+      .toBe(true);
   });
 });

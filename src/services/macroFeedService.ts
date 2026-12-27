@@ -72,6 +72,19 @@ export function snapshotsContentEqual(a: MacroSnapshot, b: MacroSnapshot): boole
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** Data equality ignoring `asOfDate` so unchanged live data does not bump dates. */
+export function snapshotsDataEqual(a: MacroSnapshot, b: MacroSnapshot): boolean {
+  return (
+    a.sourceStatus === b.sourceStatus &&
+    JSON.stringify(a.fedFunds) === JSON.stringify(b.fedFunds) &&
+    JSON.stringify(a.dotPlot) === JSON.stringify(b.dotPlot) &&
+    JSON.stringify(a.previousDotPlot ?? null) === JSON.stringify(b.previousDotPlot ?? null) &&
+    JSON.stringify(a.treasuryYields) === JSON.stringify(b.treasuryYields) &&
+    JSON.stringify(a.marketIndices) === JSON.stringify(b.marketIndices) &&
+    JSON.stringify(a.macro) === JSON.stringify(b.macro)
+  );
+}
+
 /**
  * Keep previousDotPlot meaningful: when the dot path moves, the previously
  * committed path becomes the "previous" series shown in the chart. Without
@@ -112,15 +125,29 @@ export interface FredObservation {
   value?: string | number;
 }
 
-export function parseFirstValidObservation(observations: FredObservation[]): number | null {
+export interface ParsedObservation {
+  value: number;
+  date: string | null;
+}
+
+export function parseFirstValidObservationWithDate(
+  observations: FredObservation[],
+): ParsedObservation | null {
   for (const obs of observations) {
     if (obs.value === undefined || obs.value === null) continue;
     const raw = String(obs.value).trim();
     if (raw === '.') continue;
     const num = Number(raw);
-    if (Number.isFinite(num)) return num;
+    if (Number.isFinite(num)) {
+      const date = obs.date && /^\d{4}-\d{2}-\d{2}$/.test(obs.date) ? obs.date : null;
+      return { value: num, date };
+    }
   }
   return null;
+}
+
+export function parseFirstValidObservation(observations: FredObservation[]): number | null {
+  return parseFirstValidObservationWithDate(observations)?.value ?? null;
 }
 
 export type DotPlotYear = 2026 | 2027 | 2028 | 2029;
@@ -214,8 +241,17 @@ export function buildSnapshotFromValues(
   if (finiteInRange(values.sp500, 0, 50000)) { next.marketIndices.sp500 = values.sp500 as number; hasFresh = true; }
   if (finiteInRange(values.vix, 0, 200)) { next.marketIndices.vix = values.vix as number; hasFresh = true; }
 
-  next.asOfDate = hasFresh ? asOfDate : fallback.asOfDate;
-  next.sourceStatus = hasFresh ? 'live' : 'fallback_cached';
+  if (hasFresh) {
+    const candidate: MacroSnapshot = { ...next, sourceStatus: 'live' };
+    next.sourceStatus = 'live';
+    next.asOfDate =
+      fallback.sourceStatus === 'live' && snapshotsDataEqual(candidate, fallback)
+        ? fallback.asOfDate
+        : asOfDate;
+  } else {
+    next.asOfDate = fallback.asOfDate;
+    next.sourceStatus = 'fallback_cached';
+  }
   return next;
 }
 
@@ -268,38 +304,50 @@ async function fetchSeriesValue(
 
 export async function fetchMacroSnapshot(options: FetchMacroOptions): Promise<MacroSnapshot> {
   const { apiKey, fallback } = options;
-  const asOfDate = options.asOfDate ?? fallback.asOfDate;
+  const fallbackAsOfDate = options.asOfDate ?? fallback.asOfDate;
   if (!apiKey) return { ...fallback, sourceStatus: 'fallback_cached' };
 
   const fetchFn = options.fetchFn ?? fetch;
   const timeoutMs = options.timeoutMs ?? 8000;
   const entries = Object.entries(FRED_SERIES) as Array<[FredSeriesKey, string]>;
 
-  try {
-    const values: SnapshotValues = {};
-    const annualKeys = new Set<FredSeriesKey>(['dotMedian', 'pceMedian', 'corePceMedian', 'gdpMedian']);
-    await Promise.all(
-      entries.map(async ([key, seriesId]) => {
-        try {
-          if (annualKeys.has(key)) {
-            const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
-            const parsed = parseProjectionByYear(observations);
-            if (key === 'dotMedian') values.dotPlotByYear = parsed;
-            else {
-              const macroKey: AnnualProjectionKey = key as AnnualProjectionKey;
-              const field = macroKey === 'pceMedian' ? 'pce' : macroKey === 'corePceMedian' ? 'corePce' : 'gdp';
-              values.macroByYear = { ...values.macroByYear, [field]: parsed };
-            }
-          } else {
-            values[key] = await fetchSeriesValue(seriesId, apiKey, fetchFn, timeoutMs);
+  const values: SnapshotValues = {};
+  const annualKeys = new Set<FredSeriesKey>(['dotMedian', 'pceMedian', 'corePceMedian', 'gdpMedian']);
+  const dailyDateKeys = new Set<FredSeriesKey>([
+    'fedFundsUpper',
+    'fedFundsLower',
+    'treasury2Y',
+    'treasury10Y',
+    'treasury20Y',
+    'sp500',
+    'vix',
+  ]);
+  const observedDates: string[] = [];
+  await Promise.all(
+    entries.map(async ([key, seriesId]) => {
+      try {
+        if (annualKeys.has(key)) {
+          const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
+          const parsed = parseProjectionByYear(observations);
+          if (key === 'dotMedian') values.dotPlotByYear = parsed;
+          else {
+            const macroKey: AnnualProjectionKey = key as AnnualProjectionKey;
+            const field = macroKey === 'pceMedian' ? 'pce' : macroKey === 'corePceMedian' ? 'corePce' : 'gdp';
+            values.macroByYear = { ...values.macroByYear, [field]: parsed };
           }
-        } catch {
-          if (!annualKeys.has(key)) values[key] = null;
+        } else if (dailyDateKeys.has(key)) {
+          const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
+          const parsed = parseFirstValidObservationWithDate(observations);
+          values[key] = parsed?.value ?? null;
+          if (parsed?.date) observedDates.push(parsed.date);
+        } else {
+          values[key] = await fetchSeriesValue(seriesId, apiKey, fetchFn, timeoutMs);
         }
-      }),
-    );
-    return buildSnapshotFromValues(values, fallback, asOfDate);
-  } catch {
-    return { ...fallback, sourceStatus: 'fallback_cached' };
-  }
+      } catch {
+        if (!annualKeys.has(key)) values[key] = null;
+      }
+    }),
+  );
+  const asOfDate = observedDates.length > 0 ? observedDates.sort().at(-1)! : fallbackAsOfDate;
+  return buildSnapshotFromValues(values, fallback, asOfDate);
 }

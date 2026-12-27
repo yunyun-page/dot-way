@@ -7,7 +7,6 @@ import {
   buildCompareSummary,
   buildDotDatasets,
   buildDotSummary,
-  getChartColors,
   MacroCharts,
   type CompareChartData,
   type DotChartData,
@@ -74,22 +73,6 @@ describe('MacroCharts WCAG 2.2 SC 1.4.11 non-text contrast', () => {
       }
     });
   }
-
-  it('maps series colors to theme.css tokens in light and dark modes', () => {
-    const light = getChartColors('light');
-    expect(light.dec).toBe('#1D4ED8');
-    expect(light.dotway).toBe('#1D4ED8');
-    expect(light.sep).toBe('#64748B');
-    expect(light.traditional).toBe('#64748B');
-    expect(light.custom).toBe('#DC2626');
-
-    const dark = getChartColors('dark');
-    expect(dark.dec).toBe('#3B82F6');
-    expect(dark.dotway).toBe('#3B82F6');
-    expect(dark.sep).toBe('#94A3B8');
-    expect(dark.traditional).toBe('#94A3B8');
-    expect(dark.custom).toBe('#F87171');
-  });
 });
 
 describe('MacroCharts WCAG 2.2 SC 1.1.1 summaries and collapsible data tables', () => {

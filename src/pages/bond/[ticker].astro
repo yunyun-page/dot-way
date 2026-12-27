@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
-import { DotWayApp } from '../../ui/components/DotWayApp';
+import { DotWayAppEn } from '../../ui/components/DotWayAppEn';
 import snapshot from '../../config/macroSnapshots/latest.json';
 import brief from '../../config/macroSnapshots/latestBrief.json';
 import { RANGES, QUANT_PARAMS, type BondKey } from '../../config/quantParams';
@@ -22,5 +22,5 @@ const title = t('en', en.bondSeo.title, params);
 const description = t('en', en.bondSeo.description, params);
 ---
 <Layout locale="en" path={`/bond/${ticker}`} title={title} description={description}>
-  <DotWayApp client:load locale="en" currentPath={`/bond/${ticker}`} snapshot={snapshot} brief={brief} ranges={RANGES} initialBond={bond} />
+  <DotWayAppEn client:load currentPath={`/bond/${ticker}`} snapshot={snapshot} brief={brief} ranges={RANGES} initialBond={bond} />
 </Layout>

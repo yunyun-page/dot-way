@@ -22,13 +22,11 @@ describe('MacroCharts explicit Chart.js registration covers every used feature',
     expect(src).toContain('labels:'); // category x axis (Chart.js default for labels) → CategoryScale
     expect(src).toContain('label:'); // dataset labels render via default Legend plugin
     expect(src).toContain('fill: true'); // area wash under the official path → Filler
-    // Decimation is registered for the conditional large-series scaffold
-    // (buildDecimationOptions); inactive for the current 5–19 point charts.
+    // Decimation is not registered until a large time series exists.
     expect(registeredNames()).toEqual([
       'BarController',
       'BarElement',
       'CategoryScale',
-      'Decimation',
       'Filler',
       'Legend',
       'LineController',
@@ -39,13 +37,9 @@ describe('MacroCharts explicit Chart.js registration covers every used feature',
     ]);
   });
 
-  it('wires decimation conditionally and uses no other unregistered plugin/element', () => {
+  it('uses no unregistered Title plugin', () => {
     // A plugins.title config would need Title; none is configured (titles are HTML <h2>).
     expect(src).not.toMatch(/\bTitle\b/);
-    // Decimation must stay threshold-gated: disabled for small series.
-    expect(src).toContain('DECIMATION_THRESHOLD');
-    expect(src).toMatch(/buildDecimationOptions\(/);
-    expect(src).toMatch(/if \(pointCount < DECIMATION_THRESHOLD\) return undefined;/);
   });
 
   it('named-imports the registered pieces from chart.js (not chart.js/auto)', () => {

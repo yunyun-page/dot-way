@@ -16,8 +16,6 @@
     "copyUsdPlan": "USD 플랜 복사",
     "copied": "복사 완료!",
     "linkCopied": "공유 링크가 복사됐습니다",
-    "themeLight": "라이트",
-    "themeDark": "다크",
     "themeToggle": "다크 모드 전환",
     "copyFailed": "복사에 실패했습니다 — 직접 선택해 복사하세요"
   },
@@ -70,7 +68,6 @@
     "rateModeLabel": "금리 모드",
     "dotPlot": "연준 점도표 (자동)",
     "customSliders": "직접 슬라이더",
-    "sliders": "슬라이더",
     "details": "세부 조정",
     "resetOfficial": "공식 점도표로 리셋",
     "close": "닫기",
@@ -89,7 +86,6 @@
   },
   "controls": {
     "budgetLabel": "신규 투자 USD",
-    "budgetUsd": "USD",
     "presets": {
       "k1": "$1K",
       "k10": "$10K",
@@ -105,7 +101,6 @@
     "colWeight": "비중",
     "colAmount": "금액",
     "colVs6040": "60/40 대비",
-    "total": "합계",
     "cashAltNote": "현금 대안: 2년물 국채 금리 {y2} — 현금 버킷 1년차 예상 수익 {income} (SGOV · BIL은 단기국채 금리를 추종합니다).",
     "basisTitle": "이 비중은 이렇게 계산됩니다",
     "basisInputs": "입력값: 2027년 중앙값 {r27}% · 2028년 중앙값 {r28}% · 현재 기준금리 {ffr}% → 긴축 강도 {pressure}/100",
@@ -149,7 +144,6 @@
     "netVsPrincipal": "원금 대비 손익",
     "lockedLossToday": "오늘 확정 손실",
     "stressDrawdown": "악재 시 낙폭",
-    "principalLabel": "원금",
     "bondYtm": "기준 YTM",
     "bondDuration": "수정 듀레이션",
     "etfNote": "채권 ETF는 만기가 없습니다: TLT · IEF · AGG는 매일 시세가 다시 매겨지는 펀드라, 만기까지 보유한 개별 채권처럼 가격이 만기에 자동 회복되지 않습니다.",
@@ -219,13 +213,7 @@
   "brief": {
     "updatedAt": "{time} 업데이트",
     "modelRule": "룰 기반 시황",
-    "modelAi": "AI 시황",
-    "fields": {
-      "headline": "헤드라인",
-      "marketMove": "시장 움직임",
-      "verdictImpact": "판정 영향",
-      "watchToday": "오늘 주목"
-    }
+    "modelAi": "AI 시황"
   },
   "briefFallback": {
     "headline": "10년물 {y10}% · 기준금리 {ffr}% — DotWay 판정 유지",
@@ -237,7 +225,6 @@
     "fomcTitle": "FOMC 스냅샷 {ym}",
     "briefTitle": "시장 시황 {date}",
     "backHome": "오늘의 판정으로 돌아가기",
-    "viewAll": "아카이브 보기",
     "fedFunds": "기준금리 목표 범위",
     "dotPath": "점도표 경로 (2026 / 2027 / 2028 / 2029 / 장기 중립)",
     "yields": "국채 금리 (2년 / 10년 / 20년)",

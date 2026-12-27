@@ -21,11 +21,24 @@ interface Props {
   theme?: 'light' | 'dark';
 }
 
+interface ChartScaleOptions {
+  ticks?: { color?: string };
+  border?: { color?: string };
+  grid?: { color?: string };
+}
+
 interface ChartInstanceLike {
   data: { labels?: string[]; datasets: Array<Record<string, unknown>> };
+  options?: { scales?: { x?: ChartScaleOptions; y?: ChartScaleOptions } };
   update: () => void;
   destroy: () => void;
 }
+
+interface ChartDefaultsLike {
+  defaults: { color: string };
+}
+
+let chartRegistered = false;
 
 interface ChartAreaContext {
   chart: {
@@ -84,25 +97,6 @@ export function getChartColors(theme: 'light' | 'dark'): ChartPalette {
 function formatRatePct(value: number): string {
   const fixed3 = value.toFixed(3);
   return `${fixed3.endsWith('0') ? value.toFixed(2) : fixed3}%`;
-}
-
-/* Chart.js decimation is wired for future large time series but is a no-op for
-   the current 5–19 point charts: it only processes line datasets with
-   parsing:false {x,y} data whose point count exceeds the threshold. Wiring it
-   conditionally keeps today's render path byte-identical while activating
-   automatically if a high-resolution series is ever added (benchmark 03d/C2). */
-export const DECIMATION_THRESHOLD = 2000;
-
-export function buildDecimationOptions(pointCount: number): { decimation: Record<string, unknown> } | undefined {
-  if (pointCount < DECIMATION_THRESHOLD) return undefined;
-  return {
-    decimation: {
-      enabled: true,
-      algorithm: 'min-max',
-      threshold: DECIMATION_THRESHOLD * 4,
-      samples: 500,
-    },
-  };
 }
 
 function formatWeightPct(value: number): string {
@@ -217,14 +211,40 @@ export function buildCompareDatasets(
 }
 
 export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: Props) {
+  const gridRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLCanvasElement | null>(null);
   const compareRef = useRef<HTMLCanvasElement | null>(null);
   const instancesRef = useRef<{ dot?: ChartInstanceLike; compare?: ChartInstanceLike }>({});
+  const chartClassRef = useRef<ChartDefaultsLike | null>(null);
   const latestRef = useRef({ dict, dotChart, compareChart, theme });
+  const [inView, setInView] = useState(
+    () => typeof window !== 'undefined' && typeof IntersectionObserver === 'undefined',
+  );
 
   useEffect(() => {
     latestRef.current = { dict, dotChart, compareChart, theme };
   });
+
+  useEffect(() => {
+    if (inView) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const target = gridRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [inView]);
 
   // Recreate charts when crossing the 640px breakpoint (x-tick rotation for the
   // compare chart is chosen at creation; a plain resize would keep stale options).
@@ -238,10 +258,11 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Create charts once per locale/theme/breakpoint (dataset labels are localized
-  // strings, axis colors follow the color theme).
+  // Load chart.js lazily when the chart container approaches the viewport, and
+  // recreate only when crossing the narrow breakpoint or unmounting.
   // Explicit registration keeps unused chart.js controllers/scales out of the bundle.
   useEffect(() => {
+    if (!inView) return;
     let cancelled = false;
     (async () => {
       // Named destructuring lets the bundler tree-shake unused chart.js
@@ -258,23 +279,26 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         Filler,
         Legend,
         Tooltip,
-        Decimation,
       } = await import('chart.js');
       if (cancelled || !dotRef.current || !compareRef.current) return;
-      Chart.register(
-        CategoryScale,
-        LinearScale,
-        LineController,
-        BarController,
-        PointElement,
-        LineElement,
-        BarElement,
-        Filler,
-        Legend,
-        Tooltip,
-        Decimation,
-      );
-      const palette = getChartColors(theme);
+      if (!chartRegistered) {
+        Chart.register(
+          CategoryScale,
+          LinearScale,
+          LineController,
+          BarController,
+          PointElement,
+          LineElement,
+          BarElement,
+          Filler,
+          Legend,
+          Tooltip,
+        );
+        chartRegistered = true;
+      }
+      chartClassRef.current = Chart as unknown as ChartDefaultsLike;
+      const latest = latestRef.current;
+      const palette = getChartColors(latest.theme);
       const tickColor = palette.tick;
       const gridColor = palette.grid;
       Chart.defaults.color = tickColor;
@@ -286,17 +310,13 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       Chart.defaults.plugins.legend.labels.usePointStyle = true;
       Chart.defaults.plugins.legend.labels.pointStyle = 'rectRounded';
       Chart.defaults.plugins.legend.labels.font = { ...Chart.defaults.plugins.legend.labels.font, size: 11.5 };
-      const latest = latestRef.current;
       const dot = new Chart(dotRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'line',
-        data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart, theme) as never },
+        data: { labels: latest.dotChart.labels, datasets: buildDotDatasets(latest.dict, latest.dotChart, latest.theme) as never },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           layout: { padding: { top: 10, right: 16, bottom: 12, left: 6 } },
-          // Conditional decimation (see buildDecimationOptions): undefined for
-          // the current small series, so the plugin stays inactive here.
-          plugins: buildDecimationOptions(latest.dotChart.dec.length),
           scales: {
             x: {
               ticks: { color: tickColor, font: { size: 11.5 }, maxRotation: 0, autoSkip: false, padding: 8 },
@@ -315,7 +335,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       }) as unknown as ChartInstanceLike;
       const compare = new Chart(compareRef.current.getContext('2d') as CanvasRenderingContext2D, {
         type: 'bar',
-        data: { labels: latest.compareChart.labels, datasets: buildCompareDatasets(latest.dict, latest.compareChart, theme) as never },
+        data: { labels: latest.compareChart.labels, datasets: buildCompareDatasets(latest.dict, latest.compareChart, latest.theme) as never },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -351,13 +371,22 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       instancesRef.current.compare?.destroy();
       instancesRef.current = {};
     };
-  }, [dict, theme, narrow]);
+  }, [inView, narrow]);
 
-  // Data changes (slider drags, allocation shifts) update charts in place
-  // instead of destroying and re-creating them on every render.
+  // Data and theme changes update charts in place instead of destroying and
+  // re-creating canvases on every drag or toggle.
   useEffect(() => {
     const { dot, compare } = instancesRef.current;
     if (!dot || !compare) return;
+    const palette = getChartColors(theme);
+    if (chartClassRef.current) chartClassRef.current.defaults.color = palette.tick;
+    for (const instance of [dot, compare]) {
+      const scales = instance.options?.scales;
+      if (scales?.x?.ticks) scales.x.ticks.color = palette.tick;
+      if (scales?.x?.border) scales.x.border.color = palette.grid;
+      if (scales?.y?.ticks) scales.y.ticks.color = palette.tick;
+      if (scales?.y?.grid) scales.y.grid.color = palette.grid;
+    }
     dot.data.labels = dotChart.labels;
     dot.data.datasets = buildDotDatasets(dict, dotChart, theme);
     dot.update();
@@ -372,7 +401,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
   const compareSummary = buildCompareSummary(dict, compareChart);
 
   return (
-    <div className="chart-grid">
+    <div ref={gridRef} className="chart-grid">
       <section className="card chart-card" aria-label={dict.charts.dotTitle}>
         <h2>{dict.charts.dotTitle}</h2>
         <div className="chart-box">

@@ -6,11 +6,11 @@
   --tile: #F8FAFC; --tint-blue: #EFF6FF; --tint-blue-hover: #DBEAFE;
   --border: rgba(15, 23, 42, 0.06); --border-strong: #768396;
   --text: #0F172A; --muted: #52627A; --faint: #64748B;
-  --gold: #D97706; --paper: #F6F8FA; --cash: #94A3B8;
+  --paper: #F6F8FA; --cash: #94A3B8;
   --seg-cash: #64748B; --seg-eq: #1D4ED8; --seg-hedge: #B45309;
-  --gain: #067647; --loss: #C81E1E; --warn: #C81E1E;
+  --gain: #067647; --loss: #C81E1E;
   --gain-solid: #067647; --loss-solid: #DC2626;
-  --brand: #1D4ED8; --brand-hover: #1E40AF; --brand-soft: #A5B4FC;
+  --brand: #1D4ED8; --brand-soft: #A5B4FC;
   --cta: #1D4ED8; --cta-hover: #1E40AF;
   --icon-size: 18px; --icon-logo-size: 28px; --control-h: 40px;
   --header-h: 64px; --dock-desktop-h: 64px; --mobile-dock-h: 0px; --mobile-dock-offset: 0px; --scroll-pad-gap: 16px;
@@ -26,9 +26,8 @@
   --tile: #16213A; --tint-blue: rgba(59, 130, 246, 0.16); --tint-blue-hover: rgba(59, 130, 246, 0.24);
   --border: rgba(148, 163, 184, 0.14); --border-strong: #64748B;
   --text: #F8FAFC; --muted: #94A3B8; --faint: #94A3B8;
-  --tint-blue-old: #16233F;
-  --brand: #3B82F6; --brand-hover: #60A5FA; --brand-soft: #93C5FD;
-  --gain: #34D399; --loss: #F87171; --warn: #F87171;
+  --brand: #3B82F6; --brand-soft: #93C5FD;
+  --gain: #34D399; --loss: #F87171;
   --cta: #2563EB; --cta-hover: #3B82F6;
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -39,8 +38,8 @@ html {
   scroll-padding-top: calc(var(--header-h) + var(--dock-desktop-h) + var(--scroll-pad-gap));
   scroll-padding-bottom: calc(var(--mobile-dock-h) + var(--mobile-dock-offset) + var(--scroll-pad-gap) + env(safe-area-inset-bottom, 0px));
 }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, "Pretendard", -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-html[lang="ko"] body { font-family: "Pretendard", Inter, "Noto Sans KR", -apple-system, "Segoe UI", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+html[lang="ko"] body { font-family: Inter, "Noto Sans KR", -apple-system, "Segoe UI", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
 html[lang="ko"] body :where(p, span, div, h1, h2, h3, summary, td, th, li, a, button, label, output) { word-break: keep-all; overflow-wrap: break-word; }
 /* Form controls do not inherit typography from the page by default — keep the design font. */
 button, input, select, textarea, summary, output { font-family: inherit; }
@@ -143,8 +142,6 @@ svg.glyph-icon { height: var(--icon-size); transition: transform 0.18s ease; }
 .macro-cell .stat-value { font-size: 21px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; }
 .macro-cell .stat-value.vix-caution { color: var(--loss); }
 
-.ticker { border: 0; border-radius: 12px; padding: 0; background: var(--card); font-size: 14px; }
-.ticker .ticker-detail { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table.alloc { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 15px; }
 table.alloc th:nth-child(1) { width: 32%; }
@@ -188,7 +185,6 @@ input[type="number"]:focus, input[type="text"]:focus { border-color: var(--brand
 /* Top control bar: borderless toolbar on the page background, hairline below. */
 .dock-desktop { position: sticky; top: var(--header-h); z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 10px 2px; margin-top: 10px; }
 .dock-summary-line { font-weight: 600; }
-.dock-dropdown { margin-top: 12px; padding-top: 10px; }
 .dock-panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 24px; margin-top: 12px; }
 .dock-panel .slider-row { max-width: 720px; }
 .mobile-dock-bar { display: none; }
@@ -254,7 +250,7 @@ details.faq:last-of-type { margin-bottom: 0; }
 [data-theme="dark"] .basis-details summary { color: var(--brand-soft); }
 .basis-lines { margin: 10px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.75; }
 .ladder-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.65; }
-.verdict-caveat { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--border); padding-left: 10px; line-height: 1.6; }
+.verdict-caveat { margin: 12px 0 0; font-size: 12.5px; color: #E2E8F0; border-left: 3px solid rgba(255, 255, 255, 0.24); padding-left: 10px; line-height: 1.6; }
 .bond-etf-note { margin: 10px 0 4px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
 .bond-tax-row { margin-top: 12px; }
 .bond-tax-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
@@ -289,7 +285,9 @@ details.faq:last-of-type { margin-bottom: 0; }
   .bond-cards { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  :root { --header-h: 52px; --dock-desktop-h: 0px; --mobile-dock-h: 108px; --mobile-dock-offset: 12px; }
+  :root { --header-h: 52px; --dock-desktop-h: 0px; --mobile-dock-h: 108px; --mobile-dock-offset: 12px; --icon-logo-size: 24px; }
+  .dw-brand-dual { gap: 8px; }
+  .dw-logo { font-size: 16px; }
   .dw-wrap { padding-bottom: calc(var(--mobile-dock-h) + 36px + env(safe-area-inset-bottom, 0px)); }
   .dw-header { min-height: var(--header-h); height: auto; gap: 8px; padding: 6px 2px; }
   .dw-action-bar { padding: 8px 2px; }
@@ -362,10 +360,4 @@ details.faq:last-of-type { margin-bottom: 0; }
   input[type="range"]::-moz-range-track { background: CanvasText; border: 1px solid ButtonBorder; }
   input[type="range"]::-moz-range-progress { background: Highlight; }
   input[type="range"]::-moz-range-thumb { background: Canvas; border: 2px solid ButtonText; }
-}
-/* Brand lockup Compact below 640px; the header layout breakpoint above (640px) is unchanged. */
-@media (max-width: 639px) {
-  .dw-brand-dual { gap: 8px; }
-  :root { --icon-logo-size: 24px; }
-  .dw-logo { font-size: 16px; }
 }

@@ -1,10 +1,10 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
-import { DotWayApp } from '../ui/components/DotWayApp';
+import { DotWayAppEn } from '../ui/components/DotWayAppEn';
 import snapshot from '../config/macroSnapshots/latest.json';
 import brief from '../config/macroSnapshots/latestBrief.json';
 import { RANGES } from '../config/quantParams';
 ---
 <Layout locale="en" path="/">
-  <DotWayApp client:load locale="en" currentPath="/" snapshot={snapshot} brief={brief} ranges={RANGES} />
+  <DotWayAppEn client:load currentPath="/" snapshot={snapshot} brief={brief} ranges={RANGES} />
 </Layout>

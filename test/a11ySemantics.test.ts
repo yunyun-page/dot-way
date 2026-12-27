@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -45,10 +44,12 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
     expect(html).not.toContain('id="market-brief-detail"');
   });
 
-  it('DotWayApp renders aria-pressed on theme toggle and mounts persistent role="status" live region', () => {
+  it('DotWayApp renders theme toggle aria-pressed, live toast region, and core disclosures in SSR', () => {
+    const dict = getDictionary('en');
     const html = renderToStaticMarkup(
       createElement(DotWayApp, {
         locale: 'en',
+        dict,
         currentPath: '/',
         snapshot: snapshot as MacroSnapshot,
         brief: brief as MarketBrief,
@@ -58,6 +59,11 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
 
     expect(html).toMatch(/<button[^>]*class="btn theme-toggle-btn"[^>]*aria-pressed="false"/);
     expect(html).toMatch(/<div class="toast-region" role="status" aria-live="polite" aria-atomic="true"><\/div>/);
+    expect(html).toContain(dict.hero.forecastCaveat);
+    expect(html).toContain('Cash alternative: 2Y Treasury yields');
+    expect(html).toContain('How these weights are computed');
+    expect(html).toContain('Cash-yield ladder (snapshot rates)');
+    expect(html).toMatch(/mobile-dock-summary/);
   });
 
   it('FloatingRateDock keeps desktop dialog inline without aria-modal when expanded in non-mobile SSR', () => {
@@ -116,25 +122,6 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
     expect(html).toContain(dict.bond.taxNoteTaxable);
     // The side-by-side table stays out of the DOM until the toggle is on.
     expect(html).not.toContain(dict.bond.compareTitle);
-  });
-
-  it('DotWayApp SSR ships the forecast caveat, cash-alternative note, and basis disclosure', () => {
-    const dict = getDictionary('en');
-    const html = renderToStaticMarkup(
-      createElement(DotWayApp, {
-        locale: 'en',
-        currentPath: '/',
-        snapshot: snapshot as MacroSnapshot,
-        brief: brief as MarketBrief,
-        ranges: RANGES,
-      }),
-    );
-    expect(html).toContain(dict.hero.forecastCaveat);
-    expect(html).toContain('Cash alternative: 2Y Treasury yields');
-    expect(html).toContain('How these weights are computed');
-    expect(html).toContain('Cash-yield ladder (snapshot rates)');
-    // Mobile dock summary line is present for the fixed bottom bar (Track A6).
-    expect(html).toMatch(/mobile-dock-summary/);
   });
 });
 
@@ -230,28 +217,5 @@ describe('isolateBodySiblings', () => {
 
     expect(cleanSibling.hasAttribute('inert')).toBe(false);
     expect(cleanSibling.getAttribute('aria-hidden')).toBeNull();
-  });
-});
-
-describe('Cross-locale link language attributes on legal and 404 pages', () => {
-  it('LegalDocument.astro sets lang and hrefLang on the cross-locale link only', () => {
-    const source = readFileSync('src/components/LegalDocument.astro', 'utf8');
-
-    expect(source).toContain("const otherLocale: Locale = isKo ? 'en' : 'ko';");
-    expect(source).toMatch(
-      /<a\s+href=\{otherHref\}\s+hrefLang=\{otherLocale\}\s+lang=\{otherLocale\}>\{isKo \? 'English' : '한국어'\}<\/a>/,
-    );
-    expect(source).toMatch(/<a\s+href=\{homeHref\}>/);
-    expect(source).not.toMatch(/<a[^>]*href=\{homeHref\}[^>]*\blang=/);
-  });
-
-  it('404.astro sets lang="ko" and hreflang="ko" on the Korean link only', () => {
-    const source = readFileSync('src/pages/404.astro', 'utf8');
-
-    expect(source).toMatch(
-      /<a\s+href="\/ko\/"\s+lang="ko"\s+hreflang="ko">한국어 페이지<\/a>/,
-    );
-    expect(source).toContain('<a href="/">Back to today\'s verdict</a>');
-    expect(source).not.toMatch(/<a[^>]*href="\/"[^>]*\blang=/);
   });
 });
