@@ -6,11 +6,10 @@ import {
   formatSignedPp,
   formatUsd,
   formatUtcTimestamp,
-  getDictionary,
   getLocalizedPath,
   t,
-} from '../../i18n/index';
-import type { Locale } from '../../i18n/types';
+} from '../../i18n/format';
+import type { Locale, TranslationDictionary } from '../../i18n/types';
 import { buildAllocationViewModel, effectiveRates, estimateCashAnnualIncome } from '../../services/allocationService';
 import { buildBondComparison, buildBondComparisonRows } from '../../services/bondDecisionService';
 import { buildCashLadderViewModel } from '../../services/cashLadderService';
@@ -30,6 +29,7 @@ import { SeoFaqSection } from './SeoFaqSection';
 
 export interface DotWayAppProps {
   locale: Locale;
+  dict: TranslationDictionary;
   currentPath: string;
   snapshot: MacroSnapshot;
   brief: MarketBrief;
@@ -54,7 +54,7 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
 };
 
 export function DotWayApp(props: DotWayAppProps) {
-  const dict = getDictionary(props.locale);
+  const { dict } = props;
   const officialDot = useMemo(
     () => ({ y2027: props.snapshot.dotPlot.y2027, y2028: props.snapshot.dotPlot.y2028 }),
     [props.snapshot.dotPlot.y2027, props.snapshot.dotPlot.y2028],
@@ -120,10 +120,13 @@ export function DotWayApp(props: DotWayAppProps) {
   }, []);
 
   useEffect(() => {
-    const qs = serializeScenario(state, officialDot);
-    const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-    const current = `${window.location.pathname}${window.location.search}`;
-    if (url !== current) window.history.replaceState(null, '', url);
+    const timer = setTimeout(() => {
+      const qs = serializeScenario(state, officialDot);
+      const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (url !== current) window.history.replaceState(null, '', url);
+    }, 150);
+    return () => clearTimeout(timer);
   }, [state, officialDot]);
 
   useEffect(() => {

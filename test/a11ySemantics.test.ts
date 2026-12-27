@@ -49,6 +49,7 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
     const html = renderToStaticMarkup(
       createElement(DotWayApp, {
         locale: 'en',
+        dict,
         currentPath: '/',
         snapshot: snapshot as MacroSnapshot,
         brief: brief as MarketBrief,
