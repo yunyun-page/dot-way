@@ -159,9 +159,6 @@ export function extractGeminiError(bodyText: string, headers?: unknown): Extract
         for (const v of violations) {
           if (typeof v.quotaId === 'string' && !details.quotaId) details.quotaId = v.quotaId;
           if (typeof v.quotaMetric === 'string' && !details.quotaMetric) details.quotaMetric = v.quotaMetric;
-          if (!details.quotaId && v.quotaDimensions && typeof v.quotaDimensions === 'object') {
-            // Dimension values sometimes embed the quota id; keep scanning harmless.
-          }
         }
       }
     }

@@ -102,19 +102,36 @@ export interface BondComparisonRow {
  * Powers the "compare all three" table without touching the single-bond cards.
  */
 export function buildBondComparisonRows(
-  input: Omit<BondDecisionInput, 'bondKey' | 'principal'> & { bondKeys: readonly BondKey[] },
+  input: Omit<BondDecisionInput, 'bondKey' | 'principal' | 'customSellPct'> & {
+    customSellPct?: number;
+    bondKeys: readonly BondKey[];
+  },
 ): BondComparisonRow[] {
-  const { bondKeys, ...shared } = input;
+  const { bondKeys, customSellPct: _unusedCustomSellPct, ...shared } = input;
+  void _unusedCustomSellPct;
   return bondKeys.map((bondKey) => {
-    const vm = buildBondComparison({ ...shared, bondKey });
-    const recommended = vm.scenarios.find((s) => s.kind === 'recommended');
+    const recommendedPct = getRecommendedSellPct(bondKey, shared.bondYieldDelta2YBp, shared.lossPct);
+    const spec = QUANT_PARAMS.bonds[bondKey];
+    const result = simulateSplit({
+      principal: BOND_PRINCIPAL_USD,
+      lossPct: shared.lossPct,
+      sellPct: recommendedPct,
+      bondKey,
+      destKey: shared.destKey,
+      bondYieldDelta2YBp: shared.bondYieldDelta2YBp,
+      bondShockBp: shared.bondShockBp,
+      r2027: shared.r2027,
+      r2028: shared.r2028,
+      currentFedMid: shared.currentFedMid,
+      baselineDot2027: shared.baselineDot2027,
+    });
     return {
       bondKey,
-      ytmPct: vm.ytmPct,
-      duration: vm.duration,
-      recommendedPct: vm.recommendedPct,
-      net2YPct: recommended?.result.net2YPct ?? 0,
-      netStressPct: recommended?.result.netStressPct ?? 0,
+      ytmPct: spec.ytm * 100,
+      duration: spec.duration,
+      recommendedPct,
+      net2YPct: result.net2YPct,
+      netStressPct: result.netStressPct,
     };
   });
 }

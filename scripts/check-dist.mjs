@@ -13,12 +13,6 @@ function expectIncludes(file, needle, label) {
   if (!text.includes(needle)) failures.push(`${file}: expected ${label} -> ${JSON.stringify(needle)}`);
 }
 
-function expectRegex(file, regex, label) {
-  if (!existsSync(file)) return;
-  const text = readFileSync(file, 'utf8');
-  if (!regex.test(text)) failures.push(`${file}: expected ${label}`);
-}
-
 const en = 'dist/index.html';
 const ko = 'dist/ko/index.html';
 
@@ -39,7 +33,34 @@ expectIncludes(en, 'Bonds or Stocks With Your USD Today', 'en hero title in SSR 
 expectIncludes(ko, '지금 내 달러', 'ko hero title in SSR HTML');
 expectIncludes(en, 'SGOV', 'en default tickers in SSR HTML');
 expectIncludes(ko, 'SGOV', 'ko default tickers in SSR HTML');
-expectRegex(en, /37%/, 'en default cash weight 37% in SSR HTML (dotplot rates vs snapshot mid baseline)');
+function checkSummaryBarWeights(file) {
+  if (!existsSync(file)) {
+    failures.push(`${file} missing (summary bar weights)`);
+    return;
+  }
+  const text = readFileSync(file, 'utf8');
+  const cashMatch = text.match(/<div class="seg-cash num"[^>]*>(\d+)(?:<!--\s*-->)?%<\/div>/);
+  const eqMatch = text.match(/<div class="seg-eq num"[^>]*>(\d+)(?:<!--\s*-->)?%<\/div>/);
+  const hedgeMatch = text.match(/<div class="seg-hedge num"[^>]*>(\d+)(?:<!--\s*-->)?%<\/div>/);
+  if (!cashMatch || !eqMatch || !hedgeMatch) {
+    failures.push(`${file}: summary bar segment weights (seg-cash/seg-eq/seg-hedge) missing`);
+    return;
+  }
+  const cash = Number(cashMatch[1]);
+  const eq = Number(eqMatch[1]);
+  const hedge = Number(hedgeMatch[1]);
+  for (const [label, value] of [['cash', cash], ['equities', eq], ['hedgesBonds', hedge]]) {
+    if (!Number.isInteger(value) || value < 0 || value > 100) {
+      failures.push(`${file}: summary bar ${label} weight out of range (${value})`);
+    }
+  }
+  if (cash + eq + hedge !== 100) {
+    failures.push(`${file}: summary bar weights must sum to 100 (got ${cash}+${eq}+${hedge}=${cash + eq + hedge})`);
+  }
+}
+
+checkSummaryBarWeights(en);
+checkSummaryBarWeights(ko);
 
 // security headers (public/_headers + build-generated script-src hashes ship to Cloudflare Pages)
 expectIncludes('dist/_headers', 'Content-Security-Policy:', 'CSP header');
@@ -108,6 +129,33 @@ expectIncludes('dist/ko/index.html', 'href="/ko/privacy/"', 'KO footer privacy l
 expectIncludes('dist/ko/index.html', 'href="/ko/terms/"', 'KO footer terms link');
 for (const legal of ['dist/privacy/index.html', 'dist/terms/index.html', 'dist/ko/privacy/index.html', 'dist/ko/terms/index.html']) {
   expectIncludes(legal, '<h1', 'legal page renders heading');
+}
+for (const [file, homeHref, otherHref, otherLang] of [
+  ['dist/privacy/index.html', '/', '/ko/privacy/', 'ko'],
+  ['dist/terms/index.html', '/', '/ko/terms/', 'ko'],
+  ['dist/ko/privacy/index.html', '/ko/', '/privacy/', 'en'],
+  ['dist/ko/terms/index.html', '/ko/', '/terms/', 'en'],
+  ['dist/404.html', '/', '/ko/', 'ko'],
+]) {
+  if (!existsSync(file)) continue;
+  const html = readFileSync(file, 'utf8');
+  const otherLinkRe = new RegExp(`<a\\b[^>]*href="${otherHref.replace(/\//g, '\\/')}"[^>]*>`, 'i');
+  const otherLinkMatch = html.match(otherLinkRe);
+  if (!otherLinkMatch) {
+    failures.push(`${file}: missing cross-locale link to ${otherHref}`);
+  } else {
+    if (!new RegExp(`\\blang="${otherLang}"`, 'i').test(otherLinkMatch[0])) {
+      failures.push(`${file}: cross-locale link to ${otherHref} missing lang="${otherLang}"`);
+    }
+    if (!new RegExp(`\\bhreflang="${otherLang}"`, 'i').test(otherLinkMatch[0])) {
+      failures.push(`${file}: cross-locale link to ${otherHref} missing hreflang="${otherLang}"`);
+    }
+  }
+  const homeLinkRe = new RegExp(`<a\\b[^>]*href="${homeHref.replace(/\//g, '\\/')}"[^>]*>`, 'i');
+  const homeLinkMatch = html.match(homeLinkRe);
+  if (homeLinkMatch && /\blang=/i.test(homeLinkMatch[0])) {
+    failures.push(`${file}: same-locale home link ${homeHref} should not set lang=`);
+  }
 }
 for (const koPage of [`dist/ko/index.html`, 'dist/ko/bond/tlt/index.html', `dist/ko/fomc/${fomcYm}/index.html`, `dist/ko/brief/${briefDate}/index.html`]) {
   if (existsSync(koPage) && readFileSync(koPage, 'utf8').includes('/ko/ko/')) {

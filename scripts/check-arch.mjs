@@ -45,14 +45,14 @@ for (const file of [...walk('src/ui/components'), ...walk('src/ui/store')]) {
   if (/[\uAC00-\uD7A3]/.test(text)) failures.push(`${file}: hard-coded Korean copy forbidden in ui (use i18n dict)`);
 }
 
-// services: no DOM / React / chart library imports
+// services: no DOM / React / Astro / chart library / UI imports
 for (const file of walk('src/services')) {
   const { imports } = readImports(file);
   for (const imp of imports) {
-    if (/react|chart\.js|astro|\.\./.test(imp) && /ui\//.test(imp)) {
+    if (/(?:^|\/)ui\//.test(imp)) {
       failures.push(`${file}: forbidden ui import "${imp}" in services`);
     }
-    if (imp === 'react' || imp.startsWith('chart')) {
+    if (/^(?:react(?:\/|-dom|$)|chart\.js(?:\/|$)|astro(?:[:/]|$)|@astrojs\/)/.test(imp)) {
       failures.push(`${file}: forbidden import "${imp}" in services`);
     }
   }

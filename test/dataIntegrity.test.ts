@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   buildSnapshotFromValues,
@@ -99,16 +99,11 @@ describe('idempotent sync equality helpers', () => {
   });
 });
 
-describe('archive snapshot file is not a second stale source of truth', () => {
-  it('2026-12.json seed snapshot was removed; latest.json is the only macro source', () => {
-    const exists = (() => {
-      try {
-        readFileSync('src/config/macroSnapshots/2026-12.json', 'utf8');
-        return true;
-      } catch {
-        return false;
-      }
-    })();
-    expect(exists).toBe(false);
+describe('macroSnapshots directory has a single source of truth', () => {
+  it('contains only latest.json and latestBrief.json', () => {
+    expect(readdirSync('src/config/macroSnapshots').sort()).toEqual([
+      'latest.json',
+      'latestBrief.json',
+    ]);
   });
 });

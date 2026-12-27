@@ -16,18 +16,21 @@ export type AiProvider = (typeof AI_FALLBACK_CHAIN)[number]['provider'];
 // Legacy OpenRouter/OpenAI tags are retained only so committed briefs
 // written before the Gemini switch still parse. The chain above never
 // generates them anymore.
-export type ModelUsed =
-  | 'gemini:hydrogen'
-  | 'gemini:3.8-flash'
-  | 'gemini:3.6-flash'
-  | 'gemini:3.5-flash-lite'
-  | 'providerA:primary'
-  | 'providerA:secondary'
-  | 'providerA:tertiary'
-  | 'providerA:quaternary'
-  | 'providerB:primary'
-  | 'providerB:secondary'
-  | 'rule_fallback';
+export const MODEL_USED_VALUES = [
+  'gemini:hydrogen',
+  'gemini:3.8-flash',
+  'gemini:3.6-flash',
+  'gemini:3.5-flash-lite',
+  'providerA:primary',
+  'providerA:secondary',
+  'providerA:tertiary',
+  'providerA:quaternary',
+  'providerB:primary',
+  'providerB:secondary',
+  'rule_fallback',
+] as const;
+
+export type ModelUsed = (typeof MODEL_USED_VALUES)[number];
 
 export const BRIEF_LIMITS = {
   enHeadlineMax: 70,

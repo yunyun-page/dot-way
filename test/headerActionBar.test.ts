@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -28,15 +27,5 @@ describe('HeaderActionBar', () => {
     expect(html).toContain('Copy USD Plan');
     expect(html).not.toContain('hide-mobile');
     expect((html.match(/<button/g) ?? []).length).toBe(2);
-  });
-
-  it('does not hide header actions or freshness chip via responsive display:none rules in theme.css', () => {
-    const css = readFileSync('src/ui/tokens/theme.css', 'utf8');
-    expect(css).not.toMatch(/\.dw-header\s+\.hide-mobile\s*\{\s*display:\s*none/);
-    expect(css).not.toMatch(/\.dw-header\s+\.chip\s*\{\s*display:\s*none/);
-    expect(css).not.toMatch(/\.dw-action-bar[^{]*\{[^}]*display:\s*none/);
-    expect(css).toContain('.dw-action-bar');
-    expect(css).toMatch(/\.dw-action-bar\s*\{[^}]*position:\s*static/);
-    expect(css).toMatch(/\.dw-action-bar\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 });

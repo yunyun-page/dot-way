@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AI_FALLBACK_CHAIN, BRIEF_LIMITS, type AiChainStep, type ModelUsed } from '../config/aiConfig';
+import { AI_FALLBACK_CHAIN, BRIEF_LIMITS, MODEL_USED_VALUES, type AiChainStep, type ModelUsed } from '../config/aiConfig';
 import type { MacroSnapshot } from './macroFeedService';
 
 export interface BriefCopy {
@@ -28,22 +28,6 @@ export const marketBriefOutputSchema = z.object({
   en: briefCopySchema(BRIEF_LIMITS.enHeadlineMax, BRIEF_LIMITS.enFieldMax),
   ko: briefCopySchema(BRIEF_LIMITS.koHeadlineMax, BRIEF_LIMITS.koFieldMax),
 });
-
-// Legacy providerA/providerB tags stay parseable so briefs committed
-// before the Gemini switch still validate; the chain never emits them.
-const MODEL_USED_VALUES = [
-  'gemini:hydrogen',
-  'gemini:3.8-flash',
-  'gemini:3.6-flash',
-  'gemini:3.5-flash-lite',
-  'providerA:primary',
-  'providerA:secondary',
-  'providerA:tertiary',
-  'providerA:quaternary',
-  'providerB:primary',
-  'providerB:secondary',
-  'rule_fallback',
-] as const;
 
 /** Full committed-file schema (wrapper + locales). Used to gate sync writes. */
 export const marketBriefSchema = z.object({
@@ -149,8 +133,7 @@ export function classifyProviderError(err: unknown): ProviderErrorKind {
     /perday/i.test(quotaId) ||
     /perday|per_day|requests_per_day/i.test(quotaMetric) ||
     /\bper\s*day\b/i.test(message);
-  if (status === 429 && dailySignal) return 'daily_quota';
-  if (code === 'quota_exceeded') return 'daily_quota';
+  if (code === 'quota_exceeded' || (status === 429 && dailySignal)) return 'daily_quota';
 
   if (
     status === 429 ||

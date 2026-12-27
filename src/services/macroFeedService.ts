@@ -275,31 +275,27 @@ export async function fetchMacroSnapshot(options: FetchMacroOptions): Promise<Ma
   const timeoutMs = options.timeoutMs ?? 8000;
   const entries = Object.entries(FRED_SERIES) as Array<[FredSeriesKey, string]>;
 
-  try {
-    const values: SnapshotValues = {};
-    const annualKeys = new Set<FredSeriesKey>(['dotMedian', 'pceMedian', 'corePceMedian', 'gdpMedian']);
-    await Promise.all(
-      entries.map(async ([key, seriesId]) => {
-        try {
-          if (annualKeys.has(key)) {
-            const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
-            const parsed = parseProjectionByYear(observations);
-            if (key === 'dotMedian') values.dotPlotByYear = parsed;
-            else {
-              const macroKey: AnnualProjectionKey = key as AnnualProjectionKey;
-              const field = macroKey === 'pceMedian' ? 'pce' : macroKey === 'corePceMedian' ? 'corePce' : 'gdp';
-              values.macroByYear = { ...values.macroByYear, [field]: parsed };
-            }
-          } else {
-            values[key] = await fetchSeriesValue(seriesId, apiKey, fetchFn, timeoutMs);
+  const values: SnapshotValues = {};
+  const annualKeys = new Set<FredSeriesKey>(['dotMedian', 'pceMedian', 'corePceMedian', 'gdpMedian']);
+  await Promise.all(
+    entries.map(async ([key, seriesId]) => {
+      try {
+        if (annualKeys.has(key)) {
+          const observations = await fetchSeriesObservations(seriesId, apiKey, fetchFn, timeoutMs);
+          const parsed = parseProjectionByYear(observations);
+          if (key === 'dotMedian') values.dotPlotByYear = parsed;
+          else {
+            const macroKey: AnnualProjectionKey = key as AnnualProjectionKey;
+            const field = macroKey === 'pceMedian' ? 'pce' : macroKey === 'corePceMedian' ? 'corePce' : 'gdp';
+            values.macroByYear = { ...values.macroByYear, [field]: parsed };
           }
-        } catch {
-          if (!annualKeys.has(key)) values[key] = null;
+        } else {
+          values[key] = await fetchSeriesValue(seriesId, apiKey, fetchFn, timeoutMs);
         }
-      }),
-    );
-    return buildSnapshotFromValues(values, fallback, asOfDate);
-  } catch {
-    return { ...fallback, sourceStatus: 'fallback_cached' };
-  }
+      } catch {
+        if (!annualKeys.has(key)) values[key] = null;
+      }
+    }),
+  );
+  return buildSnapshotFromValues(values, fallback, asOfDate);
 }

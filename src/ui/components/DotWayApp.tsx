@@ -176,7 +176,6 @@ export function DotWayApp(props: DotWayAppProps) {
     return buildBondComparisonRows({
       destKey: state.switchDest,
       lossPct: state.currentLossPct,
-      customSellPct: state.customSellPct,
       bondYieldDelta2YBp: state.bondYieldDelta2YBp,
       bondShockBp: state.bondShockBp,
       r2027: eff.r2027,
@@ -187,10 +186,28 @@ export function DotWayApp(props: DotWayAppProps) {
     });
   }, [state.compareAll, state.switchDest, state.currentLossPct, state.bondYieldDelta2YBp, state.bondShockBp, eff.r2027, eff.r2028, props.snapshot.fedFunds.mid, props.snapshot.dotPlot.y2027]);
 
-  const [prevWeights, setPrevWeights] = useState(allocationVM.weights);
+  const prevWeightsRef = useRef(allocationVM.weights);
+  const [changedKeys, setChangedKeys] = useState<Set<string>>(() => new Set());
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    setPrevWeights(allocationVM.weights);
-  }, [allocationVM.weights]);
+    const prev = prevWeightsRef.current;
+    const nextChanged = new Set(
+      allocationVM.keys.filter((key) => prev[key] !== allocationVM.weights[key]),
+    );
+    prevWeightsRef.current = allocationVM.weights;
+    if (nextChanged.size === 0) return;
+    setChangedKeys(nextChanged);
+    if (highlightTimer.current) clearTimeout(highlightTimer.current);
+    highlightTimer.current = setTimeout(() => {
+      highlightTimer.current = null;
+      setChangedKeys(new Set());
+    }, 260);
+  }, [allocationVM.keys, allocationVM.weights]);
+  useEffect(() => {
+    return () => {
+      if (highlightTimer.current) clearTimeout(highlightTimer.current);
+    };
+  }, []);
 
   const verdictCopy = dict.verdicts[allocationVM.verdictKey];
   const verdictTone = allocationVM.verdictKey === 'rebuild_bonds' ? 'favorable' : 'caution';
@@ -205,7 +222,7 @@ export function DotWayApp(props: DotWayAppProps) {
       amountFormatted: formatUsd(allocationVM.amounts[key], props.locale),
       vsFormatted: formatSignedPp(vs),
       vsClass: vs > 0 ? 'pos' : vs < 0 ? 'neg' : 'neu',
-      changed: prevWeights[key] !== allocationVM.weights[key],
+      changed: changedKeys.has(key),
       dotColor: CATEGORY_DOT_COLORS[key] ?? '#94A3B8',
     };
   });
@@ -406,16 +423,16 @@ export function DotWayApp(props: DotWayAppProps) {
       buyPlanHeading: t(props.locale, dict.export.buyPlan, { budget: formatUsd(state.investBudgetUsd, props.locale) }),
       bondPlanHeading: dict.export.bondPlan,
       scenarioLine: t(props.locale, dict.export.scenario, { r27: eff.r2027.toFixed(3), r28: eff.r2028.toFixed(3) }),
-      allocationRows: allocationRows.map((row, i) => ({
-        name: row.name,
-        weightPct: row.weight,
-        amountUsd: allocationVM.amounts[allocationVM.keys[i] ?? 'shortCash'],
+      allocationRows: allocationVM.keys.map((key) => ({
+        name: dict.allocation.categories[key].name,
+        weightPct: allocationVM.weights[key],
+        amountUsd: allocationVM.amounts[key],
       })),
-      bondRows: bondRows.map((row, i) => ({
-        label: row.label,
-        sellPct: row.sellPct,
-        value2YUsd: bondVM.scenarios[i]?.result.value2Y ?? 0,
-        netPct: bondVM.scenarios[i]?.result.net2YPct ?? 0,
+      bondRows: bondVM.scenarios.map((scenario) => ({
+        label: bondScenarioLabel(scenario.kind),
+        sellPct: scenario.sellPct,
+        value2YUsd: scenario.result.value2Y,
+        netPct: scenario.result.net2YPct,
       })),
       formatUsd: (value) => formatUsd(value, props.locale),
     });

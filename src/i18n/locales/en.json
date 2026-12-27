@@ -16,8 +16,6 @@
     "copyUsdPlan": "Copy USD Plan",
     "copied": "Copied!",
     "linkCopied": "Scenario link copied",
-    "themeLight": "Light",
-    "themeDark": "Dark",
     "themeToggle": "Toggle dark mode",
     "copyFailed": "Copy failed — select and copy manually"
   },
@@ -70,7 +68,6 @@
     "rateModeLabel": "Rate mode",
     "dotPlot": "Fed Dot Plot (Auto)",
     "customSliders": "Custom Sliders",
-    "sliders": "Sliders",
     "details": "Details",
     "resetOfficial": "Reset to Official Dot Plot",
     "close": "Close",
@@ -89,7 +86,6 @@
   },
   "controls": {
     "budgetLabel": "New USD to invest",
-    "budgetUsd": "USD",
     "presets": {
       "k1": "$1K",
       "k10": "$10K",
@@ -105,7 +101,6 @@
     "colWeight": "Weight",
     "colAmount": "Amount",
     "colVs6040": "vs 60/40",
-    "total": "Total",
     "cashAltNote": "Cash alternative: 2Y Treasury yields {y2} — est. year-1 income on the cash bucket: {income} (SGOV · BIL track T-bill rates).",
     "basisTitle": "How these weights are computed",
     "basisInputs": "Inputs: 2027 median {r27}% · 2028 median {r28}% · current fed funds {ffr}% → hike pressure {pressure}/100",
@@ -149,7 +144,6 @@
     "netVsPrincipal": "Net vs Principal",
     "lockedLossToday": "Locked-In Loss Today",
     "stressDrawdown": "Stress Drawdown",
-    "principalLabel": "Principal",
     "bondYtm": "Yield (YTM)",
     "bondDuration": "Duration",
     "etfNote": "Bond ETFs never mature: TLT · IEF · AGG are funds repriced daily, so a price drop does not automatically recover at expiry the way an individual bond held to maturity does.",
@@ -219,13 +213,7 @@
   "brief": {
     "updatedAt": "Updated {time}",
     "modelRule": "Rule-based brief",
-    "modelAi": "AI brief",
-    "fields": {
-      "headline": "Headline",
-      "marketMove": "Market move",
-      "verdictImpact": "Verdict impact",
-      "watchToday": "Watch today"
-    }
+    "modelAi": "AI brief"
   },
   "briefFallback": {
     "headline": "Yields {y10}% (10Y) · Fed funds {ffr}% — DotWay verdict unchanged",
@@ -237,7 +225,6 @@
     "fomcTitle": "FOMC Snapshot {ym}",
     "briefTitle": "Market Brief {date}",
     "backHome": "Back to today's verdict",
-    "viewAll": "View archive",
     "fedFunds": "Fed funds target range",
     "dotPath": "Dot Plot path (2026 / 2027 / 2028 / 2029 / Longer run)",
     "yields": "Treasury yields (2Y / 10Y / 20Y)",
