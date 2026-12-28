@@ -88,6 +88,10 @@ describe('ARIA semantics for disclosure, toggle, toast, and dock', () => {
 
     expect(html).toMatch(/role="dialog"/);
     expect(html).not.toMatch(/aria-modal="true"/);
+    expect(html).toContain('id="dw-rate-panel"');
+    expect(html).toContain('aria-controls="dw-rate-panel"');
+    expect(html).toContain('aria-valuetext=');
+    expect(html).toContain('for="dw-r2027"');
   });
 
   it('BondComparePanel exposes labeled tax-scope group and the ETF≠bond note in SSR', () => {

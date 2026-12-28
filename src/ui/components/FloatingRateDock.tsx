@@ -49,10 +49,11 @@ function SliderRows(props: Props) {
           max={ranges.r2027.max}
           step={ranges.r2027.step}
           value={state.custom2027}
+          aria-valuetext={`${state.custom2027.toFixed(3)}%`}
           style={sliderFill(state.custom2027, ranges.r2027.min, ranges.r2027.max)}
           onChange={(e) => props.onRateChange('custom2027', Number(e.target.value))}
         />
-        <output className="num">{state.custom2027.toFixed(3)}%</output>
+        <output className="num" htmlFor="dw-r2027">{state.custom2027.toFixed(3)}%</output>
       </div>
       <div className="slider-row">
         <label htmlFor="dw-r2028">{dict.dock.r2028}</label>
@@ -63,10 +64,11 @@ function SliderRows(props: Props) {
           max={ranges.r2028.max}
           step={ranges.r2028.step}
           value={state.custom2028}
+          aria-valuetext={`${state.custom2028.toFixed(3)}%`}
           style={sliderFill(state.custom2028, ranges.r2028.min, ranges.r2028.max)}
           onChange={(e) => props.onRateChange('custom2028', Number(e.target.value))}
         />
-        <output className="num">{state.custom2028.toFixed(3)}%</output>
+        <output className="num" htmlFor="dw-r2028">{state.custom2028.toFixed(3)}%</output>
       </div>
       <div className="slider-row">
         <label htmlFor="dw-dy">{dict.dock.bondDelta}</label>
@@ -77,10 +79,11 @@ function SliderRows(props: Props) {
           max={ranges.bondYieldDelta2YBp.max}
           step={ranges.bondYieldDelta2YBp.step}
           value={state.bondYieldDelta2YBp}
+          aria-valuetext={`${state.bondYieldDelta2YBp}bp`}
           style={sliderFill(state.bondYieldDelta2YBp, ranges.bondYieldDelta2YBp.min, ranges.bondYieldDelta2YBp.max)}
           onChange={(e) => props.onBondSliderChange('bondYieldDelta2YBp', Number(e.target.value))}
         />
-        <output className="num">{state.bondYieldDelta2YBp}bp</output>
+        <output className="num" htmlFor="dw-dy">{state.bondYieldDelta2YBp}bp</output>
       </div>
       <div className="slider-row">
         <label htmlFor="dw-shock">{dict.dock.bondShock}</label>
@@ -91,10 +94,11 @@ function SliderRows(props: Props) {
           max={ranges.bondShockBp.max}
           step={ranges.bondShockBp.step}
           value={state.bondShockBp}
+          aria-valuetext={`${state.bondShockBp}bp`}
           style={sliderFill(state.bondShockBp, ranges.bondShockBp.min, ranges.bondShockBp.max)}
           onChange={(e) => props.onBondSliderChange('bondShockBp', Number(e.target.value))}
         />
-        <output className="num">+{state.bondShockBp}bp</output>
+        <output className="num" htmlFor="dw-shock">+{state.bondShockBp}bp</output>
       </div>
       <p className="neu" style={{ fontSize: 12 }}>{dict.dock.manualNote}</p>
       <div className="dock-footer-row">
@@ -277,9 +281,10 @@ export function FloatingRateDock(props: Props) {
 
   const dockDialog = state.dockExpanded ? (
     <>
-      <div ref={backdropRef} className="bottom-sheet-backdrop" onClick={handleClose} />
+      <div ref={backdropRef} className="bottom-sheet-backdrop" onClick={handleClose} aria-hidden="true" />
       <div
         ref={panelRef}
+        id="dw-rate-panel"
         className="dock-panel bottom-sheet"
         role="dialog"
         aria-modal={isMobileLayout ? true : undefined}
@@ -324,7 +329,7 @@ export function FloatingRateDock(props: Props) {
           {toggle}
           <span className="num dock-summary-line" style={{ fontWeight: 700, fontSize: 13 }}>{props.summaryLine}</span>
           <span style={{ flex: 1 }} />
-          <button type="button" ref={desktopToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
+          <button type="button" ref={desktopToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded} aria-controls="dw-rate-panel">
             {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </div>
@@ -333,7 +338,7 @@ export function FloatingRateDock(props: Props) {
       <div ref={mobileDockRef} className="mobile-dock-bar">
         <span className="num mobile-dock-summary">{props.summaryLine}</span>
         {toggle}
-        <button type="button" ref={mobileToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded}>
+        <button type="button" ref={mobileToggleRef} className="btn" onClick={props.onToggleDock} aria-expanded={state.dockExpanded} aria-controls="dw-rate-panel">
           {dict.dock.details} <svg className="glyph-icon" style={{ transform: state.dockExpanded ? 'rotate(180deg)' : undefined }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>

@@ -62,7 +62,8 @@
     "yields": "국채 2년 / 10년 / 20년",
     "pceGdp": "2026 PCE / GDP",
     "sp500": "S&P 500",
-    "vix": "VIX"
+    "vix": "VIX",
+    "vixCaution": "주의"
   },
   "dock": {
     "rateModeLabel": "금리 모드",

@@ -62,7 +62,8 @@
     "yields": "Treasuries 2Y / 10Y / 20Y",
     "pceGdp": "PCE 2026 / GDP 2026",
     "sp500": "S&P 500",
-    "vix": "VIX"
+    "vix": "VIX",
+    "vixCaution": "Caution"
   },
   "dock": {
     "rateModeLabel": "Rate mode",

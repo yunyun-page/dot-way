@@ -113,6 +113,14 @@ describe('theme.css WCAG control tokens and focus outlines', () => {
     }
   });
 
+  it('provides touch-sized controls and safe-area mobile overlays', () => {
+    expect(lightBlock).toContain('--control-h: 44px');
+    expect(themeCss).toContain('--control-h: 48px');
+    expect(themeCss).toContain('height: var(--control-h)');
+    expect(themeCss).toContain('max-height: 82dvh');
+    expect(themeCss).toContain('env(safe-area-inset-bottom');
+  });
+
   it('defines forced-colors: active rules for focus outlines and range sliders', () => {
     const forcedColorsMatch = themeCss.match(/@media\s*\(forced-colors:\s*active\)\s*\{([\s\S]*?)\n\}/);
     expect(forcedColorsMatch).not.toBeNull();
