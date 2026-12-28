@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-27T05:42:28Z",
-  "updatedAt": "2026-12-27T05:42:28.911Z",
+  "briefId": "2026-12-28T22:25:43Z",
+  "updatedAt": "2026-12-28T22:25:43.414Z",
   "locales": {
     "en": {
-      "headline": "Fed Dot Plot Shifts Higher; 10Y Yield at 5.02%, S&P 500 7,378.44",
-      "marketMove": "As of 2026-12-27, the S&P 500 is at 7,378.44 with VIX at 15.68, while Treasury yields stand at 4.85% (2Y), 5.02% (10Y), and 5.44% (20Y).",
-      "verdictImpact": "With fed funds at 4.00%-4.25% (mid 4.125%), the dot plot moved higher across all horizons, led by 2027 rising from 4.1% to 4.6% and the longer run from 3.2% to 3.4%.",
-      "watchToday": "Watch how markets weigh 2026 PCE at 3.7% (core 3.3%) and GDP at 2.9% against 2027 projections of 2.4% PCE, 2.7% core PCE, and 2.5% GDP."
+      "headline": "Treasury Yields Firm as Fed Rate Path Stays Elevated",
+      "marketMove": "S&P 500 holds at 7,430.93 with VIX at 14.82, while the 10-year Treasury yield climbs to 5.04%.",
+      "verdictImpact": "Higher projected path rates keep borrowing costs elevated across the curve.",
+      "watchToday": "Monitor further changes in Treasury yields and upcoming PCE inflation data."
     },
     "ko": {
-      "headline": "점도표 상향 속 10년물 5.02%, S&P500 7,378.44",
-      "marketMove": "2026-12-27 기준 S&P 500은 7,378.44, VIX는 15.68이며 미 국채 금리는 2년물 4.85%, 10년물 5.02%, 20년물 5.44%입니다.",
-      "verdictImpact": "기준금리가 4.00%~4.25%(중간값 4.125%)인 가운데 점도표가 전 구간 상향되어 2027년은 4.1%에서 4.6%로, 장기 전망은 3.2%에서 3.4%로 높아졌습니다.",
-      "watchToday": "2026년 PCE 3.7%(근원 3.3%) 및 GDP 2.9%와 2027년 PCE 2.4%(근원 2.7%) 및 GDP 2.5% 전망치에 대한 시장의 소화를 주시하세요."
+      "headline": "금리 경로 유지 속 국채 금리 상승",
+      "marketMove": "S&P 500은 7,430.93, VIX는 14.82를 기록했으며 10년물 국채 금리는 5.04%로 상승했습니다.",
+      "verdictImpact": "상향된 금리 전망 경로가 전반적인 차입 비용을 높은 수준으로 유지시킵니다.",
+      "watchToday": "국채 금리 동향과 향후 PCE 인플레이션 지표를 주시하십시오."
     }
   },
-  "modelUsed": "gemini:hydrogen"
+  "modelUsed": "gemini:3.5-flash-lite"
 }
