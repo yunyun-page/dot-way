@@ -84,6 +84,37 @@ test.describe('DotWay core flows', () => {
     await expect(page.locator('.dw-action-bar button').nth(1)).toBeVisible();
   });
 
+  test('mobile layout keeps touch targets and avoids horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/ko/');
+
+    const dimensions = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.innerWidth);
+
+    const smallTargets = await page
+      .locator('button, input[type="range"], input[type="text"], summary, .dw-service-link, .dw-hub-corner')
+      .evaluateAll((elements) =>
+        elements
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0 && (rect.width < 44 || rect.height < 44);
+          })
+          .map((element) => element.outerHTML.slice(0, 120)),
+      );
+    expect(smallTargets).toEqual([]);
+
+    await page.locator('.chart-grid').scrollIntoViewIfNeeded();
+    await expect(page.locator('.chart-grid canvas')).toHaveCount(2);
+    await page.locator('.mobile-dock-bar > .btn').click();
+    await expect(page.locator('.dock-panel')).toBeVisible();
+    await expect(page.locator('.dock-panel')).toHaveAttribute('aria-modal', 'true');
+  });
+
   test('charts initialize cleanly when scrolled into view', async ({ page }) => {
     await page.goto('/');
     const chartGrid = page.locator('.chart-grid');

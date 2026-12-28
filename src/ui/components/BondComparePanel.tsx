@@ -139,10 +139,11 @@ export function BondComparePanel(props: Props) {
           max={100}
           step={5}
           value={props.customSellPct}
+          aria-valuetext={`${props.customSellPct}%`}
           style={{ '--p': `${props.customSellPct}%` } as CSSProperties}
           onChange={(e) => props.onSellChange(Number(e.target.value))}
         />
-        <output className="num">{props.customSellPct}%</output>
+        <output className="num" htmlFor="dw-sell">{props.customSellPct}%</output>
       </div>
 
       <div className="controls-row" style={{ marginBottom: 0 }}>

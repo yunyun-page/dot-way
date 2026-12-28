@@ -301,6 +301,8 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
       const palette = getChartColors(latest.theme);
       const tickColor = palette.tick;
       const gridColor = palette.grid;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animation = reduceMotion ? false : { duration: 300 };
       Chart.defaults.color = tickColor;
       Chart.defaults.plugins.legend.position = 'top';
       Chart.defaults.plugins.legend.align = 'end';
@@ -316,6 +318,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation,
           layout: { padding: { top: 10, right: 16, bottom: 12, left: 6 } },
           scales: {
             x: {
@@ -339,6 +342,7 @@ export function MacroCharts({ dict, dotChart, compareChart, theme = 'light' }: P
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation,
           layout: { padding: { top: 10, right: 14, bottom: narrow ? 20 : 12, left: 6 } },
           scales: {
             x: {
