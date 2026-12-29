@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-28T22:25:43Z",
-  "updatedAt": "2026-12-28T22:25:43.414Z",
+  "briefId": "2026-12-29T19:56:06Z",
+  "updatedAt": "2026-12-29T19:56:06.657Z",
   "locales": {
     "en": {
-      "headline": "Treasury Yields Firm as Fed Rate Path Stays Elevated",
-      "marketMove": "S&P 500 holds at 7,430.93 with VIX at 14.82, while the 10-year Treasury yield climbs to 5.04%.",
-      "verdictImpact": "Higher projected path rates keep borrowing costs elevated across the curve.",
-      "watchToday": "Monitor further changes in Treasury yields and upcoming PCE inflation data."
+      "headline": "10-Year Yield Hits 5.04% as S&P 500 Reaches 7,418.97",
+      "marketMove": "The S&P 500 stands at 7,418.97 with VIX at 15.43, while the 10-year Treasury yield trades at 5.04% and the 2-year yield at 4.85%.",
+      "verdictImpact": "With the Fed funds target at 4.00%-4.25% and the 2027 dot plot projection at 4.6%, yields reflect policy expectations alongside 2026 GDP growth of 2.9%.",
+      "watchToday": "Monitor Treasury yields spanning the 2-year at 4.85% to the 20-year at 5.46% against 2026 Core PCE inflation projected at 3.3%."
     },
     "ko": {
-      "headline": "금리 경로 유지 속 국채 금리 상승",
-      "marketMove": "S&P 500은 7,430.93, VIX는 14.82를 기록했으며 10년물 국채 금리는 5.04%로 상승했습니다.",
-      "verdictImpact": "상향된 금리 전망 경로가 전반적인 차입 비용을 높은 수준으로 유지시킵니다.",
-      "watchToday": "국채 금리 동향과 향후 PCE 인플레이션 지표를 주시하십시오."
+      "headline": "10년물 금리 5.04% 및 S&P 7,418.97",
+      "marketMove": "S&P 500 지수는 7,418.97 및 VIX는 15.43을 기록했으며, 10년물 국채금리는 5.04%, 2년물 금리는 4.85%를 나타냈습니다.",
+      "verdictImpact": "연방기금금리 목표가 4.00%~4.25%이고 2027년 점도표 전망치가 4.6%에 달하는 가운데 2026년 GDP 성장률 전망치는 2.9%입니다.",
+      "watchToday": "2026년 근원 PCE 전망치가 3.3%인 환경에서 4.85%의 2년물 및 5.46%의 20년물 국채금리 동향을 점검해야 합니다."
     }
   },
-  "modelUsed": "gemini:3.5-flash-lite"
+  "modelUsed": "gemini:3.8-flash"
 }
