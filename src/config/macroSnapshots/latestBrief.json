@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-30T06:19:59Z",
-  "updatedAt": "2026-12-30T06:19:59.204Z",
+  "briefId": "2026-12-30T19:29:36Z",
+  "updatedAt": "2026-12-30T19:29:36.670Z",
   "locales": {
     "en": {
-      "headline": "Fed Dot Plot Lifts Across Horizons; 10Y Yield at 5.04%",
-      "marketMove": "As of 2026-12-29, S&P 500 stands at 7,393.4 with VIX at 15.43, while Treasury yields are 4.85% (2Y), 5.04% (10Y), and 5.47% (20Y).",
-      "verdictImpact": "Fed funds target stands at 4.00%-4.25% (mid 4.125%) as the dot plot rose from 4.1% to 4.6% for 2027 and 3.2% to 3.4% longer-run.",
-      "watchToday": "Watch market digestion of 2026 PCE at 3.7% (core 3.3%) and 2.9% GDP alongside 2027 projections of 2.4% PCE (core 2.7%) and 2.5% GDP."
+      "headline": "S&P 500 Hits 7393.4 as 10-Year Treasury Yield Reaches 5.04%",
+      "marketMove": "The S&P 500 sits at 7393.4 with VIX at 15.55, as 10-year Treasury yields stand at 5.04%.",
+      "verdictImpact": "The 2027 dot plot raised to 4.6% from 4.1% alongside 2026 core PCE inflation at 3.3%.",
+      "watchToday": "Fed funds target range remains at 4.00%-4.25% with 2026 GDP growth projected at 2.9%."
     },
     "ko": {
-      "headline": "점도표 상향 속 10년물 5.04%, S&P 500 7,393.4",
-      "marketMove": "2026-12-29 기준 S&P 500은 7,393.4, VIX는 15.43이며, 미 국채 금리는 2년물 4.85%, 10년물 5.04%, 20년물 5.47%입니다.",
-      "verdictImpact": "기준금리 목표 범위는 4.00%~4.25%(중간값 4.125%)이며, 점도표는 2027년 4.1%에서 4.6%로, 장기 금리는 3.2%에서 3.4%로 상향되었습니다.",
-      "watchToday": "2026년 PCE 3.7%(근원 3.3%)·GDP 2.9%와 2027년 PCE 2.4%(근원 2.7%)·GDP 2.5% 전망치에 대한 시장 반응을 주시하세요."
+      "headline": "S&P 500 7,393.4 기록…10년물 금리 5.04%",
+      "marketMove": "S&P 500 지수는 7393.4, VIX는 15.55를 나타냈으며 10년물 국채 금리는 5.04%를 기록했습니다.",
+      "verdictImpact": "2026년 근원 PCE 3.3% 전망 속에 2027년 점도표 전망치가 기존 4.1%에서 4.6%로 상향되었습니다.",
+      "watchToday": "기준금리 목표 범위는 4.00%-4.25%이며 2026년 실질 GDP 성장률 전망치는 2.9%입니다."
     }
   },
-  "modelUsed": "gemini:hydrogen"
+  "modelUsed": "gemini:3.6-flash"
 }
