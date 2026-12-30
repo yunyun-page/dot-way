@@ -1,19 +1,19 @@
 {
-  "briefId": "2026-12-29T19:56:06Z",
-  "updatedAt": "2026-12-29T19:56:06.657Z",
+  "briefId": "2026-12-30T06:19:59Z",
+  "updatedAt": "2026-12-30T06:19:59.204Z",
   "locales": {
     "en": {
-      "headline": "10-Year Yield Hits 5.04% as S&P 500 Reaches 7,418.97",
-      "marketMove": "The S&P 500 stands at 7,418.97 with VIX at 15.43, while the 10-year Treasury yield trades at 5.04% and the 2-year yield at 4.85%.",
-      "verdictImpact": "With the Fed funds target at 4.00%-4.25% and the 2027 dot plot projection at 4.6%, yields reflect policy expectations alongside 2026 GDP growth of 2.9%.",
-      "watchToday": "Monitor Treasury yields spanning the 2-year at 4.85% to the 20-year at 5.46% against 2026 Core PCE inflation projected at 3.3%."
+      "headline": "Fed Dot Plot Lifts Across Horizons; 10Y Yield at 5.04%",
+      "marketMove": "As of 2026-12-29, S&P 500 stands at 7,393.4 with VIX at 15.43, while Treasury yields are 4.85% (2Y), 5.04% (10Y), and 5.47% (20Y).",
+      "verdictImpact": "Fed funds target stands at 4.00%-4.25% (mid 4.125%) as the dot plot rose from 4.1% to 4.6% for 2027 and 3.2% to 3.4% longer-run.",
+      "watchToday": "Watch market digestion of 2026 PCE at 3.7% (core 3.3%) and 2.9% GDP alongside 2027 projections of 2.4% PCE (core 2.7%) and 2.5% GDP."
     },
     "ko": {
-      "headline": "10년물 금리 5.04% 및 S&P 7,418.97",
-      "marketMove": "S&P 500 지수는 7,418.97 및 VIX는 15.43을 기록했으며, 10년물 국채금리는 5.04%, 2년물 금리는 4.85%를 나타냈습니다.",
-      "verdictImpact": "연방기금금리 목표가 4.00%~4.25%이고 2027년 점도표 전망치가 4.6%에 달하는 가운데 2026년 GDP 성장률 전망치는 2.9%입니다.",
-      "watchToday": "2026년 근원 PCE 전망치가 3.3%인 환경에서 4.85%의 2년물 및 5.46%의 20년물 국채금리 동향을 점검해야 합니다."
+      "headline": "점도표 상향 속 10년물 5.04%, S&P 500 7,393.4",
+      "marketMove": "2026-12-29 기준 S&P 500은 7,393.4, VIX는 15.43이며, 미 국채 금리는 2년물 4.85%, 10년물 5.04%, 20년물 5.47%입니다.",
+      "verdictImpact": "기준금리 목표 범위는 4.00%~4.25%(중간값 4.125%)이며, 점도표는 2027년 4.1%에서 4.6%로, 장기 금리는 3.2%에서 3.4%로 상향되었습니다.",
+      "watchToday": "2026년 PCE 3.7%(근원 3.3%)·GDP 2.9%와 2027년 PCE 2.4%(근원 2.7%)·GDP 2.5% 전망치에 대한 시장 반응을 주시하세요."
     }
   },
-  "modelUsed": "gemini:3.8-flash"
+  "modelUsed": "gemini:hydrogen"
 }
