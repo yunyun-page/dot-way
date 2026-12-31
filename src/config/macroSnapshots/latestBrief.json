@@ -1,18 +1,18 @@
 {
-  "briefId": "2026-12-30T19:29:36Z",
-  "updatedAt": "2026-12-30T19:29:36.670Z",
+  "briefId": "2026-12-31T06:16:39Z",
+  "updatedAt": "2026-12-31T06:16:39.273Z",
   "locales": {
     "en": {
-      "headline": "S&P 500 Hits 7393.4 as 10-Year Treasury Yield Reaches 5.04%",
-      "marketMove": "The S&P 500 sits at 7393.4 with VIX at 15.55, as 10-year Treasury yields stand at 5.04%.",
-      "verdictImpact": "The 2027 dot plot raised to 4.6% from 4.1% alongside 2026 core PCE inflation at 3.3%.",
-      "watchToday": "Fed funds target range remains at 4.00%-4.25% with 2026 GDP growth projected at 2.9%."
+      "headline": "S&P 500 at 7,331 as 10Y Treasury Yield Reaches 5.07%",
+      "marketMove": "S&P 500 stands at 7331.44 while 10Y Treasury yields sit at 5.07% with VIX at 15.55.",
+      "verdictImpact": "The 2027 dot plot projected rate of 4.6% and 2026 GDP growth of 2.9% signal higher long-term rate expectations.",
+      "watchToday": "Monitor core PCE inflation projections at 3.3% for 2026 and 2Y yield movements around 4.85%."
     },
     "ko": {
-      "headline": "S&P 500 7,393.4 기록…10년물 금리 5.04%",
-      "marketMove": "S&P 500 지수는 7393.4, VIX는 15.55를 나타냈으며 10년물 국채 금리는 5.04%를 기록했습니다.",
-      "verdictImpact": "2026년 근원 PCE 3.3% 전망 속에 2027년 점도표 전망치가 기존 4.1%에서 4.6%로 상향되었습니다.",
-      "watchToday": "기준금리 목표 범위는 4.00%-4.25%이며 2026년 실질 GDP 성장률 전망치는 2.9%입니다."
+      "headline": "10년물 국채금리 5.07% 기록…S&P500 7331.44",
+      "marketMove": "S&P 500 지수는 7331.44, VIX는 15.55를 기록했으며 10년물 국채금리는 5.07%를 나타냈습니다.",
+      "verdictImpact": "2027년 점도표 전망치가 4.6%로 상승하고 2026년 GDP 성장률 전망이 2.9%를 기록하여 고금리 기조 유지 가능성을 보여줍니다.",
+      "watchToday": "2026년 근원 PCE 전망치 3.3%와 4.85%를 기록 중인 2년물 국채금리 추이를 주시해야 합니다."
     }
   },
   "modelUsed": "gemini:3.6-flash"
